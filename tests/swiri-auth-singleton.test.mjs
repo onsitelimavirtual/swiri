@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const paths=["../index.html","../swiri-3.8.js","../swiri-assistant.js"];
+const sources=paths.map(p=>readFileSync(new URL(p,import.meta.url),"utf8"));
+const shared=readFileSync(new URL("../swiri-supabase.js",import.meta.url),"utf8");
+test("os três módulos reutilizam o mesmo cliente ESM",()=>{for(const source of sources)assert.match(source,/from ["']\.\/swiri-supabase\.js["']/);});
+test("somente o módulo compartilhado cria o cliente Supabase",()=>{assert.equal((shared.match(/createClient\(/g)||[]).length,1);for(const source of sources)assert.doesNotMatch(source,/createClient\(/);});
+test("configuração única preserva PKCE e persistência",()=>{assert.match(shared,/storageKey:\s*["']swiri-auth-v1["']/);assert.match(shared,/detectSessionInUrl:\s*true/);assert.match(shared,/flowType:\s*["']pkce["']/);assert.match(shared,/persistSession:\s*true/);});
+test("callback OAuth permanece na origem e caminho publicados",()=>{assert.match(sources[0],/redirectTo:location\.origin\+location\.pathname/);});
