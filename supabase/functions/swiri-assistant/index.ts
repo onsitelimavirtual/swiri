@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
 
 const DEFAULT_ORIGINS = ["https://onsitelimavirtual.github.io"];
 const origins = (Deno.env.get("SWIRI_ALLOWED_ORIGINS") || DEFAULT_ORIGINS.join(",")).split(",").map(x=>x.trim()).filter(Boolean);
-const clean = (v:unknown,max=500) => String(v ?? "").replace(/[\\u0000-\\u001f\\u007f]/g," ").slice(0,max);
+const clean = (v:unknown,max=500) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g," ").slice(0,max);
 const json = (status:number,body:unknown,origin:string|null) => new Response(JSON.stringify(body),{status,headers:{
   "Access-Control-Allow-Origin":origin||"null","Vary":"Origin","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json","Cache-Control":"no-store"
@@ -31,6 +31,28 @@ async function askGemini(apiKey:string,prompt:string,model:string,timeoutMs:numb
   return {response,payload,elapsed_ms:Date.now()-started};
 }
 
+async function readJsonLimited(req:Request,maxBytes=16384):Promise<any> {
+  const declared=Number(req.headers.get("Content-Length")||0);
+  if(Number.isFinite(declared)&&declared>maxBytes) throw new Error("BODY_TOO_LARGE");
+  if(!req.body) throw new Error("INVALID_JSON");
+  const reader=req.body.getReader();
+  const chunks:Uint8Array[]=[];
+  let total=0;
+  try {
+    while(true){
+      const {done,value}=await reader.read();
+      if(done) break;
+      total+=value.byteLength;
+      if(total>maxBytes){await reader.cancel();throw new Error("BODY_TOO_LARGE");}
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const bytes=new Uint8Array(total);let offset=0;
+  for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+  try { return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes)); }
+  catch { throw new Error("INVALID_JSON"); }
+}
+
 Deno.serve(async(req:Request)=>{
   const origin=req.headers.get("Origin");
   if(origin && !origins.includes(origin)) return new Response(JSON.stringify({ok:false,error:"Origem não autorizada."}),{status:403,headers:{"Content-Type":"application/json","Vary":"Origin"}});
@@ -45,13 +67,40 @@ Deno.serve(async(req:Request)=>{
     const sb=createClient(url,anon,{global:{headers:{Authorization:authorization}},auth:{persistSession:false,autoRefreshToken:false}});
     const {data:userData,error:userError}=await sb.auth.getUser();
     if(userError||!userData?.user) return json(401,{ok:false,error:"Sessão inválida ou expirada."},origin);
-    const body=await req.json().catch(()=>({}));
-    const workspaceId=clean(body.workspace_id,80),rawMessage=String(body.message??"");
+    let body:any;
+    try { body=await readJsonLimited(req,16384); }
+    catch(error) {
+      if((error as Error)?.message==="BODY_TOO_LARGE") return json(413,{ok:false,error:"Corpo da requisição excede 16 KB."},origin);
+      return json(400,{ok:false,error:"Corpo JSON inválido."},origin);
+    }
+    if(!body||typeof body!=="object"||Array.isArray(body)||typeof body.workspace_id!=="string"||typeof body.message!=="string")
+      return json(400,{ok:false,error:"Informe workspace e pergunta em formato válido."},origin);
+    const workspaceId=body.workspace_id.trim(),rawMessage=body.message;
     if(!workspaceId||!rawMessage.trim()) return json(400,{ok:false,error:"Informe workspace e pergunta."},origin);
     if(rawMessage.length>4000) return json(413,{ok:false,error:"Pergunta excede 4.000 caracteres."},origin);
     const message=clean(rawMessage,4000);
-    const {data:workspace,error:workspaceError}=await sb.from("swiri_workspaces").select("id,name").eq("id",workspaceId).maybeSingle();
+    // Resolve o workspace sob o JWT do usuário; RLS continua ativo.
+    // O ID recebido do navegador é apenas um seletor, nunca prova de autorização.
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(workspaceId))
+      return json(403,{ok:false,error:"Workspace não autorizado."},origin);
+
+    const {data:workspace,error:workspaceError}=await sb.from("swiri_workspaces")
+      .select("id,name,owner_id").eq("id",workspaceId).maybeSingle();
     if(workspaceError||!workspace) return json(403,{ok:false,error:"Workspace não autorizado."},origin);
+
+    // Proprietário é autorizado pela relação owner_id. Demais usuários precisam
+    // de vínculo explícito em swiri_workspace_members, consultado com o mesmo JWT.
+    // Falha/erro na consulta de associação deve negar acesso (fail closed).
+    const isOwner=workspace.owner_id===userData.user.id;
+    if(!isOwner){
+      const {data:membership,error:membershipError}=await sb.from("swiri_workspace_members")
+        .select("workspace_id,user_id,role")
+        .eq("workspace_id",workspaceId)
+        .eq("user_id",userData.user.id)
+        .maybeSingle();
+      if(membershipError||!membership||membership.workspace_id!==workspaceId||membership.user_id!==userData.user.id)
+        return json(403,{ok:false,error:"Workspace não autorizado."},origin);
+    }
 
     const results=await Promise.all(Object.entries(TABLES).map(async([table,cfg]:[string,any])=>{
       let query=sb.from(table).select(cfg.select).eq("workspace_id",workspaceId);
