@@ -36,3 +36,8 @@ test("QA does not claim that synthetic fixtures prove real detection effectivene
   assert.match(html, /Fixtures sintéticas não substituem eventos positivos reais/);
   assert.match(html, /Isso valida lógica, não eficácia contra ataques/);
 });
+
+test("workspace selector distinguishes same-named workspaces", () => {
+  assert.match(html, /String\(x\.id\)\.slice\(0,8\)/);
+  assert.match(html, /title="'\+esc\(x\.id\)/);
+});
