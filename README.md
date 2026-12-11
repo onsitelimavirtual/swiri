@@ -1,4 +1,4 @@
-# SWIRI 3.8.4 — Release Candidate | Workspace Authorization
+# SWIRI 3.8.5 — Detection Reliability & Commercial Readiness
 
 **Copyright © 2026 Nailson Lima**  
 **Contato:** onsite.limavirtual@gmail.com
@@ -308,3 +308,14 @@ The evidence query remains read-only and scoped to the authenticated workspace. 
 
 A implantação do backend e a atualização do repositório foram verificadas. O teste autenticado completo de `validate_rules` deve ser executado no console com usuário e workspace autorizados; não se declara sucesso de execução ponta a ponta antes dessa etapa.
 
+
+
+## SWIRI 3.8.5 — Detection Reliability & Commercial Readiness
+
+- Workflow GitHub atualizado para consultar alertas abertos reais de Secret Scanning, Code Scanning e Dependabot com permissão somente de leitura.
+- Metadados mínimos são encaminhados ao SWIRI; valores de secrets, conteúdo de código, snippets, diffs e caminhos de arquivos não são transmitidos.
+- Eventos `repository.publicized` e `delete` são normalizados para as regras existentes.
+- A consulta é periódica (a cada seis horas) e não é webhook nativo em tempo real.
+- Ausência de alertas não gera telemetria sintética; as regras sem amostras permanecem bloqueadas no QA.
+- As seis regras que dependem de fontes de nuvem, endpoint, identidade e prompt injection continuam condicionadas a integrações reais.
+- Esta release não declara aprovação comercial: faltam evidências reais para fontes ainda não conectadas, teste HTTP com duas contas, pentest independente, teste de carga e restauração comprovada.
