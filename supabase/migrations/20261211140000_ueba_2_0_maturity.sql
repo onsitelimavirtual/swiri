@@ -75,6 +75,13 @@ begin
     from public.swiri_telemetry_events
     where workspace_id=p_workspace_id and source=p_source and event_type=p_event_type
       and lower(btrim(coalesce(payload->>'actor',payload->>'user_id',payload->>'username',payload->>'email',payload->>'service_account','')))=lower(btrim(p_actor))
+      and (case
+        when coalesce(payload->>'is_bot','false')='true' or coalesce(payload->>'bot','false')='true'
+          or lower(coalesce(payload->>'actor_type',payload->>'actor_kind',payload->>'identity_type',payload->>'sender_type','')) like '%bot%' then 'bot'
+        when coalesce(payload->>'is_service_account','false')='true' or nullif(payload->>'service_account','') is not null
+          or lower(coalesce(payload->>'actor_type',payload->>'actor_kind',payload->>'identity_type',payload->>'sender_type','')) ~ 'service|workload|machine' then 'service'
+        when lower(coalesce(payload->>'actor_type',payload->>'actor_kind',payload->>'identity_type',payload->>'sender_type','')) in ('human','user') then 'human'
+        else 'unknown' end)=p_actor_type
       and observed_at>=now()-interval '14 days' and observed_at<=now()+interval '5 minutes'
   ), buckets as (select bucket_id,count(*)::double precision n from matching group by bucket_id),
   stats as (
@@ -91,6 +98,13 @@ begin
   from (select count(*)::double precision n from public.swiri_telemetry_events
     where workspace_id=p_workspace_id and source=p_source and event_type=p_event_type
       and lower(btrim(coalesce(payload->>'actor',payload->>'user_id',payload->>'username',payload->>'email',payload->>'service_account','')))=lower(btrim(p_actor))
+      and (case
+        when coalesce(payload->>'is_bot','false')='true' or coalesce(payload->>'bot','false')='true'
+          or lower(coalesce(payload->>'actor_type',payload->>'actor_kind',payload->>'identity_type',payload->>'sender_type','')) like '%bot%' then 'bot'
+        when coalesce(payload->>'is_service_account','false')='true' or nullif(payload->>'service_account','') is not null
+          or lower(coalesce(payload->>'actor_type',payload->>'actor_kind',payload->>'identity_type',payload->>'sender_type','')) ~ 'service|workload|machine' then 'service'
+        when lower(coalesce(payload->>'actor_type',payload->>'actor_kind',payload->>'identity_type',payload->>'sender_type','')) in ('human','user') then 'human'
+        else 'unknown' end)=p_actor_type
       and observed_at>=now()-interval '14 days' and observed_at<=now()+interval '5 minutes'
     group by floor(extract(epoch from observed_at)/600)::bigint) b;
   v_status:=case when coalesce(v_sample_count,0)>=30 and coalesce(v_span,0)>=86400 and coalesce(v_active_days,0)>=2 and coalesce(v_bucket_count,0)>=6 then 'active' else 'warming' end;
