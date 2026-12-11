@@ -16,7 +16,7 @@ export const KNOWLEDGE = [
 {id:"K078",category:"Governança",title:"Limites de promessa comercial",aliases:["produto","licenca","valor","mercado","garantia"],guidance:"Diferencie funções testadas, experimentais e dependentes de serviços externos.",acceptance:"Material comercial descreve somente capacidades comprovadas."},
 {id:"K080",category:"Segurança",title:"Revisão automatizada",aliases:["lint","analise","codigo","sast","scanner"],guidance:"Use análise estática como triagem e revisão humana; achado heurístico não é defeito confirmado.",acceptance:"Relatório separa sinal heurístico de vulnerabilidade confirmada."}
 ];
-const STOP=new Set(["para","com","uma","que","dos","das","por","the","and","from","this","that","sobre","como","esta","mais","sem","nos","nas","pelo","pela"]);
+const STOP=new Set(["para","com","uma","que","dos","das","por","the","and","from","this","that","sobre","como","contra","esta","mais","sem","nos","nas","pelo","pela"]);
 export function tokenize(value=""){return String(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().match(/[a-z0-9_]{2,}/g)?.filter(t=>!STOP.has(t))||[];}
 export function searchKnowledge(query,limit=6){
  const q=tokenize(query);if(!q.length)return [];
