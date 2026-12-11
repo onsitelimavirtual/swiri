@@ -15,7 +15,7 @@ Plataforma web de operações de segurança cibernética da Lima Virtual. Esta v
 - O teste de isolamento de leitura foi ampliado para três usuários e três workspaces distintos. A execução com sessões reais permanece pendente.
 - QA bloqueado significa homologação pendente; não declarar prontidão comercial enquanto houver bloqueios ou testes de segurança sem evidência.
 
-Consulte [remediação e homologação multi-conta](docs/REMEDIACAO-3.9.2-MULTITENANT.md) e [auditoria de código e higienização 3.9.2](docs/AUDITORIA-HIGIENIZACAO-3.9.2.md).
+Consulte [remediação e homologação multi-conta](docs/REMEDIACAO-3.9.2-MULTITENANT.md), [auditoria de código e higienização 3.9.2](docs/AUDITORIA-HIGIENIZACAO-3.9.2.md) e [auditoria complementar do backend Supabase](docs/AUDITORIA-BACKEND-SUPABASE-3.9.2.md).
 
 ## Histórico de versões
 
