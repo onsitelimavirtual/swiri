@@ -41,6 +41,12 @@ A Edge Function `swiri-ingest` foi implantada na versão 22. A rota de resultado
 
 A fonte implantada foi sincronizada com `supabase/functions/swiri-ingest/index.ts` no repositório. O deploy foi aceito pelo Supabase e a função consta ativa como v22. Não foi possível executar, nesta rodada, uma chamada autenticada de ponta a ponta com credencial de integração nem provar isolamento entre três workspaces. A melhoria reduz exposição de dados, mas não equivale a pentest.
 
+### Evidência de uso observada no banco (consulta agregada em 11/12/2026)
+
+O banco consultado apresentou 4 workspaces, 8 integrações, 193 eventos de telemetria, 1 detecção, 0 incidentes, 172 observações comportamentais e 0 ações registradas. Esses números são fotografia operacional, não quantidade de clientes pagantes. A consulta agregada por tipo/origem mostrou 189 eventos `github.repository.activity` via `generic-webhook`, 1 evento `ti_support.incident`, 1 `ti_support.asset_snapshot` e 1 evento `github.repository.activity` via `swiri-collector` (a soma dos grupos consultados era 192 no momento da consulta; a contagem total subsequente foi 193). A classificação de segurança não estava preenchida no payload de 193 eventos.
+
+**Interpretação:** a telemetria observada é predominantemente atividade de repositório GitHub, e não um corpus de eventos de segurança validado. Uma detecção persistida e nenhum incidente/ação não demonstram eficácia de detecção nem adoção comercial. Antes de vender capacidades de segurança, é necessário conectar fontes representativas e rotular eventos benignos e maliciosos autorizados.
+
 ## 4. Hipóteses de uso e clientes prioritários
 
 ### Hipótese A — MSPs e consultorias de TI com carteira de pequenas empresas
@@ -211,5 +217,5 @@ O SWIRI deve vender organização operacional, rastreabilidade e apoio à decis�
 2. Microsoft, preços de segurança para pequenas e médias empresas: https://www.microsoft.com/pt-br/security/small-medium-business/pricing
 3. CrowdStrike, Falcon Go: https://www.crowdstrike.com/pt-br/pricing/falcon-go/
 4. NIST, Cybersecurity Framework 2.0: https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20
-5. ANPD, Guia de Segurança da Informação para agentes de pequeno porte: https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia-orientativo-sobre-seguranca-da-informacao-para-agentes-de-tratamento-de-dados-pessoais
+5. ANPD, Guia de Segurança da Informação para agentes de pequeno porte: https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia-orientativo-sobre-seguranca-da-informacao-para-agentes-de-tratamento-de-pequeno-porte
 6. ANPD, Checklist de medidas de segurança: https://www.gov.br/anpd/pt-br/centrais-de-conteudo/checklist-vf.pdf
