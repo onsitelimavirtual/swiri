@@ -31,7 +31,7 @@ async function analyzeBehavior(wid:string,eventId:string){
  const current=identified?(rows||[]).filter((x:any)=>{
   const q=x.payload||{};const a=String(q.actor||q.user_id||q.username||q.email||q.service_account||"").trim();
   const t=Date.parse(x.observed_at||"");
-  return a&&a.toLowerCase()===actor.toLowerCase()&&String(x.source||"*")===String(target.source||"*")&&String(x.event_type||"*")===String(target.event_type||"*")&&Number.isFinite(t)&&Math.floor(t/600000)===Math.floor(now/600000);
+  const declared=String(q.actor_type||q.actor_kind||q.identity_type||q.sender_type||"").trim().toLowerCase();const kind=(!a?"unattributed":(q.is_bot===true||q.bot===true||/bot/.test(declared)?"bot":(q.is_service_account===true||Boolean(q.service_account)||/service|workload|machine/.test(declared)?"service":(declared==="human"||declared==="user"?"human":"unknown"))));return a&&kind===actorType&&a.toLowerCase()===actor.toLowerCase()&&String(x.source||"*")===String(target.source||"*")&&String(x.event_type||"*")===String(target.event_type||"*")&&Number.isFinite(t)&&Math.floor(t/600000)===Math.floor(now/600000);
  }).length:0;
  const ready=identified&&baseline.maturity_status==="mature";
  const score=ready?percentileScore(current,Number(baseline.median_events_per_10m||0),Number(baseline.mad_events_per_10m||0)):0;
@@ -48,7 +48,7 @@ async function analyzeBehavior(wid:string,eventId:string){
   baseline_version:"ueba-2.0",actor_type:actorType,maturity_status:identified?baseline.maturity_status:"unattributed"
  },anomaly_score:score,reasons,observed_at:target.observed_at};
  await db("swiri_behavior_observations?on_conflict=workspace_id,telemetry_event_id","POST",observation,"resolution=merge-duplicates,return=minimal");
- return {event_id:eventId,actor_ref:actorKey.slice(0,12),baseline_status:identified?baseline.baseline_status:"unattributed",
+ return {event_id:eventId,actor_ref:actorKey.slice(0,12),actor_type:actorType,maturity_status:identified?baseline.maturity_status:"unattributed",baseline_status:identified?baseline.baseline_status:"unattributed",
   historical_events:Number(baseline.sample_count||0),active_days:Number(baseline.active_days||0),
   observation_span_seconds:Number(baseline.observation_span_seconds||0),active_10m_buckets:Number(baseline.active_10m_buckets||0),
   events_current_10m:current,median_10m:Number(baseline.median_events_per_10m||0),mad_10m:Number(baseline.mad_events_per_10m||0),
