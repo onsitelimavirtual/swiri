@@ -1,4 +1,4 @@
-# SWIRI 3.9.2 — Intelligent Security Operations & Extended Detection
+# SWIRI 3.10.0 — Intelligent Security Operations & Extended Detection
 
 **Copyright © 2026 Nailson Lima**  
 **Contato:** onsite.limavirtual@gmail.com
@@ -7,10 +7,10 @@ Plataforma web de operações de segurança cibernética da Lima Virtual. Esta v
 
 > **Estado atual:** núcleo backend e console web integrados. A prontidão para operação com fontes reais depende de testes ponta a ponta, homologação do agente nos sistemas operacionais suportados e definição de obrigações operacionais e contratuais. Não há execução automática de comandos em endpoints, firewalls, identidades ou serviços externos.
 
-## Estado da versão 3.9.2
+## Estado da versão 3.10.0
 
-- Frontend publicado na branch `portfoliolimavirtual`: `index.html`, `swiri-3.9.js` e `swiri-assistant.js` identificados como 3.9.2.
-- O relatório operacional usa schema 3.9.2 e identifica explicitamente a versão da aplicação e do gerador.
+- Frontend publicado na branch `portfoliolimavirtual`: `index.html`, `swiri-3.9.js` e `swiri-assistant.js` identificados como 3.10.0.
+- O relatório operacional usa schema 3.10.0 e identifica explicitamente a versão da aplicação e do gerador.
 - O backend utiliza Supabase Auth, PostgreSQL/RLS e Edge Functions autenticadas; as credenciais administrativas permanecem no backend.
 - O teste de isolamento de leitura foi ampliado para três usuários e três workspaces distintos. A execução com sessões reais permanece pendente.
 - QA bloqueado significa homologação pendente; não declarar prontidão comercial enquanto houver bloqueios ou testes de segurança sem evidência.
