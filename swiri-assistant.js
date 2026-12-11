@@ -25,7 +25,7 @@ import { supabase as sb, SUPABASE_URL as URL, SUPABASE_ANON_KEY as KEY } from ".
   const item=document.createElement("div");item.className="nav-item";item.dataset.page="swiriAssistant";item.innerHTML='<span class="ico">🤖</span><span class="label">Assistente IA</span>';
   item.addEventListener("click",()=>{document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x===item));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="swiriAssistantPage"));});nav.append(item);
   const page=document.createElement("section");page.className="page";page.id="swiriAssistantPage";page.innerHTML=`
-   <h2 class="page-title">SWIRI Intelligence Assistant 3.8.3</h2>
+   <h2 class="page-title">SWIRI Intelligence Assistant 3.8.4</h2>
    <p class="page-desc">Análise fundamentada em registros autorizados, com distinção entre fatos, interpretações e recomendações. Modo somente leitura.</p>
    <div class="card" style="max-width:900px">
     <div id="swiriAiStatus" class="engine-desc" role="status" aria-live="polite">Aguardando autenticação e workspace.</div>
