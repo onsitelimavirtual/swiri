@@ -335,3 +335,8 @@ Correlação multissinal persistida por referência pseudonimizada, casos candid
 ## Auditorias técnicas
 - [Auditoria de backend Supabase 3.9.2](docs/AUDITORIA-BACKEND-SUPABASE-3.9.2.md)
 - [Auditoria funcional da 3ª fase 3.9.2](docs/AUDITORIA-FASE-3-3.9.2.md)
+
+
+## SWIRI 3.10.0 — Motores Integrados
+
+Nova área **Inteligência Integrada**: recuperação contextual lexical, Investigation Desk com snapshots de evidência e propostas para revisão humana, contexto de ativos e revisão heurística local de código/configuração. Consulte [documentação técnica](docs/SWIRI-3.10.0-MOTORES-INTEGRADOS.md). A camada não executa respostas automáticas, não altera scores/detecções e não substitui SAST ou pentest.
