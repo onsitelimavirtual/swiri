@@ -22,6 +22,8 @@ Consulte [remediação e homologação multi-conta](docs/REMEDIACAO-3.9.2-MULTIT
 As notas 3.8.4 e anteriores abaixo são registros históricos de mudanças e não representam o estado atual do frontend.
 ## Documentos e governança
 
+- [Auditoria funcional e capacitação dos motores 3.9.2](docs/AUDITORIA-FUNCIONAL-CAPACITACAO-MOTORES-3.9.2.md)
+
 - [Proposta funcional revisada após auditoria 3.9.2](docs/PROPOSTA-FUNCIONAL-REVISADA-3.9.2.md)
 
 - [Termos de Uso](termos.html)
