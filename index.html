@@ -825,10 +825,12 @@ async function createWorkspaceSubmit(event){
  const name=input.value.trim();
  if(name.length<3||name.length>80){message.textContent="Use um nome entre 3 e 80 caracteres.";input.focus();return;}
  submit.disabled=true;message.textContent="Criando e verificando as permissões…";
+ let creationAccepted=false;
  try{
   const created=await api("workspace","POST",{name});
   const record=created?.workspace;
   if(!record||typeof record.id!=="string"||!record.id)throw Error("O backend não retornou um workspace válido. O contexto atual foi preservado.");
+  creationAccepted=true;
   const listed=await sb.from("swiri_workspaces").select("id,name").order("created_at");
   if(listed.error)throw listed.error;
   const refreshed=listed.data||[];
@@ -843,8 +845,8 @@ async function createWorkspaceSubmit(event){
   await load();
   notice("Workspace “"+visible.name+"” criado e selecionado.","success");
  }catch(error){
-  message.textContent=error?.message||String(error);
- }finally{submit.disabled=false;}
+  message.textContent=creationAccepted?"A criação foi aceita, mas não foi possível confirmar a visibilidade. Atualize a página antes de tentar novamente para evitar duplicidade. Detalhe: "+(error?.message||String(error)):(error?.message||String(error));
+ }finally{if(!creationAccepted)submit.disabled=false;}
 }
 
 $("#authForm").addEventListener("submit",async e=>{e.preventDefault();$("#authMessage").textContent="Autenticando…";const r=await sb.auth.signInWithPassword({email:$("#authEmail").value.trim(),password:$("#authPassword").value});if(r.error){$("#authMessage").textContent=r.error.message;return;}session=r.data.session;user=r.data.user;authClose();await boot();});
