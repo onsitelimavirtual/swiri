@@ -1,4 +1,4 @@
-# SWIRI 3.10.0 — Intelligent Security Operations & Extended Detection
+# SWIRI 3.10.1 — Intelligent Security Operations & Extended Detection
 
 **Copyright © 2026 Nailson Lima**  
 **Contato:** onsite.limavirtual@gmail.com
@@ -7,13 +7,17 @@ Plataforma web de operações de segurança cibernética da Lima Virtual. Esta v
 
 > **Estado atual:** núcleo backend e console web integrados. A prontidão para operação com fontes reais depende de testes ponta a ponta, homologação do agente nos sistemas operacionais suportados e definição de obrigações operacionais e contratuais. Não há execução automática de comandos em endpoints, firewalls, identidades ou serviços externos.
 
-## Estado da versão 3.10.0
+## Estado da versão 3.10.1
 
-- Frontend publicado na branch `portfoliolimavirtual`: `index.html`, `swiri-3.9.js` e `swiri-assistant.js` identificados como 3.10.0.
-- O relatório operacional usa schema 3.10.0 e identifica explicitamente a versão da aplicação e do gerador.
+- Evolução preparada na branch `fix/swiri-3.10.1-auth-clean`; publicação na branch principal depende da revisão e do fechamento dos critérios de release.
+- Cliente Supabase compartilhado entre console, Evidence & Resilience e Assistente, preservando `swiri-auth-v1`, PKCE, persistência e renovação.
+- Criação autenticada de workspaces pela API existente, com seleção condicionada à visibilidade do registro sob o JWT do usuário.
+- QA Evidence-Driven atualizado para 3.10.1, com histórico identificável por execução e critérios mais estritos para integrações e grafo de dependências.
 - O backend utiliza Supabase Auth, PostgreSQL/RLS e Edge Functions autenticadas; as credenciais administrativas permanecem no backend.
 - O teste de isolamento de leitura foi ampliado para três usuários e três workspaces distintos. A execução com sessões reais permanece pendente.
-- QA bloqueado significa homologação pendente; não declarar prontidão comercial enquanto houver bloqueios ou testes de segurança sem evidência.
+- **Homologação operacional 3.10.1: pendente.** O status `passed` exige zero falhas e zero bloqueios; QA bloqueado significa evidência insuficiente, não defeito necessariamente.
+- A gestão de membros/convites não está incluída nesta etapa. A implementação de `swiri-api` de workspace não está neste repositório e owner/membership precisam de verificação no backend.
+- Isolamento real entre três contas/workspaces, OAuth ponta a ponta, pentest independente e restauração de backup continuam exigindo evidência operacional.
 
 Consulte [remediação e homologação multi-conta](docs/REMEDIACAO-3.9.2-MULTITENANT.md), [auditoria de código e higienização 3.9.2](docs/AUDITORIA-HIGIENIZACAO-3.9.2.md) e [auditoria complementar do backend Supabase](docs/AUDITORIA-BACKEND-SUPABASE-3.9.2.md).
 
