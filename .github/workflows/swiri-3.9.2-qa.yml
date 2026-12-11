@@ -1,4 +1,4 @@
-name: SWIRI 3.9.2 Contract QA
+name: SWIRI 3.10.1 Contract QA
 on:
   push:
     branches: [portfoliolimavirtual]
@@ -16,7 +16,7 @@ jobs:
       - run: node --check swiri-assistant.js
       - run: node --check swiri-extended-engines.js
       - run: node --check swiri-engine-kernel.js
-      - run: node --test tests/swiri-extended-engines.test.mjs
+      - run: node --test tests/swiri-extended-engines.test.mjs tests/swiri-auth-singleton-clean.test.mjs tests/swiri-workspaces-create.test.mjs tests/swiri-3.10.1-qa-release.test.mjs
       - run: node --check tests/swiri-tenant-isolation.mjs
       - run: node --test tests/swiri-3.8-contract.test.mjs tests/swiri-3.8.1-assistant.test.mjs tests/swiri-3.8.3-assistant.test.mjs tests/swiri-3.8.3-db-indexes.test.mjs tests/swiri-tenant-isolation-contract.test.mjs
       - uses: actions/setup-python@v5

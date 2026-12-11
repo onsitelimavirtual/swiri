@@ -1,7 +1,6 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
+import { supabase as sb, SUPABASE_URL as URL, SUPABASE_ANON_KEY as KEY } from "./swiri-supabase.js";
 (()=>{
- const URL="https://xacuawtdrdqjoyxmkykg.supabase.co",KEY="sb_publishable_G_jbQLjCpqVYxSGT4LC7bw_9YBmjZWI";
- const sb=createClient(URL,KEY,{auth:{storageKey:"swiri-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
+
  const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  function mount(){
   if($("#swiriAssistantPage"))return;
@@ -29,7 +28,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
   const item=document.createElement("div");item.className="nav-item";item.dataset.page="swiriAssistant";item.innerHTML='<span class="ico">🤖</span><span class="label">Assistente IA</span>';
   item.addEventListener("click",()=>{document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x===item));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="swiriAssistantPage"));});nav.append(item);
   const page=document.createElement("section");page.className="page";page.id="swiriAssistantPage";page.innerHTML=`
-   <h2 class="page-title">SWIRI Intelligence Assistant 3.9.2</h2>
+   <h2 class="page-title">SWIRI Intelligence Assistant 3.10.1</h2>
    <p class="page-desc">Análise fundamentada em registros autorizados, com distinção entre fatos, interpretações e recomendações. Modo somente leitura.</p>
    <div class="card" style="max-width:900px">
     <div id="swiriAiStatus" class="engine-desc" role="status" aria-live="polite">Aguardando autenticação e workspace.</div>
