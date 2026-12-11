@@ -324,3 +324,8 @@ Esta release normaliza severidades GitHub (Code Scanning, Dependabot e prioridad
 
 ## SWIRI 3.9.2 — Adaptive Security Intelligence & Evidence Correlation
 Correlação multissinal persistida por referência pseudonimizada, casos candidatos e evidências SHA-256. A Edge Function `swiri-correlate` usa JWT e RLS, sem service-role. Correlação é exploratória e não representa incidente confirmado. Migration e função implantadas no Supabase Lima Redator.
+
+
+## Auditorias técnicas
+- [Auditoria de backend Supabase 3.9.2](docs/AUDITORIA-BACKEND-SUPABASE-3.9.2.md)
+- [Auditoria funcional da 3ª fase 3.9.2](docs/AUDITORIA-FASE-3-3.9.2.md)
