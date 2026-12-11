@@ -1,0 +1,35 @@
+name: SWIRI 3.11 Intelligence Quality QA
+on:
+  push:
+    branches: [swiri-3.11-intelligence-quality]
+    paths:
+      - 'index.html'
+      - 'swiri-intelligence-*.js'
+      - 'tests/swiri-intelligence-layer.test.mjs'
+      - '.github/workflows/swiri-3.11-intelligence-quality.yml'
+  pull_request:
+    branches: [portfoliolimavirtual]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  additive-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax checks
+        run: |
+          node --check swiri-intelligence-kernel.js
+          node --check swiri-intelligence-ui.js
+      - name: New intelligence layer tests
+        run: node --test tests/swiri-intelligence-layer.test.mjs
+      - name: Existing engine regression
+        run: |
+          node --check swiri-3.9.js
+          node --check swiri-assistant.js
+          node --check swiri-extended-engines.js
+          node --check swiri-engine-kernel.js
+          node --test tests/swiri-extended-engines.test.mjs
