@@ -17,12 +17,14 @@ async function analyzeBehavior(wid:string,eventId:string){
  if(!target)throw new Error("Evento não encontrado neste workspace.");
  const p=target.payload||{};
  const actor=String(p.actor||p.user_id||p.username||p.email||p.service_account||"").trim();
+ const declaredType=String(p.actor_type||p.actor_kind||p.identity_type||p.sender_type||"").trim().toLowerCase();
+ const actorType=(!actor?"unattributed":(p.is_bot===true||p.bot===true||/bot/.test(declaredType)?"bot":(p.is_service_account===true||Boolean(p.service_account)||/service|workload|machine/.test(declaredType)?"service":(declaredType==="human"||declaredType==="user"?"human":"unknown"))));
  const identified=actor.length>0;
- const actorKey=await hash(identified?actor.toLowerCase():"unattributed:"+eventId);
- let baseline:any={baseline_status:"warming",sample_count:0,active_days:0,observation_span_seconds:0,median_events_per_10m:0,mad_events_per_10m:0,baseline_version:"ueba-lite-2"};
+ const actorKey=await hash(identified?actorType+":"+actor.toLowerCase():"unattributed:"+eventId);
+ let baseline:any={baseline_status:"warming",maturity_status:"warming",actor_type:actorType,sample_count:0,active_days:0,observation_span_seconds:0,active_10m_buckets:0,median_events_per_10m:0,mad_events_per_10m:0,baseline_version:"ueba-2.0"};
  if(identified){
   baseline=await db("rpc/swiri_refresh_behavior_profile","POST",{
-   p_workspace_id:wid,p_source:String(target.source||"*"),p_event_type:String(target.event_type||"*"),p_actor:actor
+   p_workspace_id:wid,p_source:String(target.source||"*"),p_event_type:String(target.event_type||"*"),p_actor:actor,p_actor_type:actorType
   });
  }
  const now=Date.parse(target.observed_at||new Date().toISOString());
@@ -31,11 +33,11 @@ async function analyzeBehavior(wid:string,eventId:string){
   const t=Date.parse(x.observed_at||"");
   return a&&a.toLowerCase()===actor.toLowerCase()&&String(x.source||"*")===String(target.source||"*")&&String(x.event_type||"*")===String(target.event_type||"*")&&Number.isFinite(t)&&Math.floor(t/600000)===Math.floor(now/600000);
  }).length:0;
- const ready=identified&&baseline.baseline_status==="active";
+ const ready=identified&&baseline.maturity_status==="mature";
  const score=ready?percentileScore(current,Number(baseline.median_events_per_10m||0),Number(baseline.mad_events_per_10m||0)):0;
  const reasons:string[]=[];
  if(!identified)reasons.push("Evento sem ator identificável; não participa de baseline comportamental.");
- else if(!ready)reasons.push("Baseline em aquecimento: mínimo de 30 eventos atribuídos, 24 horas de histórico, 2 dias ativos e 6 intervalos de 10 minutos com atividade.");
+ else if(!ready)reasons.push("Baseline sem maturidade verificada: exige 100 eventos atribuídos, 7 dias de janela, 5 dias ativos e 30 intervalos ativos de 10 minutos. Nenhum score é interpretável antes disso.");
  else if(score>=50)reasons.push("Frequência atual acima da referência histórica de intervalos ativos; revisar contexto antes de classificar como incidente.");
  else reasons.push("Frequência dentro da faixa histórica observada; isso não comprova ausência de ameaça.");
  const observation={workspace_id:wid,telemetry_event_id:eventId,actor_key:actorKey,feature_vector:{
@@ -43,7 +45,7 @@ async function analyzeBehavior(wid:string,eventId:string){
   baseline_mad_10m:Number(baseline.mad_events_per_10m||0),historical_events:Number(baseline.sample_count||0),
   active_days:Number(baseline.active_days||0),observation_span_seconds:Number(baseline.observation_span_seconds||0),
   source:String(target.source||"*"),event_type:String(target.event_type||"*"),baseline_status:identified?baseline.baseline_status:"unattributed",
-  baseline_version:"ueba-lite-2"
+  baseline_version:"ueba-2.0",actor_type:actorType,maturity_status:identified?baseline.maturity_status:"unattributed"
  },anomaly_score:score,reasons,observed_at:target.observed_at};
  await db("swiri_behavior_observations?on_conflict=workspace_id,telemetry_event_id","POST",observation,"resolution=merge-duplicates,return=minimal");
  return {event_id:eventId,actor_ref:actorKey.slice(0,12),baseline_status:identified?baseline.baseline_status:"unattributed",
@@ -51,7 +53,7 @@ async function analyzeBehavior(wid:string,eventId:string){
   observation_span_seconds:Number(baseline.observation_span_seconds||0),active_10m_buckets:Number(baseline.active_10m_buckets||0),
   events_current_10m:current,median_10m:Number(baseline.median_events_per_10m||0),mad_10m:Number(baseline.mad_events_per_10m||0),
   anomaly_score:score,classification:!identified?"unattributed":!ready?"insufficient_baseline":score>=75?"high_deviation":score>=50?"review_recommended":"within_observed_range",
-  reasons,training_policy:"UEBA Lite 2: baseline exige volume, duração e dias ativos mínimos. Nenhum evento é rotulado automaticamente como benigno e nenhuma ação é executada."};
+  reasons,training_policy:"UEBA 2.0: baseline madura exige 100 eventos atribuídos, 7 dias de janela, 5 dias ativos e 30 buckets ativos; perfis desconhecidos permanecem isolados. Nenhum evento é rotulado automaticamente como benigno e nenhuma ação é executada."};
 }
 async function simulateImpact(wid:string,assetId:string){
  const [assets,deps]=await Promise.all([
@@ -66,4 +68,4 @@ async function simulateImpact(wid:string,assetId:string){
  const total=affected.length;const avg=total?Math.round(affected.reduce((s,x)=>s+x.impact_score,0)/total):0;
  return {scenario:"hypothetical_asset_unavailability",status:total?"simulated_with_registered_dependencies":"no_dependency_evidence",root:{id:root.id,key:root.asset_key,name:root.name,criticality:root.criticality,internet_exposed:root.internet_exposed},direct_and_transitive_affected:total,impact_index:total?Math.min(100,Math.round(rootCrit*.35+avg*.65)):0,maximum_depth:maxDepth,cycles_detected:cycles,affected:affected.sort((a,b)=>b.impact_score-a.impact_score),graph_edges_considered:(deps||[]).length,limitations:["Simulação baseada somente nas dependências cadastradas.","Relações inferidas não equivalem a dependências comprovadas.","Não representa propagação temporal nem execução real.","Nenhum ativo, incidente ou playbook foi alterado."]};
 }
-Deno.serve(async(req:Request)=>{const origin=req.headers.get("Origin")||"";if(req.method==="OPTIONS"){if(origin&&!ALLOWED_ORIGINS.includes(origin))return reply({ok:false,error:"Origem não autorizada."},403);return reply({ok:true},200,origin);}if(origin&&!ALLOWED_ORIGINS.includes(origin))return reply({ok:false,error:"Origem não autorizada."},403,origin);if(req.method==="GET")return reply({ok:true,engine:"SWIRI Intelligence 3.3",version:2,capabilities:["ueba_lite_adaptive","digital_twin_graph"]},200,origin);if(req.method!=="POST")return reply({ok:false,error:"Método não permitido."},405,origin);if(!SUPABASE_URL||!ANON_KEY||!SERVICE_KEY)return reply({ok:false,error:"Backend sem configuração."},503,origin);try{const user=await authUser(req);const raw=await req.text();if(raw.length>32768)return reply({ok:false,error:"Corpo excede 32 KB."},413,origin);const body=raw?JSON.parse(raw):{};const wid=String(body.workspace_id||"");const action=String(body.action||"");if(!wid||!["analyze_behavior","simulate_impact"].includes(action))return reply({ok:false,error:"workspace_id ou ação inválida."},400,origin);const role=await roleFor(wid,user.id);if(!["owner","admin","analyst"].includes(String(role)))return reply({ok:false,error:"Acesso negado ao workspace ou perfil sem permissão."},403,origin);if(action==="analyze_behavior"){const eventId=String(body.event_id||"");if(!eventId)return reply({ok:false,error:"event_id obrigatório."},400,origin);return reply({ok:true,engine:"SWIRI-UEBA-Lite-1.0",result:await analyzeBehavior(wid,eventId)},200,origin);}const assetId=String(body.asset_id||"");if(!assetId)return reply({ok:false,error:"asset_id obrigatório."},400,origin);return reply({ok:true,engine:"SWIRI-Digital-Twin-Graph-1.0",result:await simulateImpact(wid,assetId)},200,origin);}catch(e){const msg=e instanceof Error?e.message:"Erro interno.";return reply({ok:false,error:msg},/Sessão/i.test(msg)?401:400,origin);}});
+Deno.serve(async(req:Request)=>{const origin=req.headers.get("Origin")||"";if(req.method==="OPTIONS"){if(origin&&!ALLOWED_ORIGINS.includes(origin))return reply({ok:false,error:"Origem não autorizada."},403);return reply({ok:true},200,origin);}if(origin&&!ALLOWED_ORIGINS.includes(origin))return reply({ok:false,error:"Origem não autorizada."},403,origin);if(req.method==="GET")return reply({ok:true,engine:"SWIRI Intelligence 3.4",version:3,capabilities:["ueba_2_adaptive_maturity","actor_type_separation","digital_twin_graph"]},200,origin);if(req.method!=="POST")return reply({ok:false,error:"Método não permitido."},405,origin);if(!SUPABASE_URL||!ANON_KEY||!SERVICE_KEY)return reply({ok:false,error:"Backend sem configuração."},503,origin);try{const user=await authUser(req);const raw=await req.text();if(raw.length>32768)return reply({ok:false,error:"Corpo excede 32 KB."},413,origin);const body=raw?JSON.parse(raw):{};const wid=String(body.workspace_id||"");const action=String(body.action||"");if(!wid||!["analyze_behavior","simulate_impact"].includes(action))return reply({ok:false,error:"workspace_id ou ação inválida."},400,origin);const role=await roleFor(wid,user.id);if(!["owner","admin","analyst"].includes(String(role)))return reply({ok:false,error:"Acesso negado ao workspace ou perfil sem permissão."},403,origin);if(action==="analyze_behavior"){const eventId=String(body.event_id||"");if(!eventId)return reply({ok:false,error:"event_id obrigatório."},400,origin);return reply({ok:true,engine:"SWIRI-UEBA-2.0",result:await analyzeBehavior(wid,eventId)},200,origin);}const assetId=String(body.asset_id||"");if(!assetId)return reply({ok:false,error:"asset_id obrigatório."},400,origin);return reply({ok:true,engine:"SWIRI-Digital-Twin-Graph-1.0",result:await simulateImpact(wid,assetId)},200,origin);}catch(e){const msg=e instanceof Error?e.message:"Erro interno.";return reply({ok:false,error:msg},/Sessão/i.test(msg)?401:400,origin);}});
