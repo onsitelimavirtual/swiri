@@ -18,6 +18,8 @@ Variáveis necessárias:
 - `SWIRI_USER_B_JWT`
 - `SWIRI_USER_B_WORKSPACE`
 
+A normalização da URL base do Supabase remove uma barra final sem depender de expressão regular.
+
 Execução:
 ```bash
 node tests/swiri-tenant-isolation.mjs
