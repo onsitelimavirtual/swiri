@@ -28,3 +28,9 @@ test("workspace feature does not introduce direct membership writes or service-r
   assert.doesNotMatch(html, /from\(["']swiri_workspace_members["']\)\.insert/);
   assert.doesNotMatch(html, /service_role/i);
 });
+
+test("accepted creation cannot be retried blindly when visibility confirmation fails", () => {
+  assert.match(html, /let creationAccepted=false/);
+  assert.match(html, /if\(!creationAccepted\)submit\.disabled=false/);
+  assert.match(html, /Atualize a página antes de tentar novamente para evitar duplicidade/);
+});
