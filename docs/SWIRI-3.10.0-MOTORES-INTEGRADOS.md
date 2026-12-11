@@ -36,3 +36,6 @@ node --check swiri-engine-kernel.js
 
 ## Ajuste QA
 Tokenização remove conectivos frequentes em português para reduzir ruído na recuperação lexical. A suíte de regressão cobre normalização, ordenação, scanner heurístico e limite de entrada.
+
+
+A interface preserva as identificações históricas **UEBA Lite Adaptativo** e **Digital Twin Graph** para manter a documentação de capacidades preexistentes. O novo módulo não altera esses motores: o grafo permanece uma simulação hipotética e a baseline permanece experimental.
