@@ -166,12 +166,12 @@ Deno.serve(async (req: Request) => {
       const wid = encodeURIComponent(credential.workspace_id);
       const [detections, behavior, incidents, actions] = await Promise.all([
         db(`swiri_detections?select=id,title,severity,confidence,risk_score,status,first_seen_at,last_seen_at,occurrence_count,created_at&workspace_id=eq.${wid}&order=created_at.desc&limit=${limit}`),
-        db(`swiri_behavior_observations?select=id,actor_key,feature_vector,anomaly_score,reasons,observed_at&workspace_id=eq.${wid}&order=observed_at.desc&limit=${limit}`),
+        db(`swiri_behavior_observations?select=id,anomaly_score,observed_at&workspace_id=eq.${wid}&order=observed_at.desc&limit=${limit}`),
         db(`swiri_incidents?select=id,external_ref,title,source,severity,status,confidence,detected_at,resolved_at,created_at&workspace_id=eq.${wid}&order=detected_at.desc&limit=${limit}`),
         db(`swiri_actions?select=id,incident_id,title,rationale,action_type,risk,reversible,confidence,status,execution_mode,review_note,reviewed_at,created_at&workspace_id=eq.${wid}&order=created_at.desc&limit=${limit}`)
       ]);
       await audit(credential.workspace_id,null,"integration","integration",credential.integration_id,"integration.results_read",{detections:(detections||[]).length,behavior_observations:(behavior||[]).length,incidents:(incidents||[]).length,recommendations:(actions||[]).length});
-      return reply({ok:true,read_only:true,workspace_id:credential.workspace_id,generated_at:new Date().toISOString(),limits:{per_collection:limit},results:{detections:detections||[],behavior_observations:behavior||[],incidents:incidents||[],recommendations:actions||[]},note:"Consulta somente leitura. Dados limitados ao workspace vinculado à credencial. Recomendações não são executadas."},200,origin);
+      return reply({ok:true,read_only:true,workspace_id:credential.workspace_id,generated_at:new Date().toISOString(),limits:{per_collection:limit},results:{detections:detections||[],behavior_observations:behavior||[],incidents:incidents||[],recommendations:actions||[]},access_model:"workspace_bound_read_only",note:"Consulta somente leitura limitada ao workspace vinculado. Não há escopos por coleção nesta versão; observações comportamentais retornam somente identificador, score e horário. Recomendações não são executadas."},200,origin);
     }
 
     if (route === "event") {
@@ -203,6 +203,17 @@ Deno.serve(async (req: Request) => {
       external_event_id = input.external_event_id ?? null;
       if (Number.isNaN(observed.getTime()) || observed.getTime() > Date.now() + 300000 || observed.getTime() < Date.now() - 90*86400000) return reply({ok:false,error:"observed_at fora da janela aceita (90 dias; tolerância futura de 5 min)."},400,origin);
       const eventSource = integrations[0].provider;
+      const githubEventName = String(payload.event_name || "").trim().toLowerCase();
+      const isGitHubSource = eventSource === "generic-webhook" && String(payload.platform || "").trim().toLowerCase() === "github";
+      const githubSecurityEvents = new Set(["secret_scanning_alert","code_scanning_alert","dependabot_alert"]);
+      const githubAdministrativeEvents = new Set(["public","delete"]);
+      const githubRoutineEvents = new Set(["push","workflow_dispatch","pull_request","issues","issue_comment"]);
+      const eventMapping = isGitHubSource ? {
+        platform:"github", event_name:githubEventName || "unknown",
+        classification:githubSecurityEvents.has(githubEventName) ? "security_alert_event" : githubAdministrativeEvents.has(githubEventName) ? "repository_change_event" : githubRoutineEvents.has(githubEventName) ? "routine_activity" : "unclassified_event",
+        rule_eligible:githubSecurityEvents.has(githubEventName) || githubAdministrativeEvents.has(githubEventName),
+        note:githubRoutineEvents.has(githubEventName) ? "Atividade rotineira; não deve ser promovida a alerta de segurança sem regra específica." : "Classificação pelo nome do evento GitHub; a regra ainda precisa corresponder ao payload."
+      } : null;
       const inserted = await db("swiri_telemetry_events?on_conflict=workspace_id,source,external_event_id","POST",{
         workspace_id:credential.workspace_id,source:eventSource,event_type,severity,
         payload,observed_at:observed.toISOString(),external_event_id,ingested_by:null
@@ -231,7 +242,7 @@ Deno.serve(async (req: Request) => {
         },"resolution=ignore-duplicates,return=representation");
         sourceDetectionCreated = Boolean(fallback?.length);
       }
-      return reply({ok:true,accepted:true,duplicate:false,event_id:inserted[0].id,workspace_id:credential.workspace_id,...analysis,behavior_baseline:behaviorBaseline,source_detection_created:sourceDetectionCreated,note:isSwiriCollector?"Evento do SWIRI Collector recebido, persistido e priorizado por score determinístico; nenhuma ação externa foi executada.":"Telemetria recebida, persistida e avaliada pelas regras ativas."},201,origin);
+      return reply({ok:true,accepted:true,duplicate:false,event_id:inserted[0].id,workspace_id:credential.workspace_id,...analysis,behavior_baseline:behaviorBaseline,source_detection_created:sourceDetectionCreated,event_mapping:eventMapping,note:isSwiriCollector?"Evento do SWIRI Collector recebido, persistido e priorizado por score determinístico; nenhuma ação externa foi executada.":"Telemetria recebida, persistida e avaliada pelas regras ativas."},201,origin);
     }
     return reply({ok:false,error:"Rota não encontrada."},404,origin);
   } catch (e) {
