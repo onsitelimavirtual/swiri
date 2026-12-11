@@ -36,6 +36,7 @@ As notas 3.8.4 e anteriores abaixo são registros históricos de mudanças e nã
 - [Política de Privacidade](privacidade.html)
 - [Relatório de auditoria técnica e pendências](AUDITORIA_TECNICA_E_COMERCIAL.md)
 - [Runbook de backup e recuperação](docs/BACKUP_RECOVERY_RUNBOOK.md)
+- [Auditoria de release 3.10.1 e pendências operacionais](docs/SWIRI-3.10.1-RELEASE-AUDIT.md)
 
 Os documentos são informativos e devem ser conferidos contra a identidade jurídica do fornecedor, os contratos dos provedores, os fluxos reais de dados e o modelo comercial antes da contratação.
 
