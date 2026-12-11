@@ -820,7 +820,7 @@ function openWorkspaceCreate(){
 }
 async function createWorkspaceSubmit(event){
  event.preventDefault();
- const dlg=document.getElementById("workspaceCreateDialog"),form=event.currentTarget;
+ const dlg=document.getElementById("workspaceCreateDialog");
  const input=dlg.querySelector("#workspaceCreateName"),message=dlg.querySelector("#workspaceCreateMessage"),submit=dlg.querySelector("#workspaceCreateSubmit");
  const name=input.value.trim();
  if(name.length<3||name.length>80){message.textContent="Use um nome entre 3 e 80 caracteres.";input.focus();return;}
@@ -1222,7 +1222,7 @@ $("#runQaBtn").onclick=async()=>{
  }
  b.disabled=false;
 };
-sb.auth.onAuthStateChange((event,s)=>{session=s||null;user=s?.user||null;if(event==="SIGNED_OUT"){workspace=null;workspaces=[];$("#loginOpen").hidden=false;$("#logoutBtn").hidden=true;$("#workspaceSelect").disabled=true;$("#userLabel").textContent="Não autenticado";status("Sessão encerrada");page("dashboard");return;}if(event==="INITIAL_SESSION"){setTimeout(()=>{if(session)void boot();else{status("Aguardando autenticação");authOpen();}},0);return;}if(event==="SIGNED_IN"){setTimeout(()=>void boot(),0);}});
+sb.auth.onAuthStateChange((event,s)=>{session=s||null;user=s?.user||null;if(event==="SIGNED_OUT"){workspace=null;workspaces=[];$("#loginOpen").hidden=false;$("#logoutBtn").hidden=true;$("#workspaceSelect").disabled=true;$("#createWorkspaceBtn").disabled=true;$("#userLabel").textContent="Não autenticado";status("Sessão encerrada");page("dashboard");return;}if(event==="INITIAL_SESSION"){setTimeout(()=>{if(session)void boot();else{status("Aguardando autenticação");authOpen();}},0);return;}if(event==="SIGNED_IN"){setTimeout(()=>void boot(),0);}});
 async function init(){try{const s=await getSession();if(s)await boot();else{status("Aguardando autenticação");authOpen();}}catch(e){status("Falha de inicialização");notice(e?.message||String(e),"danger");log(e?.stack||e?.message||String(e),"t-crit");authOpen();}}
 void init();
 window.__swiriModuleReady=true;
