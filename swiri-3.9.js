@@ -16,7 +16,7 @@ function renderShell(){
  if(document.getElementById("swiri38-page"))return;
  const nav=document.querySelector(".sidebar");const content=document.querySelector(".content");
  if(!nav||!content)return;
- const item=document.createElement("div");item.className="nav-item";item.dataset.page="swiri38";item.innerHTML='<span class="ico">⬡</span><span class="label">SWIRI 3.8</span>';nav.append(item);
+ const item=document.createElement("div");item.className="nav-item";item.dataset.page="swiri38";item.innerHTML='<span class="ico">⬡</span><span class="label">SWIRI 3.9.2</span>';nav.append(item);
  const page=document.createElement("section");page.id="swiri38-page";page.className="page";page.innerHTML=`
  <h2 class="page-title">SWIRI 3.9.2 — Evidence & Resilience</h2><p class="page-desc">Evidências verificáveis, correlação contextual, propostas controladas, sincronização resiliente e QA contínuo.</p>
  <div class="grid grid-4" style="margin-bottom:16px">
