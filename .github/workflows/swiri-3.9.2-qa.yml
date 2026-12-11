@@ -1,7 +1,7 @@
-name: SWIRI 3.8 Contract QA
+name: SWIRI 3.9.2 Contract QA
 on:
   push:
-    branches: [portfoliolimavirtual, swiri-3.8, swiri-3.8.3, swiri-3.8.4]
+    branches: [portfoliolimavirtual]
   pull_request:
     branches: [portfoliolimavirtual]
 jobs:
@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check swiri-3.8.js
+      - run: node --check swiri-3.9.js
       - run: node --check swiri-assistant.js
       - run: node --test tests/swiri-3.8-contract.test.mjs tests/swiri-3.8.1-assistant.test.mjs tests/swiri-3.8.3-assistant.test.mjs tests/swiri-3.8.3-db-indexes.test.mjs
       - uses: actions/setup-python@v5
