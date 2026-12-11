@@ -548,7 +548,7 @@
         <p class="page-desc">Capacidades analíticas ampliadas que alimentam a camada de inteligência do SWIRI.</p>
         <div class="grid grid-2" id="engineGrid"></div>
         <div class="card engine-diagnostics" id="engineDiagnostics" aria-live="polite"><h3>Diagnóstico da execução</h3><p class="page-desc">Execute o ciclo para conferir eventos, regras avaliadas, correspondências, detecções novas e falhas.</p><div class="grid grid-4" id="engineMetrics"><div><b>—</b><small>Eventos consultados</small></div><div><b>—</b><small>Regras avaliadas</small></div><div><b>—</b><small>Detecções novas</small></div><div><b>—</b><small>Falhas</small></div></div><p class="engine-desc" id="engineDiagnosticNote">Nenhuma execução nesta sessão.</p></div>
-        <div class="card" id="engineIntelPanel" style="margin-top:16px"><h3>Inteligência contextual — GitHub</h3><p class="page-desc">Perfil descritivo de atividade GitHub e resultados do UEBA Lite Adaptativo. Desvios são sugestões de revisão, nunca incidentes confirmados por si só.</p><div class="grid grid-4" id="engineIntelMetrics"><div><b>—</b><small>Eventos GitHub</small></div><div><b>—</b><small>Atores</small></div><div><b>—</b><small>Repositórios</small></div><div><b>—</b><small>Revisões sugeridas</small></div></div><p id="engineIntelSummary" class="engine-desc" style="margin-top:12px">Execute o ciclo para gerar o perfil contextual.</p></div>
+        <div class="card" id="engineIntelPanel" style="margin-top:16px"><h3>Inteligência contextual — GitHub</h3><p class="page-desc">Perfil descritivo de atividade GitHub e resultados do Baseline comportamental experimental. Desvios são sugestões de revisão, nunca incidentes confirmados por si só.</p><div class="grid grid-4" id="engineIntelMetrics"><div><b>—</b><small>Eventos GitHub</small></div><div><b>—</b><small>Atores</small></div><div><b>—</b><small>Repositórios</small></div><div><b>—</b><small>Revisões sugeridas</small></div></div><p id="engineIntelSummary" class="engine-desc" style="margin-top:12px">Execute o ciclo para gerar o perfil contextual.</p></div>
         <div style="margin-top:20px">
           <button class="btn btn-primary" onclick="runAllEngines()">▶ Executar ciclo completo de análise</button>
           <button class="btn btn-ghost" onclick="resetEngines()">↺ Reiniciar motores</button>
@@ -830,10 +830,10 @@ const engineState={};
 const engineCatalog=[
  {id:"correlation",name:"Correlação de Eventos",desc:"Agrupa telemetria por origem e tipo de evento."},
  {id:"heuristics",name:"Análise Heurística",desc:"Executa regras habilitadas no backend sobre cada evento."},
- {id:"ueba",name:"UEBA Lite Adaptativo",desc:"Baseline robusto por ator/origem/tipo, score explicável e revisão humana."},
+ {id:"ueba",name:"Baseline comportamental experimental",desc:"Baseline robusto por ator/origem/tipo, score explicável e revisão humana."},
  {id:"scoring",name:"Scoring de Risco e Confiança",desc:"Lê detecções persistidas e seus scores determinísticos."},
  {id:"playbooks",name:"Geração e Governança de Playbooks",desc:"Consulta roteiros e propostas; não executa ações externas."},
- {id:"impact",name:"Digital Twin Graph",desc:"Simulação hipotética de indisponibilidade e propagação por dependências cadastradas."}
+ {id:"impact",name:"Análise de impacto por dependências",desc:"Simulação hipotética de indisponibilidade e propagação por dependências cadastradas."}
 ];
 function setEngine(id,status,count,percent,detail){engineState[id]={status,count,percent,detail};renderEngines();}
 function renderEngines(){
@@ -892,7 +892,7 @@ function downloadReport(filename,content,type){
 }
 function renderReports(){
  const report=buildReport();$("#reportIncidents").textContent=String(report.summary.incidents);$("#reportDetections").textContent=String(report.summary.detections);$("#reportTelemetry").textContent=String(report.summary.telemetry);
- const rows=[["Incidentes",report.summary.incidents,"Dashboard SWIRI"],["Ações",report.summary.actions,"Dashboard SWIRI"],["Telemetria no dashboard",report.summary.telemetry_dashboard_loaded,"Dashboard SWIRI (limite de 50 registros)"],["Eventos amostrados pelo QA",report.summary.evidence_events_sampled,"Janela de evidências; consulta independente do dashboard"],["Detecções",report.summary.detections,"Tabela de detecções"],["Integrações",report.summary.integrations,"Workspace"],["Ativos",report.summary.assets,"Inventário"],["Playbooks",report.summary.playbooks,"Biblioteca de playbooks"],["Execuções de playbook",report.summary.playbook_runs,"Histórico de execução"],["Execuções de QA",report.summary.qa_runs,"Histórico de QA"],["Auditoria",report.summary.audit_events,"Últimos registros carregados"],["Baselines ativos",report.summary.ueba_active_profiles,"UEBA Lite 2"],["Baselines em aquecimento",report.summary.ueba_warming_profiles,"Critérios ainda não cumpridos"],["Regras ativas",report.summary.active_rules,"Catálogo de detecção"],["Dependências",report.summary.asset_dependencies,"Digital Twin Graph"],["Cobertura real das regras",report.summary.rule_coverage_percent+"%","Correspondência observada por regra"],["Eventos sintéticos excluídos",report.summary.synthetic_events_excluded,"Não contam como evidência real"],["Regras sem amostra real",report.summary.rules_without_real_sample,"Janela de 7 dias"],["Recomendações",report.recommendations.length,"Plano de ação sugerido"]];
+ const rows=[["Incidentes",report.summary.incidents,"Dashboard SWIRI"],["Ações",report.summary.actions,"Dashboard SWIRI"],["Telemetria no dashboard",report.summary.telemetry_dashboard_loaded,"Dashboard SWIRI (limite de 50 registros)"],["Eventos amostrados pelo QA",report.summary.evidence_events_sampled,"Janela de evidências; consulta independente do dashboard"],["Detecções",report.summary.detections,"Tabela de detecções"],["Integrações",report.summary.integrations,"Workspace"],["Ativos",report.summary.assets,"Inventário"],["Playbooks",report.summary.playbooks,"Biblioteca de playbooks"],["Execuções de playbook",report.summary.playbook_runs,"Histórico de execução"],["Execuções de QA",report.summary.qa_runs,"Histórico de QA"],["Auditoria",report.summary.audit_events,"Últimos registros carregados"],["Baselines ativos",report.summary.ueba_active_profiles,"Baseline comportamental"],["Baselines em aquecimento",report.summary.ueba_warming_profiles,"Critérios ainda não cumpridos"],["Regras ativas",report.summary.active_rules,"Catálogo de detecção"],["Dependências",report.summary.asset_dependencies,"Análise de impacto por dependências"],["Cobertura real das regras",report.summary.rule_coverage_percent+"%","Correspondência observada por regra"],["Eventos sintéticos excluídos",report.summary.synthetic_events_excluded,"Não contam como evidência real"],["Regras sem amostra real",report.summary.rules_without_real_sample,"Janela de 7 dias"],["Recomendações",report.recommendations.length,"Plano de ação sugerido"]];
  $("#reportSections").innerHTML=rows.map(x=>"<tr><td>"+esc(x[0])+"</td><td>"+x[1]+"</td><td>"+esc(x[2])+"</td></tr>").join("");
  $("#reportStatus").textContent=(lastSyncHealth.ok?"Dados sincronizados: ":"Sincronização parcial: ")+(lastSyncHealth.checkedAt?dt(lastSyncHealth.checkedAt):"—")+" · falhas: "+lastSyncHealth.failures+" · Workspace: "+(workspace?.name||"—");
 }
@@ -987,7 +987,7 @@ async function runAllEngines(){
     try{
      const s=await getSession();
      if(!s?.access_token)throw Error("Sessão expirada.");
-     try{const bi=await intelligenceRequest({action:"analyze_behavior",event_id:ev.id});metrics.behavior++;if(["review_recommended","high_deviation"].includes(bi.result.classification))metrics.behaviorReviews++;}catch(behaviorError){metrics.behaviorErrors++;log("UEBA Lite indisponível no evento "+String(ev.id).slice(0,8)+": "+behaviorError.message,"t-warn");}
+     try{const bi=await intelligenceRequest({action:"analyze_behavior",event_id:ev.id});metrics.behavior++;if(["review_recommended","high_deviation"].includes(bi.result.classification))metrics.behaviorReviews++;}catch(behaviorError){metrics.behaviorErrors++;log("Baseline comportamental indisponível no evento "+String(ev.id).slice(0,8)+": "+behaviorError.message,"t-warn");}
      const response=await fetch(URL+"/functions/v1/swiri-analyze",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token,"Content-Type":"application/json"},body:JSON.stringify({workspace_id:workspace.id,event_id:ev.id})});
      const result=await response.json().catch(()=>({error:"Resposta inválida"}));
      if(!response.ok||result.ok!==true)throw Error(result.error||"HTTP "+response.status);
@@ -1007,12 +1007,12 @@ async function runAllEngines(){
   }else setEngine("heuristics","blocked",0,0,"Sem telemetria para analisar");
   setEngine("ueba",metrics.behaviorErrors?"failed":"done",metrics.behavior,100,metrics.behavior+" observações; "+metrics.behaviorReviews+" revisões; "+metrics.behaviorErrors+" falhas");
   $("#engineIntelMetrics").innerHTML=[gh.length,actors.size,repos.size,metrics.review].map((v,i)=>"<div><b>"+esc(v)+"</b><small>"+["Eventos GitHub","Atores","Repositórios","Revisões sugeridas"][i]+"</small></div>").join("");
-  $("#engineIntelSummary").textContent="Cobertura de regras: "+(metrics.events-metrics.uncovered)+" evento(s) com regra aplicável; "+metrics.uncovered+" sem cobertura. Contexto GitHub analisado: "+metrics.contextual+"; revisões contextuais: "+metrics.review+". UEBA Lite: "+metrics.behavior+" observações, "+metrics.behaviorReviews+" desvios para revisão e "+metrics.behaviorErrors+" falhas. Nenhum score isolado cria incidente.";
+  $("#engineIntelSummary").textContent="Cobertura de regras: "+(metrics.events-metrics.uncovered)+" evento(s) com regra aplicável; "+metrics.uncovered+" sem cobertura. Contexto GitHub analisado: "+metrics.contextual+"; revisões contextuais: "+metrics.review+". Baseline comportamental: "+metrics.behavior+" observações, "+metrics.behaviorReviews+" desvios para revisão e "+metrics.behaviorErrors+" falhas. Nenhum score isolado cria incidente.";
   await load();
   setEngine("scoring","done",detections.length,100,detections.length+" detecções carregadas após sincronização");
   setEngine("playbooks","context",runs.length+playbooks.length,100,"Governança manual; sem execução externa");
   setEngine("impact","done",assets.length,100,assets.length+" ativos disponíveis para simulação sob demanda");
-  renderEngineMetrics({...metrics,note:"Persistidas/carregadas: "+detections.length+" detecções visíveis. UEBA Lite: "+metrics.behavior+" observações, "+metrics.behaviorReviews+" revisões sugeridas. Correspondências novas: "+metrics.created+". Repetições não são contabilizadas como novas."});
+  renderEngineMetrics({...metrics,note:"Persistidas/carregadas: "+detections.length+" detecções visíveis. Baseline comportamental: "+metrics.behavior+" observações, "+metrics.behaviorReviews+" revisões sugeridas. Correspondências novas: "+metrics.created+". Repetições não são contabilizadas como novas."});
   log("Ciclo: "+metrics.events+" eventos; "+metrics.rules+" avaliações de regras; "+metrics.created+" detecções novas; "+metrics.errors+" falhas; "+metrics.uncovered+" eventos sem regra; "+metrics.review+" revisões contextuais; "+detections.length+" detecções carregadas.","t-info");
   notice("Ciclo concluído. Inteligência contextual e cobertura de regras atualizadas.");
  }catch(error){
@@ -1057,7 +1057,7 @@ $("#intelAnalyzeBtn").onclick=async()=>{
  try{const r=await intelligenceRequest({action:"analyze_behavior",event_id:eventId});const x=r.result;
  $("#intelBehaviorResult").innerHTML='<div data-observation="1"><b>Classificação:</b> '+esc(x.classification)+'</div><div><b>Score:</b> '+esc(x.anomaly_score)+'/100</div><div><b>Baseline:</b> '+esc(x.baseline_status)+' · '+esc(x.historical_events)+' eventos · '+esc(x.active_days)+' dia(s) ativo(s) · '+esc(Math.round(x.observation_span_seconds/3600*10)/10)+' h</div><div><b>Janela atual:</b> '+esc(x.events_current_10m)+' eventos · mediana '+esc(x.median_10m)+' · MAD '+esc(x.mad_10m)+' / 10 min</div><div><b>Intervalos ativos:</b> '+esc(x.active_10m_buckets)+'</div><ul>'+x.reasons.map(v=>'<li>'+esc(v)+'</li>').join("")+'</ul><small>Ator pseudonimizado: '+esc(x.actor_ref)+' · '+esc(x.training_policy)+'</small>';
  $("#intelEvents").textContent=String((Number($("#intelEvents").textContent)||0)+1);if(x.baseline_status==="active")$("#intelBaselines").textContent=String((Number($("#intelBaselines").textContent)||0)+1);if(x.classification==="review_recommended"||x.classification==="high_deviation")$("#intelReviews").textContent=String((Number($("#intelReviews").textContent)||0)+1);
- log("UEBA Lite: "+x.classification+" · score "+x.anomaly_score+" · baseline "+x.baseline_status,"t-info");
+ log("Baseline comportamental: "+x.classification+" · score "+x.anomaly_score+" · baseline "+x.baseline_status,"t-info");
  }catch(e){$("#intelBehaviorResult").textContent="Falha: "+e.message;notice(e.message,"danger");}finally{b.disabled=false;}
 };
 $("#depSaveBtn").onclick=async()=>{
@@ -1075,7 +1075,7 @@ $("#intelSimulateBtn").onclick=async()=>{
  $("#intelImpactResult").innerHTML='<b>Status:</b> '+esc(x.status)+'<br><b>Índice de impacto:</b> '+x.impact_index+'/100<br><b>Ativos afetados:</b> '+x.direct_and_transitive_affected+'<br><b>Profundidade máxima:</b> '+x.maximum_depth+'<br><b>Ciclos evitados:</b> '+x.cycles_detected+'<br><b>Arestas analisadas:</b> '+x.graph_edges_considered;
  $("#intelImpactTable").innerHTML=x.affected.length?x.affected.map(a=>'<tr><td>'+esc(a.name||a.asset_key)+'</td><td>'+esc(a.criticality)+'</td><td>'+esc(a.depth)+'</td><td>'+esc(a.confidence)+'</td><td>'+esc(a.impact_score)+'/100</td></tr>').join(""):'<tr><td colspan="5">Nenhum ativo dependente cadastrado para este cenário.</td></tr>';
  $("#intelEvidenceSummary").textContent="Cenário hipotético: indisponibilidade de "+(x.root.name||x.root.key)+". Limites: "+x.limitations.join(" ");
- log("Digital Twin Graph: "+x.direct_and_transitive_affected+" ativos potencialmente afetados; índice "+x.impact_index+"/100.","t-info");
+ log("Análise de impacto por dependências: "+x.direct_and_transitive_affected+" ativos potencialmente afetados; índice "+x.impact_index+"/100.","t-info");
  }catch(e){$("#intelImpactResult").textContent="Falha: "+e.message;notice(e.message,"danger");}finally{b.disabled=false;}
 };
 
@@ -1091,7 +1091,7 @@ function renderQaActionPlan(v){
  else addItem("1. Revisar saúde das integrações","Todas as fontes cadastradas estão ativas. Confirmar recebimento recente, rotação de credenciais e tratamento de falhas.");
  if(Number(baseline.active||0)===0)addItem("2. Maturar a baseline UEBA",Number(baseline.profiles||0)+" perfil(is), "+Number(baseline.warming||0)+" em aquecimento. Coletar pelo menos "+Number(baseline.minimum_samples||30)+" amostras, em "+Number(baseline.minimum_active_days||2)+" dias ativos, "+Number(baseline.minimum_span_hours||24)+" horas e "+Number(baseline.minimum_active_10m_buckets||6)+" janelas de 10 minutos. Não interpretar score durante o aquecimento.");
  else addItem("2. Monitorar baseline UEBA",Number(baseline.active||0)+" perfil(is) ativo(s); acompanhar desvio, recência e qualidade da atribuição antes de usar score em decisão.");
- if(Number(graph.dependencies||0)===0)addItem("3. Construir o Digital Twin com evidência",Number(graph.assets||0)+" ativo(s) e nenhuma dependência cadastrada. Registrar relações origem/destino com evidência, responsável e confiança; não inferir vínculos.");
+ if(Number(graph.dependencies||0)===0)addItem("3. Cadastrar dependências verificadas",Number(graph.assets||0)+" ativo(s) e nenhuma dependência cadastrada. Registrar relações origem/destino com evidência, responsável e confiança; não inferir vínculos.");
  else addItem("3. Validar o grafo de dependências",Number(graph.dependencies||0)+" relação(ões), "+Number(graph.unverified_edges||0)+" com evidência fraca. Revisar as arestas antes de usar simulações.");
  if(missing.length||noMatch.length)addItem("4. Completar cobertura por fonte e regra",missing.length+" regra(s) sem amostra do tipo esperado; "+noMatch.length+" com amostras sem correspondência. Configurar fontes específicas de Cloud, Endpoint, Identidade, IA e Supply Chain e validar payloads reais.");
  if(routineCount)addItem("5. Preservar eventos operacionais",routineCount+" evento(s) GitHub classificados como atividade rotineira. Push/workflow_dispatch não devem virar alerta por si só; correlacionar apenas sinais de segurança específicos.");
@@ -1134,8 +1134,8 @@ $("#runQaBtn").onclick=async()=>{
    const inactiveIntegrations=integrations.filter(x=>x.status!=="active");
    add("Integrações ativas",inactiveIntegrations.length===0?true:null,inactiveIntegrations.length+" integração(ões) não estão ativas; validar autorização e provisionamento.");
    const activeBaselines=behaviorProfiles.filter(x=>x.baseline_status==="active").length;
-   add("Baseline UEBA madura",activeBaselines>0?true:null,activeBaselines+" perfil(is) ativo(s) de "+behaviorProfiles.length+"; baseline em aquecimento não gera score interpretável.");
-   add("Digital Twin com dependências",dependencies.length>0?true:null,dependencies.length+" relação(ões) de dependência cadastradas; simulação sem grafo não comprova impacto.");
+   add("Baseline comportamental madura",activeBaselines>0?true:null,activeBaselines+" perfil(is) ativo(s) de "+behaviorProfiles.length+"; baseline em aquecimento não gera score interpretável.");
+   add("grafo de dependências com dependências",dependencies.length>0?true:null,dependencies.length+" relação(ões) de dependência cadastradas; simulação sem grafo não comprova impacto.");
    add("Evidência de detecção positiva",detections.length>0?true:null,detections.length+" detecção(ões) persistidas; ausência de detecção não comprova ausência de ameaça.");
    try{
     const response=await fetch(URL+"/functions/v1/swiri-analyze",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token,"Content-Type":"application/json"},body:JSON.stringify({workspace_id:workspace.id,action:"validate_rules"})});
@@ -1153,7 +1153,7 @@ $("#runQaBtn").onclick=async()=>{
     const rulesWithoutSample=v.rules_without_sample||[],rulesWithoutMatch=v.rules_with_sample_but_no_match||[];const realCoverageReady=(v.real_events_sampled||0)>0&&rulesWithoutSample.length===0&&rulesWithoutMatch.length===0;add("Cobertura das regras com eventos reais",realCoverageReady?true:null,(v.real_events_sampled||0)+" eventos reais; "+(v.synthetic_events_excluded||0)+" sintéticos excluídos; "+rulesWithoutSample.length+" regra(s) sem amostra e "+rulesWithoutMatch.length+" sem correspondência.");
     add("Integridade da evidência",true,"Fixtures não são persistidas como telemetria; eventos sintéticos excluídos da cobertura real.");
     add("Qualidade de atribuição UEBA",(v.attributed_real_events||0)>0?true:null,(v.attributed_real_events||0)+" eventos atribuíveis · "+(v.distinct_real_actors||0)+" atores distintos. Eventos sem ator não alimentam baseline.");
-    add("Integridade do grafo Digital Twin",v.graph?.dependencies>0?true:null,(v.graph?.assets||0)+" ativos · "+(v.graph?.dependencies||0)+" relações · "+(v.graph?.isolated_assets||0)+" ativos isolados · "+(v.graph?.unverified_edges||0)+" relações com evidência fraca.");
+    add("Integridade do grafo grafo de dependências",v.graph?.dependencies>0?true:null,(v.graph?.assets||0)+" ativos · "+(v.graph?.dependencies||0)+" relações · "+(v.graph?.isolated_assets||0)+" ativos isolados · "+(v.graph?.unverified_edges||0)+" relações com evidência fraca.");
     add("Estado de calibração de detecções",null,(v.detection_stats?.uncalibrated||0)+" detecção(ões) com confiança não calibrada. Não apresentar confiança como probabilidade.");
     const noSignal=(v.event_groups||[]).filter(x=>x.event_type==="github.repository.activity").every(x=>x.matched===0);
     if((v.event_groups||[]).some(x=>x.event_type==="github.repository.activity"))add("Push legítimo não gera alerta indevido",noSignal,noSignal?"Eventos GitHub observados sem correspondência indevida nas regras de segurança.":"Há correspondências em atividade GitHub; revisar evidências.");
