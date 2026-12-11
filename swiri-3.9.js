@@ -18,7 +18,7 @@ function renderShell(){
  if(!nav||!content)return;
  const item=document.createElement("div");item.className="nav-item";item.dataset.page="swiri38";item.innerHTML='<span class="ico">⬡</span><span class="label">SWIRI 3.8</span>';nav.append(item);
  const page=document.createElement("section");page.id="swiri38-page";page.className="page";page.innerHTML=`
- <h2 class="page-title">SWIRI 3.8 — Evidence & Resilience</h2><p class="page-desc">Evidências verificáveis, correlação contextual, propostas controladas, sincronização resiliente e QA contínuo.</p>
+ <h2 class="page-title">SWIRI 3.9.2 — Evidence & Resilience</h2><p class="page-desc">Evidências verificáveis, correlação contextual, propostas controladas, sincronização resiliente e QA contínuo.</p>
  <div class="grid grid-4" style="margin-bottom:16px">
   <div class="card"><h3>Evidências registradas</h3><div class="metric cyan" id="s38EvidenceCount">—</div><div class="metric-sub">No workspace ativo</div></div>
   <div class="card"><h3>Propostas em revisão</h3><div class="metric amber" id="s38ProposalCount">—</div><div class="metric-sub">Sem execução automática</div></div>
@@ -82,7 +82,7 @@ async function refresh(){
  document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>decideProposal(b.dataset.approve,"approved"));
  document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>decideProposal(b.dataset.reject,"rejected"));
  updateQueue();
- }catch(e){toast("SWIRI 3.8: "+(e.message||String(e)));}}
+ }catch(e){toast("SWIRI 3.9.2: "+(e.message||String(e)));}}
 async function saveEvidence(){
  try{if(!await ready())throw Error("Faça login e selecione um workspace.");const title=$("#s38EvTitle").value.trim(),source=$("#s38EvSource").value.trim();if(!title||!source)throw Error("Informe título e origem.");let content;try{content=JSON.parse($("#s38EvContent").value||"{}");}catch{throw Error("Conteúdo deve ser JSON válido.");}
  const digest=await hash(content);const r=await sb.from("swiri_evidence_records").insert({workspace_id:workspaceId,title,source,content,content_sha256:digest,captured_by:user.id,evidence_type:"manual_note"});if(r.error)throw r.error;toast("Evidência registrada. Hash SHA-256: "+digest);await refresh();
