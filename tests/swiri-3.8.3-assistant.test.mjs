@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const edge=readFileSync(new URL("../supabase/functions/swiri-assistant/index.ts",import.meta.url),"utf8");
 const ui=readFileSync(new URL("../swiri-assistant.js",import.meta.url),"utf8");
+const auth=readFileSync(new URL("../swiri-supabase.js",import.meta.url),"utf8");
 test("assistente exige JWT válido e autorização do workspace",()=>{assert.match(edge,/Bearer /);assert.match(edge,/auth\.getUser/);assert.match(edge,/Workspace não autorizado/);});
 test("segredo Gemini nunca é enviado ao frontend",()=>{assert.match(edge,/GEMINI_API_KEY/);assert.doesNotMatch(ui,/GEMINI_API_KEY|AIza[0-9A-Za-z_-]{20,}/);});
 test("assistente é estritamente somente leitura",()=>{assert.match(edge,/read_only:true/);assert.doesNotMatch(edge,/\.insert\(|\.update\(|\.delete\(/);});
@@ -13,4 +14,4 @@ test("contingência limitada e timeout por tentativa",()=>{assert.match(edge,/Ab
 test("CORS usa lista de origens autorizadas",()=>{assert.match(edge,/SWIRI_ALLOWED_ORIGINS/);assert.match(edge,/Origem não autorizada/);assert.doesNotMatch(edge,/Access-Control-Allow-Origin.*\* /);});
 test("resposta registra modelo, latência e qualidade de fontes",()=>{assert.match(edge,/latency_ms/);assert.match(edge,/context_sources/);assert.match(edge,/evidence_mode:true/);});
 test("UI apresenta estado responsivo e mensagens acessíveis",()=>{assert.match(ui,/100dvh/);assert.match(ui,/aria-live/);assert.match(ui,/fallback_used/);});
-test("UI chama endpoint protegido do SWIRI",()=>{assert.match(ui,/functions\/v1\/swiri-assistant/);assert.match(ui,/storageKey:"swiri-auth-v1"/);});
+test("UI chama endpoint protegido do SWIRI",()=>{assert.match(ui,/functions\/v1\/swiri-assistant/);assert.match(ui,/from "\.\/swiri-supabase\.js"/);assert.match(auth,/storageKey:\s*"swiri-auth-v1"/);});
