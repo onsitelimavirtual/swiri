@@ -7,22 +7,19 @@ Plataforma web de operações de segurança cibernética da Lima Virtual. Esta v
 
 > **Estado atual:** núcleo backend e console web integrados. A prontidão para operação com fontes reais depende de testes ponta a ponta, homologação do agente nos sistemas operacionais suportados e definição de obrigações operacionais e contratuais. Não há execução automática de comandos em endpoints, firewalls, identidades ou serviços externos.
 
-## Correção pontual 3.8.4 — autorização do Assistente
+## Estado da versão 3.9.2
 
-A função `swiri-assistant` valida o workspace solicitado contra o usuário autenticado: proprietário por `owner_id` ou membro por vínculo explícito em `swiri_workspace_members`. A consulta de associação usa o mesmo JWT e falhas de validação negam o acesso. A função está ativa no Supabase como v14. A migração 3.8.4 também corrigiu seis políticas RLS com correlação incorreta em três tabelas SWIRI, sem ampliar permissões. Consulte [SWIRI 3.8.4 — autorização do Assistente](SWIRI_3.8.4_ASSISTANT_WORKSPACE_AUTH.md).
+- Frontend publicado na branch `portfoliolimavirtual`: `index.html`, `swiri-3.9.js` e `swiri-assistant.js` identificados como 3.9.2.
+- O relatório operacional usa schema 3.9.2 e identifica explicitamente a versão da aplicação e do gerador.
+- O backend utiliza Supabase Auth, PostgreSQL/RLS e Edge Functions autenticadas; as credenciais administrativas permanecem no backend.
+- O teste de isolamento de leitura foi ampliado para três usuários e três workspaces distintos. A execução com sessões reais permanece pendente.
+- QA bloqueado significa homologação pendente; não declarar prontidão comercial enquanto houver bloqueios ou testes de segurança sem evidência.
 
+Consulte [remediação e homologação multi-conta](docs/REMEDIACAO-3.9.2-MULTITENANT.md) e [auditoria de código e higienização 3.9.2](docs/AUDITORIA-HIGIENIZACAO-3.9.2.md).
 
-## SWIRI 3.8.4 — Release Candidate (source package; public frontend sync pending)
+## Histórico de versões
 
-- No pacote local, console e Assistente estão identificados como 3.8.4; build frontend `2026.12.10.384`.
-- **Sincronização pública:** o arquivo `index.html` atualmente publicado no branch GitHub Pages ainda precisa receber o pacote frontend 3.8.4 completo; não considerar o site público atualizado apenas pela implantação do backend.
-- Assistente: autorização do workspace por proprietário (`owner_id`) ou associação explícita (`swiri_workspace_members`), sempre com JWT do usuário e RLS ativo.
-- Consultas do Assistente são somente leitura, limitadas a 10 registros por fonte e a colunas explicitamente selecionadas.
-- Nenhuma chave `service_role` é utilizada pela função `swiri-assistant`; a chave Gemini permanece no backend.
-- Edge Function `swiri-assistant` ativa v14 (`verify_jwt=true`); migração RLS 3.8.4 aplicada. Testes locais: 36 Node.js e 50 Python; testes transacionais do RLS com contexto JWT simulado também aprovados. O teste HTTP com duas sessões reais ainda é pendente.
-- **Classificação:** candidato a piloto controlado; não homologado como produto comercial final. Permanecem pendentes teste HTTP de isolamento com duas contas reais, pentest independente, ingestão em hosts Windows/Linux, backup/restauração em staging, carga, revisão jurídica/DPA, retenção e definição contratual de SLA/suporte.
-- Consulte [Relatório de validação 3.8.4](SWIRI_3.8.4_RELEASE_CANDIDATE.md) e [Matriz de prontidão comercial](docs/COMMERCIAL_READINESS.md).
-
+As notas 3.8.4 e anteriores abaixo são registros históricos de mudanças e não representam o estado atual do frontend.
 ## Documentos e governança
 
 - [Termos de Uso](termos.html)
