@@ -58,6 +58,7 @@ O módulo 3.9.2 ainda usa IDs/variáveis como `swiri38-page` e prefixo `s38`. A 
 
 - Alinhamento do README à versão 3.9.2.
 - Expansão do teste de isolamento para três contas.
+- Inclusão de teste de contrato estático na suíte CI para impedir regressão silenciosa para duas contas; o teste não utiliza credenciais reais nem afirma que o isolamento em produção foi executado.
 - Atualização da documentação de homologação para refletir três contas e seus limites.
 - Inclusão de `.gitignore` para segredos locais, dependências, logs e artefatos de build/teste.
 - Preservação dos identificadores internos legados e do histórico de versões para evitar regressões.
