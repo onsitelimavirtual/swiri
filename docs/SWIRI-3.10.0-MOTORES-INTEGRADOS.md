@@ -32,3 +32,7 @@ node --test tests/swiri-extended-engines.test.mjs
 node --check swiri-extended-engines.js
 node --check swiri-engine-kernel.js
 ```
+
+
+## Ajuste QA
+Tokenização remove conectivos frequentes em português para reduzir ruído na recuperação lexical. A suíte de regressão cobre normalização, ordenação, scanner heurístico e limite de entrada.
