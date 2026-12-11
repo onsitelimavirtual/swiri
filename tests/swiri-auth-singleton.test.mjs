@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const paths=["../index.html","../swiri-3.8.js","../swiri-assistant.js"];
+const sources=paths.map(p=>readFileSync(new URL(p,import.meta.url),"utf8"));
+const shared=readFileSync(new URL("../swiri-supabase.js",import.meta.url),"utf8");
+test("all app modules import the shared Supabase client",()=>{for(const source of sources)assert.match(source,/from ["']\.\/swiri-supabase\.js["']/);});
+test("only the shared module creates the Supabase client",()=>{assert.equal((shared.match(/createClient\(/g)||[]).length,1);for(const source of sources)assert.doesNotMatch(source,/createClient\(/);});
+test("shared client retains PKCE and persistent auth settings",()=>{assert.match(shared,/storageKey:\s*["']swiri-auth-v1["']/);assert.match(shared,/detectSessionInUrl:\s*true/);assert.match(shared,/flowType:\s*["']pkce["']/);assert.match(shared,/persistSession:\s*true/);});
+test("Google callback uses the current published SWIRI path",()=>{assert.match(sources[0],/redirectTo:location\.origin\+location\.pathname/);});
