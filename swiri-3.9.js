@@ -16,9 +16,9 @@ function renderShell(){
  if(document.getElementById("swiri38-page"))return;
  const nav=document.querySelector(".sidebar");const content=document.querySelector(".content");
  if(!nav||!content)return;
- const item=document.createElement("div");item.className="nav-item";item.dataset.page="swiri38";item.innerHTML='<span class="ico">⬡</span><span class="label">SWIRI 3.9.2</span>';nav.append(item);
+ const item=document.createElement("div");item.className="nav-item";item.dataset.page="swiri38";item.innerHTML='<span class="ico">⬡</span><span class="label">SWIRI 3.10.0</span>';nav.append(item);
  const page=document.createElement("section");page.id="swiri38-page";page.className="page";page.innerHTML=`
- <h2 class="page-title">SWIRI 3.9.2 — Evidence & Resilience</h2><p class="page-desc">Evidências verificáveis, correlação contextual, propostas controladas, sincronização resiliente e QA contínuo.</p>
+ <h2 class="page-title">SWIRI 3.10.0 — Evidence & Resilience</h2><p class="page-desc">Evidências verificáveis, correlação contextual, propostas controladas, sincronização resiliente e QA contínuo.</p>
  <div class="grid grid-4" style="margin-bottom:16px">
   <div class="card"><h3>Evidências registradas</h3><div class="metric cyan" id="s38EvidenceCount">—</div><div class="metric-sub">No workspace ativo</div></div>
   <div class="card"><h3>Propostas em revisão</h3><div class="metric amber" id="s38ProposalCount">—</div><div class="metric-sub">Sem execução automática</div></div>
@@ -33,7 +33,7 @@ function renderShell(){
    <button class="btn btn-primary" id="s38SaveEvidence">Calcular hash e registrar</button>
    <div id="s38EvidenceList" style="margin-top:12px"></div>
   </div>
-  <div class="card"><h3>2. Adaptive Intelligence Correlation 3.9.2</h3><p class="page-desc">Correlaciona sinais independentes por entidade pseudonimizada e janela temporal. Persiste casos candidatos e evidências SHA-256 sob JWT e RLS; não confirma ataques nem calcula probabilidade calibrada.</p>
+  <div class="card"><h3>2. Adaptive Intelligence Correlation</h3><p class="page-desc">Correlaciona sinais independentes por entidade pseudonimizada e janela temporal. Persiste casos candidatos e evidências SHA-256 sob JWT e RLS; não confirma ataques nem calcula probabilidade calibrada.</p>
    <div class="field"><label>Janela de análise</label><select id="s38Window"><option value="1">Última 1 hora</option><option value="24" selected>Últimas 24 horas</option><option value="168">Últimos 7 dias</option></select></div>
    <button class="btn btn-ghost" id="s38Correlate">Executar correlação</button><div id="s38Correlation" style="margin-top:12px"></div>
   </div>
@@ -82,7 +82,7 @@ async function refresh(){
  document.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>decideProposal(b.dataset.approve,"approved"));
  document.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>decideProposal(b.dataset.reject,"rejected"));
  updateQueue();
- }catch(e){toast("SWIRI 3.9.2: "+(e.message||String(e)));}}
+ }catch(e){toast("SWIRI 3.10.0: "+(e.message||String(e)));}}
 async function saveEvidence(){
  try{if(!await ready())throw Error("Faça login e selecione um workspace.");const title=$("#s38EvTitle").value.trim(),source=$("#s38EvSource").value.trim();if(!title||!source)throw Error("Informe título e origem.");let content;try{content=JSON.parse($("#s38EvContent").value||"{}");}catch{throw Error("Conteúdo deve ser JSON válido.");}
  const digest=await hash(content);const r=await sb.from("swiri_evidence_records").insert({workspace_id:workspaceId,title,source,content,content_sha256:digest,captured_by:user.id,evidence_type:"manual_note"});if(r.error)throw r.error;toast("Evidência registrada. Hash SHA-256: "+digest);await refresh();
