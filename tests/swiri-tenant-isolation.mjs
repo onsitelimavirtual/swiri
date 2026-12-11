@@ -7,7 +7,7 @@ for (const key of required) {
     process.exit(2);
   }
 }
-const base = process.env.SUPABASE_URL.replace(/\\/$/, "");
+const base = (process.env.SUPABASE_URL.endsWith("/") ? process.env.SUPABASE_URL.slice(0,-1) : process.env.SUPABASE_URL);
 const anon = process.env.SUPABASE_ANON_KEY;
 const accounts = [
   {name:"A",jwt:process.env.SWIRI_USER_A_JWT,own:process.env.SWIRI_USER_A_WORKSPACE,foreign:process.env.SWIRI_USER_B_WORKSPACE},
