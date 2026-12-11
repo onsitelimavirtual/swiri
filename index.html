@@ -413,7 +413,7 @@
     </div>
     <div class="header-status">
       <span id="connectionStatus">Backend aguardando sessão</span>
-      <select id="workspaceSelect" disabled aria-label="Workspace" style="background:#0a0e14;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px;max-width:170px"><option>Workspace</option></select>
+      <select id="workspaceSelect" disabled aria-label="Workspace" style="background:#0a0e14;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px;max-width:230px"><option>Workspace</option></select>
       <button class="btn btn-ghost btn-sm" id="createWorkspaceBtn" type="button" disabled title="Criar um workspace isolado">＋ Novo workspace</button>
       <span id="userLabel">Não autenticado</span>
       <button class="btn btn-primary btn-sm" id="loginOpen">Entrar</button>
@@ -839,7 +839,7 @@ async function createWorkspaceSubmit(event){
   workspaces=refreshed;
   workspace=visible;
   const select=document.getElementById("workspaceSelect");
-  select.innerHTML=workspaces.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
+  select.innerHTML=workspaces.map(x=>'<option value="'+esc(x.id)+'" title="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(String(x.id).slice(0,8))+'</option>').join("");
   select.value=workspace.id;select.disabled=false;
   dlg.close();
   await load();
@@ -858,7 +858,7 @@ $("#createWorkspaceBtn").addEventListener("click",openWorkspaceCreate);
 let bootPromise=null;async function boot(){if(bootPromise)return bootPromise;bootPromise=(async()=>{try{await getSession();if(user)cleanAuthUrl();if(!user){$("#loginOpen").hidden=false;$("#logoutBtn").hidden=true;status("Aguardando autenticação");authOpen();return;}$("#userLabel").textContent=user.email||"Usuário autenticado";$("#loginOpen").hidden=true;$("#logoutBtn").hidden=false;status("Sessão autenticada",true);$("#createWorkspaceBtn").disabled=false;
  const w=await sb.from("swiri_workspaces").select("id,name").order("created_at");if(w.error)throw w.error;workspaces=w.data||[];
  if(!workspaces.length){const created=await api("workspace","POST",{name:"SWIRI — Workspace principal"});workspaces=[created.workspace];}
- workspace=workspaces.find(x=>x.id===workspace?.id)||workspaces[0];$("#workspaceSelect").innerHTML=workspaces.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");$("#workspaceSelect").value=workspace.id;$("#workspaceSelect").disabled=false;await load();authClose();
+ workspace=workspaces.find(x=>x.id===workspace?.id)||workspaces[0];$("#workspaceSelect").innerHTML=workspaces.map(x=>'<option value="'+esc(x.id)+'" title="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(String(x.id).slice(0,8))+'</option>').join("");$("#workspaceSelect").value=workspace.id;$("#workspaceSelect").disabled=false;await load();authClose();
  }catch(e){status("Falha de inicialização");notice(e?.message||String(e),"danger");log(e?.stack||e?.message||String(e),"t-crit");}finally{bootPromise=null;}})();return bootPromise;}
 async function load(){if(!workspace)return;status("Sincronizando…");const jobs=await Promise.allSettled([
  api("dashboard?workspace_id="+encodeURIComponent(workspace.id)),query("swiri_assets"),query("swiri_integrations"),query("swiri_detections"),query("swiri_detection_rules"),query("swiri_playbooks"),query("swiri_playbook_runs"),query("swiri_qa_runs"),query("swiri_asset_dependencies"),sb.from("swiri_behavior_profiles").select("id,baseline_status,sample_count,active_days,observation_span_seconds,baseline_version,source_key,event_type,last_observed_at").eq("workspace_id",workspace.id).limit(1000),sb.from("swiri_behavior_observations").select("id,anomaly_score,feature_vector,reasons,observed_at").eq("workspace_id",workspace.id).limit(1000),
