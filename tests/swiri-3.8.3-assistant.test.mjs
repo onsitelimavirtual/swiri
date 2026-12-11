@@ -13,4 +13,4 @@ test("contingência limitada e timeout por tentativa",()=>{assert.match(edge,/Ab
 test("CORS usa lista de origens autorizadas",()=>{assert.match(edge,/SWIRI_ALLOWED_ORIGINS/);assert.match(edge,/Origem não autorizada/);assert.doesNotMatch(edge,/Access-Control-Allow-Origin.*\* /);});
 test("resposta registra modelo, latência e qualidade de fontes",()=>{assert.match(edge,/latency_ms/);assert.match(edge,/context_sources/);assert.match(edge,/evidence_mode:true/);});
 test("UI apresenta estado responsivo e mensagens acessíveis",()=>{assert.match(ui,/100dvh/);assert.match(ui,/aria-live/);assert.match(ui,/fallback_used/);});
-test("UI chama endpoint protegido do SWIRI",()=>{assert.match(ui,/functions\/v1\/swiri-assistant/);assert.match(ui,/storageKey:"swiri-auth-v1"/);});
+test("UI chama endpoint protegido do SWIRI",()=>{assert.match(ui,/functions\/v1\/swiri-assistant/);assert.match(ui,/from "\.\/swiri-supabase\.js"/);});

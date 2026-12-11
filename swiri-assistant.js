@@ -1,7 +1,5 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
+import { supabase as sb, SUPABASE_URL as URL, SUPABASE_ANON_KEY as KEY } from "./swiri-supabase.js";
 (()=>{
- const URL="https://xacuawtdrdqjoyxmkykg.supabase.co",KEY="sb_publishable_G_jbQLjCpqVYxSGT4LC7bw_9YBmjZWI";
- const sb=createClient(URL,KEY,{auth:{storageKey:"swiri-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
  const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  function mount(){
   if($("#swiriAssistantPage"))return;
