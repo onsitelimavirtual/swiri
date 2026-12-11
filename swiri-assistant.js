@@ -13,7 +13,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
     .main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);overflow:hidden;min-height:0}
     .sidebar{flex-direction:row;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:8px;gap:5px;border-right:0;border-bottom:1px solid var(--border)}
     .nav-item{flex:0 0 auto;padding:9px 11px}
-    .content{padding:14px;min-width:0;overflow:auto}
+    .content{padding:14px;min-width:0;max-width:100%;overflow:auto}
+    #swiriAssistantPage,.page{min-width:0;max-width:100%;overflow-wrap:anywhere}
+    #swiriAiMessages,.action-card{min-width:0;max-width:100%;overflow-wrap:anywhere}
     .grid-2{grid-template-columns:minmax(0,1fr)!important}
     .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
     table{display:block;overflow-x:auto;max-width:100%}
@@ -27,7 +29,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
   const item=document.createElement("div");item.className="nav-item";item.dataset.page="swiriAssistant";item.innerHTML='<span class="ico">🤖</span><span class="label">Assistente IA</span>';
   item.addEventListener("click",()=>{document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x===item));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="swiriAssistantPage"));});nav.append(item);
   const page=document.createElement("section");page.className="page";page.id="swiriAssistantPage";page.innerHTML=`
-   <h2 class="page-title">SWIRI Intelligence Assistant 3.8.3</h2>
+   <h2 class="page-title">SWIRI Intelligence Assistant 3.8.4</h2>
    <p class="page-desc">Análise fundamentada em registros autorizados, com distinção entre fatos, interpretações e recomendações. Modo somente leitura.</p>
    <div class="card" style="max-width:900px">
     <div id="swiriAiStatus" class="engine-desc" role="status" aria-live="polite">Aguardando autenticação e workspace.</div>
@@ -41,7 +43,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
     <p class="engine-desc" style="margin-top:10px">A pergunta e um resumo limitado dos registros autorizados serão enviados ao Gemini. Não inclua dados pessoais desnecessários, senhas ou segredos.</p>
    </div>`;content.append(page);
   const form=$("#swiriAiForm"),input=$("#swiriAiInput"),send=$("#swiriAiSend"),messages=$("#swiriAiMessages"),status=$("#swiriAiStatus");
-  function bubble(role,text){const d=document.createElement("div");d.className="action-card";const b=document.createElement("b");b.textContent=role;const p=document.createElement("p");p.style.whiteSpace="pre-wrap";p.textContent=text;d.append(b,p);messages.append(d);messages.scrollTop=messages.scrollHeight;}
+  function bubble(role,text){const d=document.createElement("div");d.className="action-card";const b=document.createElement("b");b.textContent=role;const p=document.createElement("p");p.style.whiteSpace="pre-wrap";p.style.overflowWrap="anywhere";p.style.wordBreak="break-word";p.style.maxWidth="100%";p.textContent=text;d.append(b,p);messages.append(d);messages.scrollTop=messages.scrollHeight;}
   form.addEventListener("submit",async e=>{
    e.preventDefault();const question=input.value.trim();if(!question)return;
    const ws=$("#workspaceSelect")?.value;if(!ws){status.textContent="Selecione um workspace após entrar no SWIRI.";return;}

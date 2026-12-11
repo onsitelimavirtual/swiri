@@ -1,4 +1,4 @@
-# SWIRI 3.7.0 — Homologação Evidence-Driven
+# SWIRI 3.8.4 — Release Candidate | Workspace Authorization
 
 **Copyright © 2026 Nailson Lima**  
 **Contato:** onsite.limavirtual@gmail.com
@@ -6,6 +6,22 @@
 Plataforma web de operações de segurança cibernética da Lima Virtual. Esta versão consolida a remediação orientada por evidências, com classificação de atividade operacional e plano de ação derivado do QA. O SWIRI combina ingestão autenticada de telemetria, inventário de ativos, correlação determinística baseada em regras, gestão de incidentes, decisões auditáveis e playbooks controlados.
 
 > **Estado atual:** núcleo backend e console web integrados. A prontidão para operação com fontes reais depende de testes ponta a ponta, homologação do agente nos sistemas operacionais suportados e definição de obrigações operacionais e contratuais. Não há execução automática de comandos em endpoints, firewalls, identidades ou serviços externos.
+
+## Correção pontual 3.8.4 — autorização do Assistente
+
+A função `swiri-assistant` valida o workspace solicitado contra o usuário autenticado: proprietário por `owner_id` ou membro por vínculo explícito em `swiri_workspace_members`. A consulta de associação usa o mesmo JWT e falhas de validação negam o acesso. A função está ativa no Supabase como v14. A migração 3.8.4 também corrigiu seis políticas RLS com correlação incorreta em três tabelas SWIRI, sem ampliar permissões. Consulte [SWIRI 3.8.4 — autorização do Assistente](SWIRI_3.8.4_ASSISTANT_WORKSPACE_AUTH.md).
+
+
+## SWIRI 3.8.4 — Release Candidate (source package; public frontend sync pending)
+
+- No pacote local, console e Assistente estão identificados como 3.8.4; build frontend `2026.12.10.384`.
+- **Sincronização pública:** o arquivo `index.html` atualmente publicado no branch GitHub Pages ainda precisa receber o pacote frontend 3.8.4 completo; não considerar o site público atualizado apenas pela implantação do backend.
+- Assistente: autorização do workspace por proprietário (`owner_id`) ou associação explícita (`swiri_workspace_members`), sempre com JWT do usuário e RLS ativo.
+- Consultas do Assistente são somente leitura, limitadas a 10 registros por fonte e a colunas explicitamente selecionadas.
+- Nenhuma chave `service_role` é utilizada pela função `swiri-assistant`; a chave Gemini permanece no backend.
+- Edge Function `swiri-assistant` ativa v14 (`verify_jwt=true`); migração RLS 3.8.4 aplicada. Testes locais: 36 Node.js e 50 Python; testes transacionais do RLS com contexto JWT simulado também aprovados. O teste HTTP com duas sessões reais ainda é pendente.
+- **Classificação:** candidato a piloto controlado; não homologado como produto comercial final. Permanecem pendentes teste HTTP de isolamento com duas contas reais, pentest independente, ingestão em hosts Windows/Linux, backup/restauração em staging, carga, revisão jurídica/DPA, retenção e definição contratual de SLA/suporte.
+- Consulte [Relatório de validação 3.8.4](SWIRI_3.8.4_RELEASE_CANDIDATE.md) e [Matriz de prontidão comercial](docs/COMMERCIAL_READINESS.md).
 
 ## Documentos e governança
 
@@ -16,7 +32,7 @@ Plataforma web de operações de segurança cibernética da Lima Virtual. Esta v
 
 Os documentos são informativos e devem ser conferidos contra a identidade jurídica do fornecedor, os contratos dos provedores, os fluxos reais de dados e o modelo comercial antes da contratação.
 
-## SWIRI 3.7.0 — homologação
+## Base funcional histórica 3.7.0 — homologação
 
 - Console web versionado como 3.7.0, com plano de remediação dinâmico no painel QA.
 - Motor `swiri-analyze` versão implantada 12: grupos de eventos identificam `push` e `workflow_dispatch` do GitHub como atividade operacional, sem tratá-los como incidentes nem contabilizá-los como eventos de segurança não mapeados.
@@ -24,7 +40,7 @@ Os documentos são informativos e devem ser conferidos contra a identidade jurí
 - Baseline UEBA, dependências do Digital Twin, fontes pendentes e detecções sem evidência permanecem como bloqueios explícitos.
 - [Notas de versão e critérios de homologação 3.7.0](SWIRI_3.7.0_HOMOLOGACAO.md).
 
-**Estado:** homologação técnica parcial. A aprovação comercial depende de evidências reais de fontes adicionais, baseline madura, grafo verificado, detecções positivas/benignas controladas, pentest, backup/restauração e revisão administrativa de segurança.
+**Estado da base histórica:** homologação técnica parcial. A aprovação comercial depende de evidências reais de fontes adicionais, baseline madura, grafo verificado, detecções positivas/benignas controladas, pentest, backup/restauração e revisão administrativa de segurança.
 
 ## Arquitetura implantada
 

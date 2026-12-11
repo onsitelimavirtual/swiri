@@ -113,3 +113,15 @@ Copyright © 2026 Nailson Lima · onsite.limavirtual@gmail.com
 - GitHub: adicionado exemplo de encaminhamento via GitHub Actions. O webhook nativo do GitHub não é compatível diretamente porque assina requisições com HMAC e o endpoint atual exige Bearer token. O workflow Actions usa GitHub Secrets e converte os eventos para o contrato JSON do SWIRI.
 - A revisão de frontend QA foi ampliada para verificar o uso seguro de URL, prevenção de duplicidade e carregamento dos documentos legais.
 
+
+## 11. Atualização 3.8.4 — autorização do Assistente e isolamento RLS
+
+- `swiri-assistant` implantada no Supabase como versão 14, ativa, `verify_jwt=true`.
+- A função valida JWT, UUID do workspace, proprietário por `owner_id` ou vínculo explícito em `swiri_workspace_members`; consulta com JWT e RLS; sem `service_role`; somente leitura; corpo limitado a 16 KB.
+- A inspeção das políticas encontrou comparações de workspace não correlacionadas em seis políticas de três tabelas: `swiri_collector_sync_receipts`, `swiri_correction_proposals` e `swiri_evidence_records`.
+- A migração `20261211024629_swiri_rls_workspace_correlation_fix` foi aplicada. As seis políticas agora utilizam `private.swiri_has_access(workspace_id, ...)` com os papéis correspondentes.
+- Testes no PostgreSQL, em transações revertidas, simularam contexto `authenticated` e JWT: quatro proprietários acessaram apenas seu próprio workspace; vínculo temporário `analyst` autorizou somente o workspace atribuído; registros sintéticos em evidências, propostas e recibos ficaram visíveis somente no workspace do usuário. Nenhum registro de teste foi persistido.
+- Testes locais: 36 Node.js e 50 Python aprovados.
+- Alertas globais de Auth (MFA insuficiente e proteção contra senhas vazadas desabilitada) permanecem abertos porque a instância Supabase é compartilhada com outros produtos.
+- **Limite:** testes transacionais de RLS não substituem teste HTTP com duas sessões reais, pentest, teste de carga, backup/restore e homologação em hosts reais.
+- **Status comercial:** Release Candidate para piloto controlado; ainda não aprovado como produto comercial final. O frontend público do branch precisa receber o pacote 3.8.4 completo; a implantação do backend não atualiza automaticamente o GitHub Pages.
