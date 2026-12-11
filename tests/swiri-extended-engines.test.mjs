@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { tokenize, searchKnowledge, reviewCode } from "../swiri-engine-kernel.js";
+test("tokenize normalizes accents and removes stop words",()=>{assert.deepEqual(tokenize("Proteção contra injeção"),["protecao","injecao"]);});
+test("knowledge search ranks least-privilege guidance",()=>{const r=searchKnowledge("permissões privilégio mínimo");assert.ok(r.length);assert.equal(r[0].id,"K031");});
+test("knowledge search returns empty when no terms match",()=>{assert.deepEqual(searchKnowledge("xyzqwerty"),[]);});
+test("scanner detects likely hard-coded secret",()=>{const r=reviewCode('const api_key = "EXAMPLE_SECRET_VALUE_123";');assert.ok(r.findings.some(x=>x.id==="secret-literal"));});
+test("scanner detects dynamic execution",()=>{const r=reviewCode("eval(userInput)");assert.ok(r.findings.some(x=>x.id==="dynamic-code"));});
+test("scanner does not claim safety when no pattern matches",()=>{const r=reviewCode("const sum = (a,b) => a+b;");assert.equal(r.findings.length,0);assert.ok(r.limitations.length>=3);});
+test("scanner truncates oversized input",()=>{const r=reviewCode("x".repeat(50001));assert.equal(r.truncated,true);});
