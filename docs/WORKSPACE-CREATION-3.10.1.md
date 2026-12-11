@@ -11,9 +11,9 @@
 
 ## Limite de auditoria e segurança
 
-O repositório contém o consumidor do endpoint `swiri-api/workspace`, mas não contém a implementação dessa Edge Function. Por isso, esta entrega não presume nem altera o comportamento interno de criação, owner, membership ou RLS.
+**Auditoria complementar do backend implantado:** a Edge Function `swiri-api` foi inspecionada diretamente no projeto Supabase conectado. A versão 9 está ativa e exige JWT (`verify_jwt=true`). Na rota `POST workspace`, o backend valida o nome, autentica o usuário, cria `swiri_workspaces` com `owner_id=user.id`, cria a associação inicial em `swiri_workspace_members` com papel `owner` e registra `workspace.created` na trilha de auditoria. A função usa a chave de serviço somente no servidor; o navegador envia o JWT do usuário. O código da Edge Function permanece fora deste repositório Git, mas foi inspecionado no ambiente implantado.
 
-A seleção pós-criação é condicionada à leitura autorizada via JWT. O código não escreve diretamente em `swiri_workspace_members`, não usa `service_role`, não modifica policies e não concede permissões.
+A seleção pós-criação é condicionada à leitura autorizada via JWT. O frontend não escreve diretamente em `swiri_workspace_members`, não contém `service_role`, não modifica policies e não concede permissões. As políticas RLS inspecionadas mantêm a leitura do workspace condicionada a `private.swiri_has_access`; alterações de membros são restritas ao owner, com papéis de membros limitados a admin, analyst e viewer.
 
 ## Não incluído nesta etapa
 
