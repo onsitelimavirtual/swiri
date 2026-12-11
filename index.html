@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
-<title>SWIRI 3.10.1 — Integrated Operational Intelligence</title>
+<title>SWIRI 3.11.0 — Integrated Operational Intelligence</title>
 <meta name="author" content="Nailson Lima">
 <meta name="swiri-build" content="2026.12.11.3100">
 <meta name="description" content="SWIRI — Plataforma inteligente de resposta a incidentes de segurança cibernética. Copyright © 2026 Nailson Lima.">
@@ -453,14 +453,14 @@
         <p class="page-desc">Análise comportamental explicável e simulação de impacto baseada no grafo de dependências cadastrado.</p>
         <div class="grid grid-4" style="margin-bottom:16px">
           <div class="card"><h3>Eventos comportamentais</h3><div class="metric cyan" id="intelEvents">—</div><div class="metric-sub">Observações processadas nesta sessão</div></div>
-          <div class="card"><h3>Baselines ativos</h3><div class="metric green" id="intelBaselines">—</div><div class="metric-sub">Amostra + 24h + 2 dias ativos</div></div>
+          <div class="card"><h3>Baselines ativos</h3><div class="metric green" id="intelBaselines">—</div><div class="metric-sub">Maturidade verificada: 7 dias + 5 dias ativos + 100 eventos</div></div>
           <div class="card"><h3>Baselines em aquecimento</h3><div class="metric amber" id="intelWarming">—</div><div class="metric-sub">Ainda sem score interpretável</div></div>
           <div class="card"><h3>Desvios para revisão</h3><div class="metric amber" id="intelReviews">—</div><div class="metric-sub">Não são incidentes confirmados</div></div>
           <div class="card"><h3>Ativos relacionados</h3><div class="metric cyan" id="intelDeps">—</div><div class="metric-sub">Arestas de dependência cadastradas</div></div>
         </div>
         <div class="grid grid-2">
           <div class="card">
-            <h3>Baseline comportamental experimental — análise por evento</h3>
+            <h3>UEBA 2.0 — baseline adaptativa com maturidade verificada</h3>
             <p class="engine-desc">O baseline só amadurece com histórico suficiente. Identificadores de atores são pseudonimizados por hash.</p>
             <div class="field"><label>Evento para análise</label><select id="intelEventSelect"><option value="">Carregue a telemetria primeiro</option></select></div>
             <button class="btn btn-primary" id="intelAnalyzeBtn">Analisar comportamento</button>
@@ -550,7 +550,7 @@
         <p class="page-desc">Capacidades analíticas ampliadas que alimentam a camada de inteligência do SWIRI.</p>
         <div class="grid grid-2" id="engineGrid"></div>
         <div class="card engine-diagnostics" id="engineDiagnostics" aria-live="polite"><h3>Diagnóstico da execução</h3><p class="page-desc">Execute o ciclo para conferir eventos, regras avaliadas, correspondências, detecções novas e falhas.</p><div class="grid grid-4" id="engineMetrics"><div><b>—</b><small>Eventos consultados</small></div><div><b>—</b><small>Regras avaliadas</small></div><div><b>—</b><small>Detecções novas</small></div><div><b>—</b><small>Falhas</small></div></div><p class="engine-desc" id="engineDiagnosticNote">Nenhuma execução nesta sessão.</p></div>
-        <div class="card" id="engineIntelPanel" style="margin-top:16px"><h3>Inteligência contextual — GitHub</h3><p class="page-desc">Perfil descritivo de atividade GitHub e resultados do Baseline comportamental experimental. Desvios são sugestões de revisão, nunca incidentes confirmados por si só.</p><div class="grid grid-4" id="engineIntelMetrics"><div><b>—</b><small>Eventos GitHub</small></div><div><b>—</b><small>Atores</small></div><div><b>—</b><small>Repositórios</small></div><div><b>—</b><small>Revisões sugeridas</small></div></div><p id="engineIntelSummary" class="engine-desc" style="margin-top:12px">Execute o ciclo para gerar o perfil contextual.</p></div>
+        <div class="card" id="engineIntelPanel" style="margin-top:16px"><h3>Inteligência contextual — GitHub</h3><p class="page-desc">Perfil descritivo de atividade GitHub e resultados do UEBA 2.0. Desvios são sugestões de revisão, nunca incidentes confirmados por si só.</p><div class="grid grid-4" id="engineIntelMetrics"><div><b>—</b><small>Eventos GitHub</small></div><div><b>—</b><small>Atores</small></div><div><b>—</b><small>Repositórios</small></div><div><b>—</b><small>Revisões sugeridas</small></div></div><p id="engineIntelSummary" class="engine-desc" style="margin-top:12px">Execute o ciclo para gerar o perfil contextual.</p></div>
         <div style="margin-top:20px">
           <button class="btn btn-primary" onclick="runAllEngines()">▶ Executar ciclo completo de análise</button>
           <button class="btn btn-ghost" onclick="resetEngines()">↺ Reiniciar motores</button>
@@ -861,7 +861,7 @@ let bootPromise=null;async function boot(){if(bootPromise)return bootPromise;boo
  workspace=workspaces.find(x=>x.id===workspace?.id)||workspaces[0];$("#workspaceSelect").innerHTML=workspaces.map(x=>'<option value="'+esc(x.id)+'" title="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(String(x.id).slice(0,8))+'</option>').join("");$("#workspaceSelect").value=workspace.id;$("#workspaceSelect").disabled=false;await load();authClose();
  }catch(e){status("Falha de inicialização");notice(e?.message||String(e),"danger");log(e?.stack||e?.message||String(e),"t-crit");}finally{bootPromise=null;}})();return bootPromise;}
 async function load(){if(!workspace)return;status("Sincronizando…");const jobs=await Promise.allSettled([
- api("dashboard?workspace_id="+encodeURIComponent(workspace.id)),query("swiri_assets"),query("swiri_integrations"),query("swiri_detections"),query("swiri_detection_rules"),query("swiri_playbooks"),query("swiri_playbook_runs"),query("swiri_qa_runs"),query("swiri_asset_dependencies"),sb.from("swiri_behavior_profiles").select("id,baseline_status,sample_count,active_days,observation_span_seconds,baseline_version,source_key,event_type,last_observed_at").eq("workspace_id",workspace.id).limit(1000),sb.from("swiri_behavior_observations").select("id,anomaly_score,feature_vector,reasons,observed_at").eq("workspace_id",workspace.id).limit(1000),
+ api("dashboard?workspace_id="+encodeURIComponent(workspace.id)),query("swiri_assets"),query("swiri_integrations"),query("swiri_detections"),query("swiri_detection_rules"),query("swiri_playbooks"),query("swiri_playbook_runs"),query("swiri_qa_runs"),query("swiri_asset_dependencies"),sb.from("swiri_behavior_profiles").select("id,baseline_status,maturity_status,actor_type,sample_count,active_days,observation_span_seconds,active_10m_buckets,baseline_version,source_key,event_type,last_observed_at").eq("workspace_id",workspace.id).limit(1000),sb.from("swiri_behavior_observations").select("id,anomaly_score,feature_vector,reasons,observed_at").eq("workspace_id",workspace.id).limit(1000),
  sb.from("swiri_audit_events").select("*").eq("workspace_id",workspace.id).order("created_at",{ascending:false}).limit(100)
 ]);
 const take=(i)=>jobs[i].status==="fulfilled"?jobs[i].value:null;
@@ -1096,7 +1096,7 @@ function renderIntelligenceSelectors(){
  if(previous)ev.value=previous;if(oldAsset)as.value=oldAsset;
  ["depSource","depTarget"].forEach(id=>{const el=$("#"+id);if(el){const old=el.value;el.innerHTML='<option value="">Selecione</option>'+assets.map(x=>'<option value="'+esc(x.id)+'">'+esc((x.name||x.asset_key)+" · "+(x.criticality||"sem criticidade"))+'</option>').join("");if(old)el.value=old;}});
  $("#intelEvents").textContent=String(behaviorObservations.length);
- $("#intelBaselines").textContent=String(behaviorProfiles.filter(x=>x.baseline_status==="active").length);const warmingEl=$("#intelWarming");if(warmingEl)warmingEl.textContent=String(behaviorProfiles.filter(x=>x.baseline_status!=="active").length);
+ $("#intelBaselines").textContent=String(behaviorProfiles.filter(x=>x.maturity_status==="mature").length);const warmingEl=$("#intelWarming");if(warmingEl)warmingEl.textContent=String(behaviorProfiles.filter(x=>x.maturity_status!=="mature").length);
  $("#intelReviews").textContent=String(behaviorObservations.filter(x=>Number(x.anomaly_score)>=50).length);
  $("#intelDeps").textContent=String(dependencies.length);
 }
@@ -1183,7 +1183,7 @@ $("#runQaBtn").onclick=async()=>{
    const inactiveIntegrations=integrations.filter(x=>x.status!=="active");
    add("Integrações ativas",integrations.length>0&&inactiveIntegrations.length===0?true:null,integrations.length===0?"Nenhuma integração cadastrada; configure ao menos uma fonte autorizada para validar este controle.":inactiveIntegrations.length+" de "+integrations.length+" integração(ões) não estão ativas; validar autorização e provisionamento.");
    const activeBaselines=behaviorProfiles.filter(x=>x.baseline_status==="active").length;
-   add("Baseline comportamental madura",activeBaselines>0?true:null,activeBaselines+" perfil(is) ativo(s) de "+behaviorProfiles.length+"; baseline em aquecimento não gera score interpretável.");
+   add("Baseline UEBA 2.0 madura",behaviorProfiles.some(x=>x.maturity_status==="mature")?true:null,behaviorProfiles.filter(x=>x.maturity_status==="mature").length+" perfil(is) maduro(s) de "+behaviorProfiles.length+"; baseline em aquecimento não gera score interpretável.");
    add("grafo de dependências com dependências",dependencies.length>0?true:null,dependencies.length+" relação(ões) de dependência cadastradas; simulação sem grafo não comprova impacto.");
    add("Evidência de detecção positiva",detections.length>0?true:null,detections.length+" detecção(ões) persistidas; ausência de detecção não comprova ausência de ameaça.");
    try{
