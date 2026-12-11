@@ -414,6 +414,7 @@
     <div class="header-status">
       <span id="connectionStatus">Backend aguardando sessão</span>
       <select id="workspaceSelect" disabled aria-label="Workspace" style="background:#0a0e14;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px;max-width:170px"><option>Workspace</option></select>
+      <button class="btn btn-ghost btn-sm" id="createWorkspaceBtn" type="button" disabled title="Criar um workspace isolado">＋ Novo workspace</button>
       <span id="userLabel">Não autenticado</span>
       <button class="btn btn-primary btn-sm" id="loginOpen">Entrar</button>
       <button class="btn btn-ghost btn-sm" id="logoutBtn" hidden>Sair</button>
@@ -799,12 +800,60 @@ let sessionReadPromise=null;async function getSession(){if(sessionReadPromise)re
 async function api(path,method="GET",body){const s=await getSession();if(!s)throw Error("Faça login.");const r=await fetch(URL+"/functions/v1/swiri-api/"+path,{method,headers:{apikey:KEY,Authorization:"Bearer "+s.access_token,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});const j=await r.json().catch(()=>({error:"Resposta inválida"}));if(!r.ok||j.ok===false)throw Error(j.error||"HTTP "+r.status);return j;}
 async function ops(path,body){const s=await getSession();const r=await fetch(URL+"/functions/v1/swiri-ops"+path,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token,"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({error:"Resposta inválida"}));if(!r.ok||j.ok===false)throw Error(j.error||"HTTP "+r.status);return j;}
 async function query(table,cols="*"){const r=await sb.from(table).select(cols).eq("workspace_id",workspace.id).order("created_at",{ascending:false}).limit(100);if(r.error)throw r.error;return r.data||[];}
+
+function openWorkspaceCreate(){
+ if(!user||!session){notice("Faça login para criar um workspace.","warn");return;}
+ let dlg=document.getElementById("workspaceCreateDialog");
+ if(!dlg){
+  dlg=document.createElement("dialog");dlg.id="workspaceCreateDialog";
+  dlg.style.cssText="width:min(520px,calc(100vw - 28px));border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--text);padding:0;box-shadow:0 24px 80px rgba(0,0,0,.55)";
+  dlg.innerHTML='<form id="workspaceCreateForm" style="padding:22px"><h3 style="font-size:17px;margin-bottom:8px">Criar workspace</h3><p style="font-size:13px;color:var(--text-dim);line-height:1.55;margin-bottom:16px">Crie um espaço separado para organizar ativos, incidentes, evidências e demais dados. O acesso continuará sujeito às permissões e políticas do backend.</p><div class="field"><label for="workspaceCreateName">Nome do workspace</label><input id="workspaceCreateName" name="name" maxlength="80" required autocomplete="off" placeholder="Ex.: Operações — Unidade A"></div><p id="workspaceCreateMessage" role="status" aria-live="polite" style="font-size:12px;color:var(--alert);min-height:18px"></p><div class="modal-actions"><button class="btn btn-ghost" type="button" id="workspaceCreateCancel">Cancelar</button><button class="btn btn-primary" type="submit" id="workspaceCreateSubmit">Criar workspace</button></div></form>';
+  document.body.append(dlg);
+  dlg.querySelector("#workspaceCreateCancel").addEventListener("click",()=>dlg.close());
+  dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});
+  dlg.querySelector("#workspaceCreateForm").addEventListener("submit",createWorkspaceSubmit);
+ }
+ dlg.querySelector("#workspaceCreateMessage").textContent="";
+ dlg.querySelector("#workspaceCreateName").value="";
+ dlg.showModal();
+ dlg.querySelector("#workspaceCreateName").focus();
+}
+async function createWorkspaceSubmit(event){
+ event.preventDefault();
+ const dlg=document.getElementById("workspaceCreateDialog"),form=event.currentTarget;
+ const input=dlg.querySelector("#workspaceCreateName"),message=dlg.querySelector("#workspaceCreateMessage"),submit=dlg.querySelector("#workspaceCreateSubmit");
+ const name=input.value.trim();
+ if(name.length<3||name.length>80){message.textContent="Use um nome entre 3 e 80 caracteres.";input.focus();return;}
+ submit.disabled=true;message.textContent="Criando e verificando as permissões…";
+ try{
+  const created=await api("workspace","POST",{name});
+  const record=created?.workspace;
+  if(!record||typeof record.id!=="string"||!record.id)throw Error("O backend não retornou um workspace válido. O contexto atual foi preservado.");
+  const listed=await sb.from("swiri_workspaces").select("id,name").order("created_at");
+  if(listed.error)throw listed.error;
+  const refreshed=listed.data||[];
+  const visible=refreshed.find(x=>x.id===record.id);
+  if(!visible)throw Error("O backend respondeu à criação, mas o workspace não ficou visível para esta conta. Por segurança, ele não foi selecionado. Verifique owner_id, membership e RLS no backend.");
+  workspaces=refreshed;
+  workspace=visible;
+  const select=document.getElementById("workspaceSelect");
+  select.innerHTML=workspaces.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");
+  select.value=workspace.id;select.disabled=false;
+  dlg.close();
+  await load();
+  notice("Workspace “"+visible.name+"” criado e selecionado.","success");
+ }catch(error){
+  message.textContent=error?.message||String(error);
+ }finally{submit.disabled=false;}
+}
+
 $("#authForm").addEventListener("submit",async e=>{e.preventDefault();$("#authMessage").textContent="Autenticando…";const r=await sb.auth.signInWithPassword({email:$("#authEmail").value.trim(),password:$("#authPassword").value});if(r.error){$("#authMessage").textContent=r.error.message;return;}session=r.data.session;user=r.data.user;authClose();await boot();});
 $("#registerBtn").onclick=async()=>{if(!$("#legalAccept").checked){$("#authMessage").textContent="Para criar a conta, confirme a leitura e aceitação dos Termos de Uso e da Política de Privacidade.";return;}const r=await sb.auth.signUp({email:$("#authEmail").value.trim(),password:$("#authPassword").value,options:{data:{swiri_terms_version:"1.0",swiri_privacy_version:"1.0",swiri_legal_accepted_at:new Date().toISOString()}}});if(r.error){$("#authMessage").textContent=r.error.message;return;}if(r.data.session){session=r.data.session;user=r.data.user;authClose();await boot();}else $("#authMessage").textContent="Conta criada. Confirme o e-mail antes de entrar.";};
 $("#googleLoginBtn").onclick=async()=>{const b=$("#googleLoginBtn");b.disabled=true;$("#authMessage").textContent="Redirecionando para autenticação Google…";try{const r=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:"select_account"}}});if(r.error)throw r.error;}catch(e){$("#authMessage").textContent="Falha ao iniciar Google: "+(e?.message||String(e));b.disabled=false;}};
-$("#logoutBtn").onclick=async()=>{await sb.auth.signOut();session=null;user=null;workspace=null;$("#loginOpen").hidden=false;$("#logoutBtn").hidden=true;$("#workspaceSelect").disabled=true;$("#userLabel").textContent="Não autenticado";status("Sessão encerrada");page("dashboard");notice("Sessão encerrada.");};
+$("#logoutBtn").onclick=async()=>{await sb.auth.signOut();session=null;user=null;workspace=null;$("#loginOpen").hidden=false;$("#logoutBtn").hidden=true;$("#workspaceSelect").disabled=true;$("#createWorkspaceBtn").disabled=true;$("#userLabel").textContent="Não autenticado";status("Sessão encerrada");page("dashboard");notice("Sessão encerrada.");};
 $("#workspaceSelect").onchange=async()=>{workspace=workspaces.find(w=>w.id===$("#workspaceSelect").value);await load();};
-let bootPromise=null;async function boot(){if(bootPromise)return bootPromise;bootPromise=(async()=>{try{await getSession();if(user)cleanAuthUrl();if(!user){$("#loginOpen").hidden=false;$("#logoutBtn").hidden=true;status("Aguardando autenticação");authOpen();return;}$("#userLabel").textContent=user.email||"Usuário autenticado";$("#loginOpen").hidden=true;$("#logoutBtn").hidden=false;status("Sessão autenticada",true);
+$("#createWorkspaceBtn").addEventListener("click",openWorkspaceCreate);
+let bootPromise=null;async function boot(){if(bootPromise)return bootPromise;bootPromise=(async()=>{try{await getSession();if(user)cleanAuthUrl();if(!user){$("#loginOpen").hidden=false;$("#logoutBtn").hidden=true;status("Aguardando autenticação");authOpen();return;}$("#userLabel").textContent=user.email||"Usuário autenticado";$("#loginOpen").hidden=true;$("#logoutBtn").hidden=false;status("Sessão autenticada",true);$("#createWorkspaceBtn").disabled=false;
  const w=await sb.from("swiri_workspaces").select("id,name").order("created_at");if(w.error)throw w.error;workspaces=w.data||[];
  if(!workspaces.length){const created=await api("workspace","POST",{name:"SWIRI — Workspace principal"});workspaces=[created.workspace];}
  workspace=workspaces.find(x=>x.id===workspace?.id)||workspaces[0];$("#workspaceSelect").innerHTML=workspaces.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");$("#workspaceSelect").value=workspace.id;$("#workspaceSelect").disabled=false;await load();authClose();
