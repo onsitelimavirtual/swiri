@@ -4,7 +4,7 @@ Data: 11/12/2026
 
 ## Entregue
 - Knowledge Retrieval: recuperação lexical ponderada em coleção local curada.
-- Investigation Desk: triagem de detecções, perguntas de validação, snapshot no Evidence Vault e proposta de revisão humana.
+- Investigation Desk: triagem de detecções, perguntas de validação, nota de investigação no Evidence Vault e proposta de revisão humana.
 - Asset Context: enriquecimento usando ativos do workspace ativo.
 - Code & Configuration Review: scanner heurístico executado localmente no navegador.
 - Evidence Vault: reutilização de `swiri_evidence_records` com SHA-256 para snapshots investigativos.
