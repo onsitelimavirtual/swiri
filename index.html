@@ -876,7 +876,7 @@ function buildReport(){
  const latestQa=qa[0]||null;
  const evidenceValidation=latestQa?.environment?.evidence_validation||null;
  const warming=profiles.filter(x=>x.baseline_status!=="active");
- if(!latestQa||latestQa.status!=="passed") recommendations.push({priority:"high",title:"Concluir homologação QA",reason:latestQa?"Último QA está como "+latestQa.status+"; "+Number(latestQa.checks_failed||0)+" falha(s) e "+Number(latestQa.checks_blocked||0)+" bloqueio(s).":"Ainda não existe QA persistido neste workspace.",action:"Executar QA 3.9.2, corrigir mapeamento de origem/campos e obter evidências positivas e negativas reais para os tipos suportados."});
+ if(!latestQa||latestQa.status!=="passed") recommendations.push({priority:"high",title:"Concluir homologação QA",reason:latestQa?"Último QA está como "+latestQa.status+"; "+Number(latestQa.checks_failed||0)+" falha(s) e "+Number(latestQa.checks_blocked||0)+" bloqueio(s).":"Ainda não existe QA persistido neste workspace.",action:"Executar QA 3.10.0, corrigir mapeamento de origem/campos e obter evidências positivas e negativas reais para os tipos suportados."});
  if(evidenceValidation?.rules_without_sample?.length) recommendations.push({priority:"high",title:"Coletar evidência real para regras sem amostra",reason:evidenceValidation.rules_without_sample.length+" regra(s) não receberam eventos reais compatíveis na janela analisada: "+evidenceValidation.rules_without_sample.join(", ")+".",action:"Ativar fontes autorizadas, validar mapeamento do payload e coletar eventos representativos; não fabricar telemetria para preencher cobertura."});
  if(evidenceValidation?.rules_with_sample_but_no_match?.length) recommendations.push({priority:"high",title:"Investigar regras sem correspondência na amostra",reason:evidenceValidation.rules_with_sample_but_no_match.length+" regra(s) receberam eventos do tipo esperado, mas nenhum payload correspondeu às condições.",action:"Usar os diagnósticos por campo para revisar nomes e valores esperados; validar o mapeamento com a fonte antes de alterar a regra."});
  if(evidenceValidation?.rule_results?.some(x=>x.diagnostic==="source_pattern_mismatch")) recommendations.push({priority:"high",title:"Corrigir mapeamento das origens",reason:"Há eventos do tipo esperado, mas a origem não corresponde ao source_pattern de uma ou mais regras.",action:"Comparar as origens observadas com o padrão configurado; ajustar o conector ou a regra somente após confirmar a semântica da fonte."});
@@ -1187,7 +1187,7 @@ const authMessageEl=document.getElementById('authMessage');
 if(authMessageEl&&authMessageEl.textContent.includes('ainda não respondeu'))authMessageEl.textContent='';
 </script>
 <script type="module" src="./swiri-3.9.js"></script>
-<script type="module" src="./swiri-assistant.js?v=3.9.2-r2"></script>
+<script type="module" src="./swiri-assistant.js?v=3.10.0-r1"></script>
 <script type="module" src="./swiri-extended-engines.js?v=3.10.0"></script>
 </body>
 </html>
