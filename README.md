@@ -22,6 +22,8 @@ Consulte [remediação e homologação multi-conta](docs/REMEDIACAO-3.9.2-MULTIT
 As notas 3.8.4 e anteriores abaixo são registros históricos de mudanças e não representam o estado atual do frontend.
 ## Documentos e governança
 
+- [Proposta funcional revisada após auditoria 3.9.2](docs/PROPOSTA-FUNCIONAL-REVISADA-3.9.2.md)
+
 - [Termos de Uso](termos.html)
 - [Política de Privacidade](privacidade.html)
 - [Relatório de auditoria técnica e pendências](AUDITORIA_TECNICA_E_COMERCIAL.md)
