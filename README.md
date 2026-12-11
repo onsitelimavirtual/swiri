@@ -1,4 +1,4 @@
-# SWIRI 3.8.5 — Detection Reliability & Commercial Readiness
+# SWIRI 3.9.0 — Intelligent Security Operations & Extended Detection
 
 **Copyright © 2026 Nailson Lima**  
 **Contato:** onsite.limavirtual@gmail.com
@@ -310,7 +310,7 @@ A implantação do backend e a atualização do repositório foram verificadas. 
 
 
 
-## SWIRI 3.8.5 — Detection Reliability & Commercial Readiness
+## SWIRI 3.9.0 — Intelligent Security Operations & Extended Detection
 
 - Workflow GitHub atualizado para consultar alertas abertos reais de Secret Scanning, Code Scanning e Dependabot com permissão somente de leitura.
 - Metadados mínimos são encaminhados ao SWIRI; valores de secrets, conteúdo de código, snippets, diffs e caminhos de arquivos não são transmitidos.
@@ -319,3 +319,7 @@ A implantação do backend e a atualização do repositório foram verificadas. 
 - Ausência de alertas não gera telemetria sintética; as regras sem amostras permanecem bloqueadas no QA.
 - As seis regras que dependem de fontes de nuvem, endpoint, identidade e prompt injection continuam condicionadas a integrações reais.
 - Esta release não declara aprovação comercial: faltam evidências reais para fontes ainda não conectadas, teste HTTP com duas contas, pentest independente, teste de carga e restauração comprovada.
+
+
+## SWIRI 3.9.0
+Esta release normaliza severidades GitHub (Code Scanning, Dependabot e prioridade operacional Secret Scanning), acrescenta metadados de classe/estado de alerta, sincroniza o identificador do frontend/Assistente e amplia a matriz de testes e governança. Consulte `SWIRI_3.9.0_RELEASE_NOTES.md` e `SWIRI_3.9.0_ROADMAP.md`. Status: Release Candidate; exige homologação real após publicação.
