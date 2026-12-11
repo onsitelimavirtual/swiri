@@ -1,4 +1,4 @@
-# SWIRI 3.9.0 — Intelligent Security Operations & Extended Detection
+# SWIRI 3.9.2 — Intelligent Security Operations & Extended Detection
 
 **Copyright © 2026 Nailson Lima**  
 **Contato:** onsite.limavirtual@gmail.com
@@ -323,3 +323,7 @@ A implantação do backend e a atualização do repositório foram verificadas. 
 
 ## SWIRI 3.9.0
 Esta release normaliza severidades GitHub (Code Scanning, Dependabot e prioridade operacional Secret Scanning), acrescenta metadados de classe/estado de alerta, sincroniza o identificador do frontend/Assistente e amplia a matriz de testes e governança. Consulte `SWIRI_3.9.0_RELEASE_NOTES.md` e `SWIRI_3.9.0_ROADMAP.md`. Status: Release Candidate; exige homologação real após publicação.
+
+
+## SWIRI 3.9.2 — Adaptive Security Intelligence & Evidence Correlation
+Correlação multissinal persistida por referência pseudonimizada, casos candidatos e evidências SHA-256. A Edge Function `swiri-correlate` usa JWT e RLS, sem service-role. Correlação é exploratória e não representa incidente confirmado. Migration e função implantadas no Supabase Lima Redator.

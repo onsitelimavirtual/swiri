@@ -33,7 +33,7 @@ function renderShell(){
    <button class="btn btn-primary" id="s38SaveEvidence">Calcular hash e registrar</button>
    <div id="s38EvidenceList" style="margin-top:12px"></div>
   </div>
-  <div class="card"><h3>2. Intelligence Correlation</h3><p class="page-desc">Correla eventos recentes por fonte, tipo e janela temporal. É uma análise exploratória, não uma detecção nem uma probabilidade de ataque.</p>
+  <div class="card"><h3>2. Adaptive Intelligence Correlation 3.9.2</h3><p class="page-desc">Correlaciona sinais independentes por entidade pseudonimizada e janela temporal. Persiste casos candidatos e evidências SHA-256 sob JWT e RLS; não confirma ataques nem calcula probabilidade calibrada.</p>
    <div class="field"><label>Janela de análise</label><select id="s38Window"><option value="1">Última 1 hora</option><option value="24" selected>Últimas 24 horas</option><option value="168">Últimos 7 dias</option></select></div>
    <button class="btn btn-ghost" id="s38Correlate">Executar correlação</button><div id="s38Correlation" style="margin-top:12px"></div>
   </div>
@@ -89,10 +89,19 @@ async function saveEvidence(){
  }catch(e){toast(e.message||String(e));}}
 async function verifyEvidence(id,rows){const row=rows.find(x=>x.id===id);const out=$("#verify-"+id);if(!row||!out)return;const actual=await hash(row.content);const ok=actual===row.content_sha256;out.textContent=ok?" · Integridade confirmada":" · ALERTA: conteúdo divergente";out.style.color=ok?"var(--success)":"var(--critical)";}
 async function correlate(){
- try{if(!await ready())throw Error("Faça login e selecione um workspace.");const hours=Number($("#s38Window").value);const since=new Date(Date.now()-hours*3600000).toISOString();const r=await sb.from("swiri_telemetry_events").select("source,event_type,observed_at,payload").eq("workspace_id",workspaceId).gte("observed_at",since).order("observed_at",{ascending:false}).limit(1000);if(r.error)throw r.error;
- const map=new Map();for(const e of r.data){const k=e.source+" · "+e.event_type;const v=map.get(k)||{source:e.source,type:e.event_type,count:0,first:e.observed_at,last:e.observed_at};v.count++;if(e.observed_at<v.first)v.first=e.observed_at;if(e.observed_at>v.last)v.last=e.observed_at;map.set(k,v);}
- const groups=[...map.values()].sort((a,b)=>b.count-a.count);$("#s38Correlation").innerHTML=`<div class="metric-sub">${r.data.length} eventos reais consultados · ${groups.length} grupos fonte/tipo</div>`+groups.slice(0,30).map(g=>`<div class="action-card"><b>${esc(g.source)} · ${esc(g.type)}</b><div class="metric-sub">${g.count} eventos · ${new Date(g.first).toLocaleString("pt-BR")} a ${new Date(g.last).toLocaleString("pt-BR")}</div></div>`).join("")||"Sem eventos na janela."; 
- }catch(e){toast(e.message||String(e));}}
+ try{
+  if(!await ready())throw Error("Faça login e selecione um workspace.");
+  const hours=Number($("#s38Window").value);
+  $("#s38Correlation").textContent="Analisando eventos autorizados e preparando evidências…";
+  const {data,error}=await sb.functions.invoke("swiri-correlate",{body:{workspace_id:workspaceId,hours}});
+  if(error)throw error;
+  if(!data?.ok)throw Error(data?.error||"Falha na correlação.");
+  const cases=data.cases||[];
+  $("#s38Correlation").innerHTML=`<div class="metric-sub">${data.events_considered} eventos consultados · ${data.candidates_found} candidatos · ${data.cases_persisted} casos persistidos · janela ${data.window_hours}h</div>`+
+   (cases.map(c=>`<div class="action-card"><b>${esc(c.title)}</b> <span class="badge ${c.correlation_strength==="high"?"high":c.correlation_strength==="moderate"?"medium":"low"}">${esc(c.correlation_strength)}</span><div class="metric-sub">${c.signal_count} sinais · ${c.source_count} fontes · ${c.event_type_count} tipos · ${esc(c.entity_type)}</div><div class="metric-sub">${new Date(c.first_seen_at).toLocaleString("pt-BR")} a ${new Date(c.last_seen_at).toLocaleString("pt-BR")}</div><div class="metric-sub">${esc(c.summary)}</div><div class="mono">SHA-256 do agrupamento: ${esc(c.fingerprint)}</div><div class="metric-sub">Cadeia de evidências: ${(c.evidence||[]).length} registro(s)</div>${(c.evidence||[]).map(e=>`<div class="metric-sub">${esc(e.source)} · ${esc(e.event_type)} · SHA-256 ${esc(e.content_sha256)}</div>`).join("")}</div>`).join("")||`<div class="action-card">Nenhuma correlação multissinal elegível encontrada nesta janela. Eventos isolados continuam preservados na telemetria; nenhuma detecção foi inventada.</div>`)+
+   `<p class="metric-sub">Correlação exploratória, não confirmação de ataque. Evidências por evento protegidas por RLS e verificadas por SHA-256. ${esc(data.note||"")}</p>`;
+ }catch(e){$("#s38Correlation").textContent="Correlação não concluída: "+(e.message||String(e));toast(e.message||String(e));}}
+
 async function createProposal(){
  try{if(!await ready())throw Error("Faça login e selecione um workspace.");const title=$("#s38PropTitle").value.trim(),rationale=$("#s38PropWhy").value.trim();if(!title||!rationale)throw Error("Título e justificativa são obrigatórios.");let diff;try{diff=JSON.parse($("#s38PropDiff").value||"{}");}catch{throw Error("Diff deve ser JSON válido.");}
  const r=await sb.from("swiri_correction_proposals").insert({workspace_id:workspaceId,title,rationale,proposed_diff:diff,risk_level:$("#s38PropRisk").value,created_by:user.id,status:"pending_review"});if(r.error)throw r.error;toast("Proposta registrada para revisão humana.");await refresh();

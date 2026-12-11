@@ -1,0 +1,16 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const edge=readFileSync(new URL("../supabase/functions/swiri-correlate/index.ts",import.meta.url),"utf8");
+const migration=readFileSync(new URL("../supabase/migrations/20261211030000_swiri_392_correlation_evidence.sql",import.meta.url),"utf8");
+const ui=readFileSync(new URL("../swiri-3.9.js",import.meta.url),"utf8");
+const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+const assistant=readFileSync(new URL("../supabase/functions/swiri-assistant/index.ts",import.meta.url),"utf8");
+test("JWT and no service-role",()=>{assert.ok(edge.includes("sb.auth.getUser()"));assert.ok(edge.includes("SUPABASE_ANON_KEY"));assert.ok(!edge.includes("SUPABASE_SERVICE_ROLE_KEY"));});
+test("workspace scoping and RLS",()=>{assert.ok(edge.includes('.eq("workspace_id",workspaceId)'));assert.ok(migration.includes("private.swiri_has_access"));assert.ok(migration.includes("foreign key (workspace_id, telemetry_event_id)"));});
+test("requires signal diversity",()=>assert.ok(edge.includes("items.length<2 || (sources.size<2 && types.size<2)")));
+test("evidence hashes and rereads",()=>{assert.ok(edge.includes("content_sha256:await sha256(stable(snap))"));assert.ok(edge.includes("storedEvidence||[]"));});
+test("tenant scoped evidence schema",()=>{assert.ok(migration.includes("enable row level security"));assert.ok(migration.includes("unique (workspace_id, id)"));});
+test("UI invokes persisted correlation",()=>{assert.ok(ui.includes('sb.functions.invoke("swiri-correlate"'));assert.ok(ui.includes("Cadeia de evidências:"));});
+test("assistant allowlists correlation data",()=>{assert.ok(assistant.includes("swiri_correlation_cases:{select:"));assert.ok(assistant.includes("swiri_correlation_evidence:{select:"));});
+test("release identity",()=>{assert.ok(html.includes("SWIRI 3.9.2"));assert.ok(html.includes("swiri-assistant.js?v=3.9.2-r1"));});
