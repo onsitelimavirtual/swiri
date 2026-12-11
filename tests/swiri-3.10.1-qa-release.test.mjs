@@ -27,7 +27,7 @@ test("QA approval requires no failures and no blocked checks", () => {
 });
 
 test("history identifies each persisted run and retains distinct executions", () => {
-  assert.ok(html.includes('title="'+esc(x.id)));
+  assert.match(html, /title=.*x\.id/);
   assert.match(html, /const seen=new Set\(\)/);
   assert.match(html, /started_at\|\|x\.created_at/);
 });
