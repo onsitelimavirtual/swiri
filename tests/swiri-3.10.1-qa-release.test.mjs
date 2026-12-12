@@ -78,3 +78,10 @@ test("UEBA 2.0 exposes bounded cross-source context without asserting verified i
  assert.match(edge, /actor_string_match_only_not_verified/);
  assert.match(edge, /sample_window_truncated/);
 });
+
+
+test("cross-source context cannot join oversized or differently typed actor claims", () => {
+ const edge = readFileSync(new URL("../supabase/functions/swiri-intelligence/index.ts", import.meta.url), "utf8");
+ assert.match(edge, /actor\.length>320/);
+ assert.match(edge, /kind===actorType/);
+});
