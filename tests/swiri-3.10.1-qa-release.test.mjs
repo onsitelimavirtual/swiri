@@ -70,3 +70,11 @@ test("UEBA 2.0 keeps actor categories isolated and validates resource identifier
  assert.match(migration, /swiri_telemetry_ueba_lookup_idx/);
  assert.match(migration, /grant execute on function public\.swiri_refresh_behavior_profile\(uuid,text,text,text,text\) to service_role/);
 });
+
+
+test("UEBA 2.0 exposes bounded cross-source context without asserting verified identity", () => {
+ const edge = readFileSync(new URL("../supabase/functions/swiri-intelligence/index.ts", import.meta.url), "utf8");
+ assert.match(edge, /crossSourceContext/);
+ assert.match(edge, /actor_string_match_only_not_verified/);
+ assert.match(edge, /sample_window_truncated/);
+});
