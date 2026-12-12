@@ -42,7 +42,8 @@ test("workspace selector distinguishes same-named workspaces", () => {
   assert.match(html, /title="'\+esc\(x\.id\)/);
 });
 
-\ntest("UEBA 2.0 gates scoring on mature baseline and valid event timestamp", () => {
+
+test("UEBA 2.0 gates scoring on mature baseline and valid event timestamp", () => {
  const edge = readFileSync(new URL("../supabase/functions/swiri-intelligence/index.ts", import.meta.url), "utf8");
  const migration = readFileSync(new URL("../supabase/migrations/20261211140000_ueba_2_0_maturity.sql", import.meta.url), "utf8");
  assert.match(edge, /baseline\.maturity_status==="mature"/);
