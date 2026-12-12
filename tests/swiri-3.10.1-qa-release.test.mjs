@@ -4,12 +4,12 @@ import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
-test("3.10.1 QA UI and persisted suite use the same release version", () => {
-  assert.match(html, /QA e Homologação 3\.10\.1/);
-  assert.match(html, /Executar QA Evidence-Driven 3\.10\.1/);
-  assert.match(html, /SWIRI 3\.10\.1 — Homologação Evidence-Driven/);
-  assert.match(html, /schema_version:"3\.10\.1"/);
-  assert.match(html, /application_version:"3\.10\.1"/);
+test("3.11 QA UI and persisted suite use the same release version", () => {
+  assert.match(html, /QA e Homologação 3\.11/);
+  assert.match(html, /Executar QA Evidence-Driven 3\.11/);
+  assert.match(html, /SWIRI 3\.11 — Homologação Evidence-Driven/);
+  assert.match(html, /schema_version:"3\.11"/);
+  assert.match(html, /application_version:"3\.11"/);
 });
 
 test("empty integration inventory is not approved as active", () => {
