@@ -30,10 +30,10 @@ async function analyzeBehavior(wid:string,eventId:string){
   });
  }
  const observedMs=Date.parse(target.observed_at||"");
- const observedValid=Number.isFinite(observedMs)&&observedMs<=Date.now()+300000;
+ const observedValid=Number.isFinite(observedMs)&&observedMs>=Date.now()-14*86400000&&observedMs<=Date.now()+300000;
  const now=observedValid?observedMs:Date.now();
  const current=identified?(rows||[]).filter((x:any)=>{
-  const q=x.payload||{};const a=String(q.actor||q.user_id||q.username||q.email||q.service_account||"").trim();
+  const q=x.payload&&typeof x.payload==="object"&&!Array.isArray(x.payload)?x.payload:{};const a=String(q.actor||q.user_id||q.username||q.email||q.service_account||"").trim();
   const t=Date.parse(x.observed_at||"");
   const declared=String(q.actor_type||q.actor_kind||q.identity_type||q.sender_type||"").trim().toLowerCase();const kind=(!a?"unattributed":(q.is_bot===true||q.bot===true||/bot/.test(declared)?"bot":(q.is_service_account===true||Boolean(q.service_account)||/service|workload|machine/.test(declared)?"service":(declared==="human"||declared==="user"?"human":"unknown"))));return a&&kind===actorType&&a.toLowerCase()===actor.toLowerCase()&&String(x.source||"*")===String(target.source||"*")&&String(x.event_type||"*")===String(target.event_type||"*")&&Number.isFinite(t)&&Math.floor(t/600000)===Math.floor(now/600000);
  }).length:0;
