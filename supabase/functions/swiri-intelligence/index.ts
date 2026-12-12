@@ -61,7 +61,7 @@ async function analyzeBehavior(wid:string,eventId:string){
   baseline_mad_10m:Number(baseline.mad_events_per_10m||0),historical_events:Number(baseline.sample_count||0),
   active_days:Number(baseline.active_days||0),observation_span_seconds:Number(baseline.observation_span_seconds||0),
   source:String(target.source||"*"),event_type:String(target.event_type||"*"),baseline_status:identified?baseline.baseline_status:"unattributed",
-  baseline_version:"ueba-2.0",actor_type:actorType,maturity_status:identified?baseline.maturity_status:"unattributed",actor_attribution:attribution,observed_timestamp_valid:observedValid,analysis_scope:"frequency_deviation_only"
+  baseline_version:"ueba-2.0",actor_type:actorType,maturity_status:identified?baseline.maturity_status:"unattributed",actor_attribution:attribution,observed_timestamp_valid:observedValid,analysis_scope:"frequency_deviation_only",cross_source_context:crossSourceContext
  },anomaly_score:score,reasons,observed_at:target.observed_at};
  await db("swiri_behavior_observations?on_conflict=workspace_id,telemetry_event_id","POST",observation,"resolution=merge-duplicates,return=minimal");
  return {event_id:eventId,actor_ref:actorKey.slice(0,12),actor_type:actorType,actor_attribution:attribution,observed_timestamp_valid:observedValid,analysis_scope:"frequency_deviation_only",cross_source_context:crossSourceContext,maturity_status:identified?baseline.maturity_status:"unattributed",baseline_status:identified?baseline.baseline_status:"unattributed",
