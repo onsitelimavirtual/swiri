@@ -19,7 +19,7 @@ async function analyzeBehavior(wid:string,eventId:string){
  const actorField=["actor","user_id","username","email","service_account"].find(k=>typeof p[k]==="string"&&p[k].trim().length>0)||"";
  const actor=actorField?String(p[actorField]).trim():"";
  const declaredType=String(p.actor_type||p.actor_kind||p.identity_type||p.sender_type||"").trim().toLowerCase();
- const actorType=(!actor?"unattributed":(p.is_bot===true||p.bot===true||/bot/.test(declaredType)?"bot":(p.is_service_account===true||Boolean(p.service_account)||/service|workload|machine/.test(declaredType)?"service":(declaredType==="human"||declaredType==="user"?"human":"unknown"))));
+ const actorType=(!actor||actor.length>320?"unattributed":(p.is_bot===true||p.bot===true||/bot/.test(declaredType)?"bot":(p.is_service_account===true||Boolean(p.service_account)||/service|workload|machine/.test(declaredType)?"service":(declaredType==="human"||declaredType==="user"?"human":"unknown"))));
  const identified=actor.length>0&&actor.length<=320;
  const attribution=identified?{level:actorField==="actor"||actorField==="user_id"?"direct_field":"derived_field",field:actorField,assurance:"source_asserted_not_independently_verified"}:{level:"missing_or_invalid",field:null,assurance:"unverified"};
  const actorKey=await hash(identified?actorType+":"+actor.toLowerCase():"unattributed:"+eventId);
@@ -40,8 +40,10 @@ async function analyzeBehavior(wid:string,eventId:string){
  const related=identified&&observedValid?(rows||[]).filter((x:any)=>{
   const q=x.payload&&typeof x.payload==="object"&&!Array.isArray(x.payload)?x.payload:{};
   const a=String(q.actor||q.user_id||q.username||q.email||q.service_account||"").trim();
+  const declared=String(q.actor_type||q.actor_kind||q.identity_type||q.sender_type||"").trim().toLowerCase();
+  const kind=(!a||a.length>320?"unattributed":(q.is_bot===true||q.bot===true||/bot/.test(declared)?"bot":(q.is_service_account===true||Boolean(q.service_account)||/service|workload|machine/.test(declared)?"service":(declared==="human"||declared==="user"?"human":"unknown"))));
   const t=Date.parse(x.observed_at||"");
-  return a&&a.toLowerCase()===actor.toLowerCase()&&Number.isFinite(t)&&Math.abs(t-now)<=600000;
+  return a&&kind===actorType&&a.toLowerCase()===actor.toLowerCase()&&Number.isFinite(t)&&Math.abs(t-now)<=600000;
  }):[];
  const crossSourceContext={window_seconds:600,related_event_count:related.length,
   distinct_sources:[...new Set(related.map((x:any)=>String(x.source||"unknown")))].slice(0,8),
