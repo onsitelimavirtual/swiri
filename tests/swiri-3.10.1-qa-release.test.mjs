@@ -47,7 +47,7 @@ test("UEBA 2.0 gates scoring on mature baseline and valid event timestamp", () =
  const edge = readFileSync(new URL("../supabase/functions/swiri-intelligence/index.ts", import.meta.url), "utf8");
  const migration = readFileSync(new URL("../supabase/migrations/20261211140000_ueba_2_0_maturity.sql", import.meta.url), "utf8");
  assert.match(edge, /baseline\.maturity_status==="mature"/);
- assert.match(edge, /observedValid/);
+ assert.match(edge, /observedValid/);\n assert.match(edge, /14\*86400000/);
  assert.match(edge, /analysis_scope:"frequency_deviation_only"/);
  assert.match(edge, /actor_asserted_not_independently_verified|source_asserted_not_independently_verified/);
  assert.match(migration, /minimum_samples":100/);
@@ -64,6 +64,6 @@ test("UEBA 2.0 keeps actor categories isolated and validates resource identifier
  assert.match(edge, /eventId\)\)\s*return reply/);
  assert.match(edge, /assetId\)\)\s*return reply/);
  assert.match(migration, /actor_type/);
- assert.match(migration, /swiri_behavior_profile_history/);
+ assert.match(migration, /swiri_behavior_profile_history/);\n assert.doesNotMatch(migration, /drop function if exists public\\.swiri_refresh_behavior_profile/);\n assert.match(migration, /swiri_telemetry_ueba_lookup_idx/);
  assert.match(migration, /grant execute on function public\.swiri_refresh_behavior_profile\(uuid,text,text,text,text\) to service_role/);
 });
