@@ -16,10 +16,12 @@ async function analyzeBehavior(wid:string,eventId:string){
  const target=(rows||[]).find((x:any)=>x.id===eventId);
  if(!target)throw new Error("Evento não encontrado neste workspace.");
  const p=target.payload||{};
- const actorField=["actor","user_id","username","email","service_account"].find(k=>typeof p[k]==="string"&&p[k].trim().length>0)||"";\n const actor=actorField?String(p[actorField]).trim():"";
+ const actorField=["actor","user_id","username","email","service_account"].find(k=>typeof p[k]==="string"&&p[k].trim().length>0)||"";
+ const actor=actorField?String(p[actorField]).trim():"";
  const declaredType=String(p.actor_type||p.actor_kind||p.identity_type||p.sender_type||"").trim().toLowerCase();
  const actorType=(!actor?"unattributed":(p.is_bot===true||p.bot===true||/bot/.test(declaredType)?"bot":(p.is_service_account===true||Boolean(p.service_account)||/service|workload|machine/.test(declaredType)?"service":(declaredType==="human"||declaredType==="user"?"human":"unknown"))));
- const identified=actor.length>0&&actor.length<=320;\n const attribution=identified?{level:actorField==="actor"||actorField==="user_id"?"direct_field":"derived_field",field:actorField,assurance:"source_asserted_not_independently_verified"}:{level:"missing_or_invalid",field:null,assurance:"unverified"};
+ const identified=actor.length>0&&actor.length<=320;
+ const attribution=identified?{level:actorField==="actor"||actorField==="user_id"?"direct_field":"derived_field",field:actorField,assurance:"source_asserted_not_independently_verified"}:{level:"missing_or_invalid",field:null,assurance:"unverified"};
  const actorKey=await hash(identified?actorType+":"+actor.toLowerCase():"unattributed:"+eventId);
  let baseline:any={baseline_status:"warming",maturity_status:"warming",actor_type:actorType,sample_count:0,active_days:0,observation_span_seconds:0,active_10m_buckets:0,median_events_per_10m:0,mad_events_per_10m:0,baseline_version:"ueba-2.0"};
  if(identified){
@@ -27,7 +29,9 @@ async function analyzeBehavior(wid:string,eventId:string){
    p_workspace_id:wid,p_source:String(target.source||"*"),p_event_type:String(target.event_type||"*"),p_actor:actor,p_actor_type:actorType
   });
  }
- const observedMs=Date.parse(target.observed_at||"");\n const observedValid=Number.isFinite(observedMs)&&observedMs<=Date.now()+300000;\n const now=observedValid?observedMs:Date.now();
+ const observedMs=Date.parse(target.observed_at||"");
+ const observedValid=Number.isFinite(observedMs)&&observedMs<=Date.now()+300000;
+ const now=observedValid?observedMs:Date.now();
  const current=identified?(rows||[]).filter((x:any)=>{
   const q=x.payload||{};const a=String(q.actor||q.user_id||q.username||q.email||q.service_account||"").trim();
   const t=Date.parse(x.observed_at||"");
@@ -35,7 +39,9 @@ async function analyzeBehavior(wid:string,eventId:string){
  }).length:0;
  const ready=identified&&observedValid&&baseline.maturity_status==="mature";
  const score=ready?percentileScore(current,Number(baseline.median_events_per_10m||0),Number(baseline.mad_events_per_10m||0)):0;
- const reasons:string[]=[];\n if(!observedValid)reasons.push("Timestamp ausente, inválido ou excessivamente futuro; score comportamental bloqueado.");\n if(identified&&actorField!=="actor"&&actorField!=="user_id")reasons.push("Atribuição derivada de campo alternativo; validar a identidade na fonte antes de decisões de alto impacto.");
+ const reasons:string[]=[];
+ if(!observedValid)reasons.push("Timestamp ausente, inválido ou excessivamente futuro; score comportamental bloqueado.");
+ if(identified&&actorField!=="actor"&&actorField!=="user_id")reasons.push("Atribuição derivada de campo alternativo; validar a identidade na fonte antes de decisões de alto impacto.");
  if(!identified)reasons.push("Evento sem ator identificável; não participa de baseline comportamental.");
  else if(!ready)reasons.push("Baseline sem maturidade verificada: exige 100 eventos atribuídos, 7 dias de janela, 5 dias ativos e 30 intervalos ativos de 10 minutos. Nenhum score é interpretável antes disso.");
  else if(score>=50)reasons.push("Frequência atual acima da referência histórica de intervalos ativos; revisar contexto antes de classificar como incidente.");
