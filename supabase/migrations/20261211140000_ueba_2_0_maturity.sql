@@ -34,7 +34,9 @@ create table if not exists public.swiri_behavior_profile_history (
   policy jsonb not null default '{}'::jsonb,
   captured_at timestamptz not null default now()
 );
-create index if not exists swiri_telemetry_ueba_lookup_idx\n  on public.swiri_telemetry_events(workspace_id,source,event_type,observed_at desc);\ncreate index if not exists swiri_behavior_profile_history_workspace_idx
+create index if not exists swiri_telemetry_ueba_lookup_idx
+  on public.swiri_telemetry_events(workspace_id,source,event_type,observed_at desc);
+create index if not exists swiri_behavior_profile_history_workspace_idx
   on public.swiri_behavior_profile_history(workspace_id,captured_at desc);
 alter table public.swiri_behavior_profile_history enable row level security;
 drop policy if exists swiri_behavior_profile_history_read on public.swiri_behavior_profile_history;
@@ -51,7 +53,6 @@ revoke all on public.swiri_behavior_profile_history from anon, authenticated;
 grant select on public.swiri_behavior_profile_history to authenticated;
 grant all on public.swiri_behavior_profile_history to service_role;
 
-drop function if exists public.swiri_refresh_behavior_profile(uuid,text,text,text);
 create or replace function public.swiri_refresh_behavior_profile(
   p_workspace_id uuid,p_source text,p_event_type text,p_actor text,p_actor_type text
 ) returns jsonb
