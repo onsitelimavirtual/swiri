@@ -21,6 +21,14 @@ Plataforma web de operações de segurança cibernética da Lima Virtual. Esta v
 
 Consulte [remediação e homologação multi-conta](docs/REMEDIACAO-3.9.2-MULTITENANT.md), [auditoria de código e higienização 3.9.2](docs/AUDITORIA-HIGIENIZACAO-3.9.2.md) e [auditoria complementar do backend Supabase](docs/AUDITORIA-BACKEND-SUPABASE-3.9.2.md).
 
+## Documentação técnica SWIRI 3.11 (candidata)
+
+- [Relatório técnico 3.11](docs/RELATORIO_TECNICO_SWIRI_3.11.md)
+- [Catálogo de casos de uso 3.11](docs/CASOS_DE_USO_SWIRI_3.11.md)
+- [Arquitetura e infraestrutura 3.11](docs/ARQUITETURA_SWIRI_3.11.md)
+
+Os documentos distinguem funcionalidades observadas, evolução candidata e evidências ainda pendentes. Não representam homologação operacional ou comercial.
+
 ## Histórico de versões
 
 As notas 3.8.4 e anteriores abaixo são registros históricos de mudanças e não representam o estado atual do frontend.
