@@ -1,0 +1,34 @@
+name: SWIRI UEBA 2.0 QA
+
+on:
+  pull_request:
+    branches: [portfoliolimavirtual]
+    paths:
+      - 'supabase/functions/swiri-intelligence/**'
+      - 'supabase/migrations/*ueba*'
+      - 'tests/swiri-3.10.1-qa-release.test.mjs'
+      - '.github/workflows/swiri-ueba-2.0-qa.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  ueba-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check UEBA Edge Function
+        run: deno check supabase/functions/swiri-intelligence/index.ts
+      - name: Run UEBA and release contract tests
+        run: node --test tests/swiri-3.10.1-qa-release.test.mjs
+      - name: Check migration safety contracts
+        run: |
+          ! grep -Eiq 'drop[[:space:]]+function[[:space:]]+if[[:space:]]+exists[[:space:]]+public\.swiri_refresh_behavior_profile' supabase/migrations/*ueba_2_0_maturity.sql
+          grep -q 'swiri_behavior_profile_history' supabase/migrations/*ueba_2_0_maturity.sql
+          grep -q 'grant execute on function public.swiri_refresh_behavior_profile(uuid,text,text,text,text) to service_role' supabase/migrations/*ueba_2_0_maturity.sql
