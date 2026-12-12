@@ -64,7 +64,7 @@ declare
   v_policy jsonb := '{"window_days":14,"minimum_span_days":7,"minimum_active_days":5,"minimum_samples":100,"minimum_active_10m_buckets":30}'::jsonb;
 begin
   if p_workspace_id is null or nullif(btrim(p_source),'') is null or nullif(btrim(p_event_type),'') is null
-    or nullif(btrim(p_actor),'') is null or p_actor_type not in ('human','service','bot','unknown') then
+    or nullif(btrim(p_actor),'') is null or p_actor_type is null or p_actor_type not in ('human','service','bot','unknown') then
     raise exception 'workspace, source, event_type, actor e actor_type são obrigatórios';
   end if;
   v_actor_key:=encode(extensions.digest(lower(p_actor_type)||':'||lower(btrim(p_actor)),'sha256'),'hex');
