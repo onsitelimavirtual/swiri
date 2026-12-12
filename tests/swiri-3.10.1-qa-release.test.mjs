@@ -41,3 +41,28 @@ test("workspace selector distinguishes same-named workspaces", () => {
   assert.match(html, /String\(x\.id\)\.slice\(0,8\)/);
   assert.match(html, /title="'\+esc\(x\.id\)/);
 });
+
+\ntest("UEBA 2.0 gates scoring on mature baseline and valid event timestamp", () => {
+ const edge = readFileSync(new URL("../supabase/functions/swiri-intelligence/index.ts", import.meta.url), "utf8");
+ const migration = readFileSync(new URL("../supabase/migrations/20261211140000_ueba_2_0_maturity.sql", import.meta.url), "utf8");
+ assert.match(edge, /baseline\.maturity_status==="mature"/);
+ assert.match(edge, /observedValid/);
+ assert.match(edge, /analysis_scope:"frequency_deviation_only"/);
+ assert.match(edge, /actor_asserted_not_independently_verified|source_asserted_not_independently_verified/);
+ assert.match(migration, /minimum_samples":100/);
+ assert.match(migration, /minimum_span_days":7/);
+ assert.match(migration, /minimum_active_days":5/);
+ assert.match(migration, /minimum_active_10m_buckets":30/);
+});
+
+test("UEBA 2.0 keeps actor categories isolated and validates resource identifiers", () => {
+ const edge = readFileSync(new URL("../supabase/functions/swiri-intelligence/index.ts", import.meta.url), "utf8");
+ const migration = readFileSync(new URL("../supabase/migrations/20261211140000_ueba_2_0_maturity.sql", import.meta.url), "utf8");
+ assert.match(edge, /actorType/);
+ assert.match(edge, /actor_attribution/);
+ assert.match(edge, /eventId\)\)\s*return reply/);
+ assert.match(edge, /assetId\)\)\s*return reply/);
+ assert.match(migration, /actor_type/);
+ assert.match(migration, /swiri_behavior_profile_history/);
+ assert.match(migration, /grant execute on function public\.swiri_refresh_behavior_profile\(uuid,text,text,text,text\) to service_role/);
+});
