@@ -3,8 +3,10 @@
 -- =====================================================================
 -- Origem: exportação de metadados do banco real em 20/12/2026
 -- (consultas 1 a 6: tabelas/RLS, colunas, constraints, policies,
--- funções e grants), enviada pelo mantenedor. Gerada para tornar o
--- backend reproduzível a partir do repositório (achado S-01).
+-- funções e grants de tabela; consultas complementares 7a a 7d:
+-- grants de EXECUTE das funções, triggers, índices e identity),
+-- enviada pelo mantenedor. Gerada para tornar o backend reproduzível
+-- a partir do repositório (achado S-01).
 --
 -- ATENÇÃO: NÃO executar no banco atual/produção — os objetos já existem
 -- lá. Esta migração é para rebuild em projeto Supabase limpo/descartável,
@@ -18,25 +20,27 @@
 -- tabelas pv_*). Eles NÃO foram incluídos aqui. Recomendação registrada
 -- na auditoria: projeto Supabase dedicado ao SWIRI.
 --
--- LACUNAS CONHECIDAS (não exportadas):
---  * Triggers: não exportados. Os criados ao final são INFERIDOS a
---    partir das funções de trigger exportadas (swiri_audit_hash,
---    swiri_audit_immutable, swiri_seed_workspace_catalog,
---    swiri_set_updated_at, swiri_prevent_workspace_owner_change).
---    Nomes, tabelas-alvo, momento (before/after) e eventos são
---    inferência — VALIDAR contra o banco real (pg_trigger) antes de
---    declarar o rebuild fiel.
---  * Índices não-constraint: não exportados (alguns existem nas
---    migrações posteriores de índices; conferir divergência).
---  * Sequências/identity: swiri_audit_events.id é bigint sem default
---    exportado; se houver sequence/identity no banco real, não veio
---    na exportação — validar.
---  * Grants de EXECUTE das funções: a consulta 6 cobriu grants de
---    tabela, não de função. Os revokes/grants de função ao final são
---    o mínimo seguro inferido — VALIDAR contra o banco real.
+-- VERIFICAÇÕES COMPLEMENTARES (7a a 7d, 20/12/2026) — lacunas da
+-- primeira exportação resolvidas contra o banco real:
+--  * Triggers: 13 triggers reais exportados (14 linhas; o de
+--    append-only cobre update+delete), com nomes/momentos/eventos
+--    exatos, criados ao final desta migração.
+--  * Índices: todos os índices exportados; os não-constraint (61,
+--    incluindo únicos nomeados e parciais) são criados após as
+--    tabelas, antes das constraints (as FKs compostas dependem dos
+--    únicos (workspace_id, id) de assets/telemetry).
+--  * Identity: swiri_audit_events.id é GENERATED ALWAYS AS IDENTITY.
+--  * Grants de EXECUTE: confirmados — UEBA, quota de ingestão,
+--    contador público e rate limit só service_role; quota do
+--    assistente e helpers de acesso authenticated+service_role;
+--    funções de trigger sem grant (só postgres, exceto
+--    swiri_prevent_workspace_owner_change, também service_role).
+-- LACUNA RESTANTE:
 --  * Extensões: usa-se extensions.digest (pgcrypto no schema
 --    extensions, padrão Supabase) e gen_random_uuid(); garantir
 --    pgcrypto instalado em rebuild fora do Supabase.
+--  * A linha única do contador público (id=1) é inferida da RPC que
+--    a lê/atualiza; mantida ao final.
 -- =====================================================================
 
 create schema if not exists private;
@@ -272,7 +276,7 @@ create table if not exists public.swiri_qa_runs (
 );
 
 create table if not exists public.swiri_audit_events (
-  id bigint not null,
+  id bigint generated always as identity not null,
   workspace_id uuid not null,
   actor_id uuid,
   actor_type text not null default 'user'::text,
@@ -450,6 +454,74 @@ create table if not exists public.swiri_public_rate_limits (
 );
 
 -- ---------------------------------------------------------------------
+-- Índices não-constraint (61, conforme exportação 7c; índices de
+-- PK/unique-constraint nascem com as constraints, abaixo). Criados
+-- antes das constraints porque as FKs compostas referenciam os
+-- únicos (workspace_id, id) de swiri_assets/swiri_telemetry_events.
+-- ---------------------------------------------------------------------
+create index if not exists swiri_actions_incident_id_idx on public.swiri_actions using btree (incident_id);
+create index if not exists swiri_actions_proposed_by_idx on public.swiri_actions using btree (proposed_by);
+create index if not exists swiri_actions_reviewed_by_idx on public.swiri_actions using btree (reviewed_by);
+create index if not exists swiri_actions_workspace_status_idx on public.swiri_actions using btree (workspace_id, status, created_at desc);
+create index if not exists swiri_asset_dependencies_source_fk_idx on public.swiri_asset_dependencies using btree (source_asset_id);
+create index if not exists swiri_asset_dependencies_target_idx on public.swiri_asset_dependencies using btree (target_asset_id);
+create index if not exists swiri_asset_deps_source on public.swiri_asset_dependencies using btree (workspace_id, source_asset_id);
+create index if not exists swiri_asset_deps_target on public.swiri_asset_dependencies using btree (workspace_id, target_asset_id);
+create index if not exists swiri_assets_created_by_idx on public.swiri_assets using btree (created_by);
+create index if not exists swiri_assets_workspace_criticality_idx on public.swiri_assets using btree (workspace_id, criticality, internet_exposed);
+create unique index if not exists swiri_assets_workspace_id_id_uq on public.swiri_assets using btree (workspace_id, id);
+create index if not exists swiri_assistant_usage_user_time_idx on public.swiri_assistant_usage using btree (user_id, created_at desc);
+create index if not exists swiri_assistant_usage_workspace_time_idx on public.swiri_assistant_usage using btree (workspace_id, created_at desc);
+create index if not exists swiri_audit_events_actor_id_idx on public.swiri_audit_events using btree (actor_id);
+create index if not exists swiri_audit_workspace_created_idx on public.swiri_audit_events using btree (workspace_id, created_at desc);
+create index if not exists swiri_behavior_obs_workspace_time on public.swiri_behavior_observations using btree (workspace_id, observed_at desc);
+create index if not exists swiri_behavior_observations_event_idx on public.swiri_behavior_observations using btree (telemetry_event_id);
+create index if not exists swiri_behavior_profile_history_workspace_idx on public.swiri_behavior_profile_history using btree (workspace_id, captured_at desc);
+create index if not exists swiri_collector_receipts_workspace_time_idx on public.swiri_collector_sync_receipts using btree (workspace_id, received_at desc);
+create index if not exists swiri_correction_proposals_created_by_idx on public.swiri_correction_proposals using btree (created_by);
+create index if not exists swiri_correction_proposals_detection_id_idx on public.swiri_correction_proposals using btree (detection_id) where (detection_id is not null);
+create index if not exists swiri_correction_proposals_incident_id_idx on public.swiri_correction_proposals using btree (incident_id) where (incident_id is not null);
+create index if not exists swiri_correction_proposals_reviewed_by_idx on public.swiri_correction_proposals using btree (reviewed_by) where (reviewed_by is not null);
+create index if not exists swiri_correction_workspace_status_idx on public.swiri_correction_proposals using btree (workspace_id, status, created_at desc);
+create index if not exists swiri_corr_cases_workspace_recent_idx on public.swiri_correlation_cases using btree (workspace_id, last_seen_at desc);
+create index if not exists swiri_corr_evidence_case_idx on public.swiri_correlation_evidence using btree (workspace_id, case_id, observed_at desc);
+create index if not exists swiri_detection_rules_created_by_idx on public.swiri_detection_rules using btree (created_by);
+create index if not exists swiri_rules_workspace_enabled_idx on public.swiri_detection_rules using btree (workspace_id, enabled, event_type);
+create index if not exists swiri_detections_incident_id_idx on public.swiri_detections using btree (incident_id);
+create index if not exists swiri_detections_rule_id_idx on public.swiri_detections using btree (rule_id);
+create index if not exists swiri_detections_telemetry_idx on public.swiri_detections using btree (telemetry_event_id);
+create index if not exists swiri_detections_workspace_status_idx on public.swiri_detections using btree (workspace_id, status, severity, last_seen_at desc);
+create index if not exists swiri_evidence_event_idx on public.swiri_evidence_records using btree (telemetry_event_id) where (telemetry_event_id is not null);
+create index if not exists swiri_evidence_records_captured_by_idx on public.swiri_evidence_records using btree (captured_by) where (captured_by is not null);
+create index if not exists swiri_evidence_records_detection_id_idx on public.swiri_evidence_records using btree (detection_id) where (detection_id is not null);
+create index if not exists swiri_evidence_workspace_time_idx on public.swiri_evidence_records using btree (workspace_id, captured_at desc);
+create index if not exists swiri_incidents_created_by_idx on public.swiri_incidents using btree (created_by);
+create index if not exists swiri_incidents_workspace_severity_idx on public.swiri_incidents using btree (workspace_id, severity, detected_at desc);
+create index if not exists swiri_incidents_workspace_status_idx on public.swiri_incidents using btree (workspace_id, status, detected_at desc);
+create index if not exists swiri_integration_credentials_created_by_idx on public.swiri_integration_credentials using btree (created_by);
+create index if not exists swiri_integration_credentials_integration_id_idx on public.swiri_integration_credentials using btree (integration_id);
+create index if not exists swiri_integration_credentials_workspace_idx on public.swiri_integration_credentials using btree (workspace_id, integration_id, revoked_at);
+create index if not exists swiri_integrations_created_by_idx on public.swiri_integrations using btree (created_by);
+create index if not exists swiri_integrations_workspace_status_idx on public.swiri_integrations using btree (workspace_id, status);
+create index if not exists swiri_playbook_runs_approved_by_idx on public.swiri_playbook_runs using btree (approved_by);
+create index if not exists swiri_playbook_runs_incident_id_idx on public.swiri_playbook_runs using btree (incident_id);
+create index if not exists swiri_playbook_runs_playbook_id_idx on public.swiri_playbook_runs using btree (playbook_id);
+create index if not exists swiri_playbook_runs_proposed_by_idx on public.swiri_playbook_runs using btree (proposed_by);
+create unique index if not exists swiri_playbook_runs_workspace_idempotency_uidx on public.swiri_playbook_runs using btree (workspace_id, idempotency_key) where (idempotency_key is not null);
+create index if not exists swiri_playbook_runs_workspace_status_idx on public.swiri_playbook_runs using btree (workspace_id, status, proposed_at desc);
+create index if not exists swiri_playbooks_created_by_idx on public.swiri_playbooks using btree (created_by);
+create index if not exists swiri_playbooks_workspace_enabled_idx on public.swiri_playbooks using btree (workspace_id, enabled, category);
+create index if not exists swiri_qa_runs_initiated_by_idx on public.swiri_qa_runs using btree (initiated_by);
+create index if not exists swiri_qa_runs_workspace_started_idx on public.swiri_qa_runs using btree (workspace_id, started_at desc);
+create index if not exists swiri_telemetry_events_ingested_by_idx on public.swiri_telemetry_events using btree (ingested_by);
+create unique index if not exists swiri_telemetry_external_id_uq on public.swiri_telemetry_events using btree (workspace_id, source, external_event_id);
+create index if not exists swiri_telemetry_ueba_lookup_idx on public.swiri_telemetry_events using btree (workspace_id, source, event_type, observed_at desc);
+create unique index if not exists swiri_telemetry_workspace_id_id_uq on public.swiri_telemetry_events using btree (workspace_id, id);
+create index if not exists swiri_telemetry_workspace_observed_idx on public.swiri_telemetry_events using btree (workspace_id, observed_at desc);
+create index if not exists swiri_workspace_members_user_id_idx on public.swiri_workspace_members using btree (user_id);
+create index if not exists swiri_workspaces_owner_id_idx on public.swiri_workspaces using btree (owner_id);
+
+-- ---------------------------------------------------------------------
 -- Constraints (nomes e definições conforme exportação)
 -- ---------------------------------------------------------------------
 -- Aplicadas via bloco idempotente: ignora se já existir.
@@ -469,16 +541,11 @@ begin
     ('swiri_telemetry_events','swiri_telemetry_events_severity_check','CHECK ((severity = ANY (ARRAY[''low''::text, ''medium''::text, ''high''::text, ''critical''::text])))'),
     ('swiri_telemetry_events','swiri_telemetry_events_workspace_id_fkey','FOREIGN KEY (workspace_id) REFERENCES swiri_workspaces(id) ON DELETE CASCADE'),
     ('swiri_telemetry_events','swiri_telemetry_events_ingested_by_fkey','FOREIGN KEY (ingested_by) REFERENCES auth.users(id) ON DELETE SET NULL'),
-    -- Unique composto inferido das FKs compostas que o referenciam
-    -- (behavior_observations/correlation_evidence); não constava na
-    -- exportação de constraints — VALIDAR.
-    ('swiri_telemetry_events','swiri_telemetry_events_workspace_id_id_key','UNIQUE (workspace_id, id)'),
     ('swiri_assets','swiri_assets_pkey','PRIMARY KEY (id)'),
     ('swiri_assets','swiri_assets_criticality_check','CHECK ((criticality = ANY (ARRAY[''low''::text, ''medium''::text, ''high''::text, ''critical''::text])))'),
     ('swiri_assets','swiri_assets_workspace_id_asset_key_key','UNIQUE (workspace_id, asset_key)'),
     ('swiri_assets','swiri_assets_workspace_id_fkey','FOREIGN KEY (workspace_id) REFERENCES swiri_workspaces(id) ON DELETE CASCADE'),
     ('swiri_assets','swiri_assets_created_by_fkey','FOREIGN KEY (created_by) REFERENCES auth.users(id)'),
-    ('swiri_assets','swiri_assets_workspace_id_id_key','UNIQUE (workspace_id, id)'),
     ('swiri_asset_dependencies','swiri_asset_dependencies_pkey','PRIMARY KEY (id)'),
     ('swiri_asset_dependencies','swiri_asset_dependencies_check','CHECK ((source_asset_id <> target_asset_id))'),
     ('swiri_asset_dependencies','swiri_asset_dependencies_confidence_check','CHECK (((confidence >= (0)::numeric) AND (confidence <= (1)::numeric)))'),
@@ -1402,51 +1469,71 @@ grant insert, select, update on public.swiri_workspaces to authenticated;
 grant delete, insert, references, select, trigger, truncate, update on public.swiri_workspaces to service_role;
 
 -- ---------------------------------------------------------------------
--- Triggers INFERIDOS (não exportados — validar contra pg_trigger do
--- banco real; nomes/momentos/eventos são inferência a partir das
--- funções de trigger exportadas)
+-- Triggers (13, conforme exportação 7b — nomes, momentos e eventos
+-- exatos do banco real; swiri_audit_no_mutation cobre update+delete)
 -- ---------------------------------------------------------------------
 
--- Inferido: catálogo padrão ao criar workspace.
-drop trigger if exists swiri_seed_workspace_catalog on public.swiri_workspaces;
-create trigger swiri_seed_workspace_catalog
+-- Catálogo padrão ao criar workspace.
+drop trigger if exists swiri_workspace_seed_catalog on public.swiri_workspaces;
+create trigger swiri_workspace_seed_catalog
   after insert on public.swiri_workspaces
   for each row execute function private.swiri_seed_workspace_catalog();
 
--- Inferido: impedir troca de owner.
-drop trigger if exists swiri_prevent_workspace_owner_change on public.swiri_workspaces;
-create trigger swiri_prevent_workspace_owner_change
+-- Impedir troca de owner.
+drop trigger if exists swiri_workspaces_owner_immutable on public.swiri_workspaces;
+create trigger swiri_workspaces_owner_immutable
   before update on public.swiri_workspaces
   for each row execute function public.swiri_prevent_workspace_owner_change();
 
--- Inferido: hash encadeado na inserção da trilha de auditoria.
-drop trigger if exists swiri_audit_hash on public.swiri_audit_events;
-create trigger swiri_audit_hash
+-- Hash encadeado na inserção da trilha de auditoria.
+drop trigger if exists swiri_audit_hash_before_insert on public.swiri_audit_events;
+create trigger swiri_audit_hash_before_insert
   before insert on public.swiri_audit_events
   for each row execute function private.swiri_audit_hash();
 
--- Inferido: trilha append-only (update/delete proibidos).
-drop trigger if exists swiri_audit_immutable on public.swiri_audit_events;
-create trigger swiri_audit_immutable
+-- Trilha append-only (update/delete proibidos).
+drop trigger if exists swiri_audit_no_mutation on public.swiri_audit_events;
+create trigger swiri_audit_no_mutation
   before update or delete on public.swiri_audit_events
   for each row execute function private.swiri_audit_immutable();
 
--- Inferido: updated_at automático nas tabelas que têm a coluna.
-do $$
-declare t text;
-begin
-  foreach t in array array[
-    'swiri_workspaces','swiri_assets','swiri_integrations',
-    'swiri_detection_rules','swiri_incidents','swiri_detections',
-    'swiri_actions','swiri_playbooks','swiri_playbook_runs',
-    'swiri_correction_proposals','swiri_correlation_cases'
-  ] loop
-    execute format('drop trigger if exists swiri_set_updated_at on public.%I', t);
-    execute format(
-      'create trigger swiri_set_updated_at before update on public.%I '
-      'for each row execute function private.swiri_set_updated_at()', t);
-  end loop;
-end $$;
+-- updated_at automático (9 tabelas, conforme exportação).
+drop trigger if exists swiri_actions_updated_at on public.swiri_actions;
+create trigger swiri_actions_updated_at
+  before update on public.swiri_actions
+  for each row execute function private.swiri_set_updated_at();
+drop trigger if exists swiri_assets_updated_at on public.swiri_assets;
+create trigger swiri_assets_updated_at
+  before update on public.swiri_assets
+  for each row execute function private.swiri_set_updated_at();
+drop trigger if exists swiri_detection_rules_updated_at on public.swiri_detection_rules;
+create trigger swiri_detection_rules_updated_at
+  before update on public.swiri_detection_rules
+  for each row execute function private.swiri_set_updated_at();
+drop trigger if exists swiri_detections_updated_at on public.swiri_detections;
+create trigger swiri_detections_updated_at
+  before update on public.swiri_detections
+  for each row execute function private.swiri_set_updated_at();
+drop trigger if exists swiri_incidents_updated_at on public.swiri_incidents;
+create trigger swiri_incidents_updated_at
+  before update on public.swiri_incidents
+  for each row execute function private.swiri_set_updated_at();
+drop trigger if exists swiri_integrations_updated_at on public.swiri_integrations;
+create trigger swiri_integrations_updated_at
+  before update on public.swiri_integrations
+  for each row execute function private.swiri_set_updated_at();
+drop trigger if exists swiri_playbook_runs_updated_at on public.swiri_playbook_runs;
+create trigger swiri_playbook_runs_updated_at
+  before update on public.swiri_playbook_runs
+  for each row execute function private.swiri_set_updated_at();
+drop trigger if exists swiri_playbooks_updated_at on public.swiri_playbooks;
+create trigger swiri_playbooks_updated_at
+  before update on public.swiri_playbooks
+  for each row execute function private.swiri_set_updated_at();
+drop trigger if exists swiri_workspaces_updated_at on public.swiri_workspaces;
+create trigger swiri_workspaces_updated_at
+  before update on public.swiri_workspaces
+  for each row execute function private.swiri_set_updated_at();
 
 -- Linha única do contador público (inferida: a RPC lê/atualiza id=1).
 insert into public.swiri_public_access_counter (id, total)
@@ -1454,29 +1541,33 @@ values (1, 0)
 on conflict (id) do nothing;
 
 -- ---------------------------------------------------------------------
--- Grants de EXECUTE das funções — NÃO exportados pela consulta 6.
--- Abaixo, o mínimo seguro inferido; VALIDAR contra o banco real
--- (information_schema.routine_privileges / pg_proc.proacl).
+-- Grants de EXECUTE das funções (conforme exportação 7a do banco
+-- real; postgres é o dono e não precisa de grant).
 -- ---------------------------------------------------------------------
+-- Helpers de acesso e quota do assistente: authenticated+service_role.
 revoke all on function private.swiri_has_access(uuid, text[]) from public, anon;
 grant execute on function private.swiri_has_access(uuid, text[]) to authenticated, service_role;
 revoke all on function private.swiri_is_workspace_owner(uuid) from public, anon;
 grant execute on function private.swiri_is_workspace_owner(uuid) to authenticated, service_role;
 revoke all on function public.swiri_assistant_consume_quota(uuid) from public, anon;
 grant execute on function public.swiri_assistant_consume_quota(uuid) to authenticated, service_role;
--- Ingestão e UEBA: somente servidor (Edge Functions com service_role).
--- A migração 20261211140000 já revoga a versão de 5 argumentos de
--- authenticated; a de 4 argumentos NÃO tem revogação versionada —
--- verificar no banco real se está executável por authenticated/anon.
+-- Somente servidor (Edge Functions com service_role): quota de
+-- ingestão, UEBA (4 e 5 argumentos), contador público e rate limit.
 revoke all on function public.swiri_ingest_consume_quota(uuid, integer) from public, anon, authenticated;
 grant execute on function public.swiri_ingest_consume_quota(uuid, integer) to service_role;
 revoke all on function public.swiri_refresh_behavior_profile(uuid, text, text, text) from public, anon, authenticated;
 grant execute on function public.swiri_refresh_behavior_profile(uuid, text, text, text) to service_role;
 revoke all on function public.swiri_refresh_behavior_profile(uuid, text, text, text, text) from public, anon, authenticated;
 grant execute on function public.swiri_refresh_behavior_profile(uuid, text, text, text, text) to service_role;
--- Contador público: a migração 202612100003 deixa execute só para anon.
-revoke all on function public.swiri_register_public_access(uuid) from public, authenticated, service_role;
-grant execute on function public.swiri_register_public_access(uuid) to anon;
--- Rate limit do contador: chamado pela Edge Function (servidor).
+revoke all on function public.swiri_register_public_access(uuid) from public, anon, authenticated;
+grant execute on function public.swiri_register_public_access(uuid) to service_role;
 revoke all on function public.swiri_public_counter_consume(text, integer) from public, anon, authenticated;
 grant execute on function public.swiri_public_counter_consume(text, integer) to service_role;
+-- Funções de trigger: sem grant (só postgres), exceto a de owner
+-- imutável, que também tem execute para service_role no banco real.
+revoke all on function private.swiri_audit_hash() from public, anon, authenticated, service_role;
+revoke all on function private.swiri_audit_immutable() from public, anon, authenticated, service_role;
+revoke all on function private.swiri_seed_workspace_catalog() from public, anon, authenticated, service_role;
+revoke all on function private.swiri_set_updated_at() from public, anon, authenticated, service_role;
+revoke all on function public.swiri_prevent_workspace_owner_change() from public, anon, authenticated;
+grant execute on function public.swiri_prevent_workspace_owner_change() to service_role;

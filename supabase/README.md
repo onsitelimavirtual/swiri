@@ -5,7 +5,9 @@
 O schema base está versionado em
 `supabase/migrations/00000000000000_swiri_base_schema.sql`, gerado em
 20/12/2026 a partir da exportação de metadados do banco real (27 tabelas,
-constraints, 55 policies RLS, funções `private`/`public` e grants). O
+constraints, 55 policies RLS, funções `private`/`public`, grants de
+tabela e de função, 13 triggers, índices e identity — consultas 1 a 6 e
+complementares 7a a 7d). O
 prefixo `00000000000000` faz a migração ordenar antes das demais, que são
 aditivas (evidências, correlação, UEBA, contador, quota do assistente,
 correções pontuais).
@@ -19,26 +21,29 @@ outro produto no mesmo projeto Supabase (ex.:
 incluídos. A recomendação da auditoria é um projeto Supabase dedicado ao
 SWIRI.
 
-## Lacunas conhecidas da migração base
+## Verificação complementar (7a a 7d) — S-01 fechado quanto ao schema
 
-A exportação cobriu tabelas, colunas, constraints, policies, funções e
-grants de tabela. Não cobriu:
+As lacunas da primeira exportação foram resolvidas contra o banco real
+em 20/12/2026 e a migração base foi atualizada para refletir o estado
+fiel:
 
-- **Triggers** — os da migração base são inferidos das funções de trigger
-  exportadas (`swiri_audit_hash`, `swiri_audit_immutable`,
-  `swiri_seed_workspace_catalog`, `swiri_set_updated_at`,
-  `swiri_prevent_workspace_owner_change`). Validar nomes, tabelas-alvo,
-  momento e eventos contra `pg_trigger` do banco real.
-- **Índices não-constraint** — parte existe nas migrações posteriores de
-  índices; conferir divergência com o banco real.
-- **Sequências/identity** — `swiri_audit_events.id` é `bigint` sem default
-  exportado; validar se há sequence/identity no banco real.
-- **Grants de EXECUTE das funções** — os da migração base são o mínimo
-  seguro inferido. Validar contra `information_schema.routine_privileges`
-  / `pg_proc.proacl`, em especial
-  `swiri_refresh_behavior_profile(uuid,text,text,text)` (4 argumentos, sem
-  revogação versionada; a versão de 5 argumentos já é só `service_role`),
-  `swiri_register_public_access` e `swiri_public_counter_consume`.
+- **Triggers** — 13 triggers reais (nomes, momentos e eventos exatos),
+  incluindo `updated_at` automático em 9 tabelas e a trilha de auditoria
+  append-only com hash encadeado.
+- **Índices** — todos os não-constraint exportados (61, incluindo únicos
+  nomeados `(workspace_id, id)` e parciais) criados na migração base.
+- **Identity** — `swiri_audit_events.id` é `GENERATED ALWAYS AS IDENTITY`.
+- **Grants de EXECUTE** — verificação passou: UEBA
+  (`swiri_refresh_behavior_profile`, 4 e 5 argumentos), quota de ingestão,
+  contador público e rate limit só executáveis por `service_role`; quota
+  do assistente e helpers de acesso por `authenticated`+`service_role`;
+  funções de trigger sem grant. Nada exposto a `anon`.
+
+Com isso, o achado **S-01 está fechado quanto a schema versionado fiel**
+ao banco real. Pendência restante: provar o rebuild em projeto
+descartável com teste negativo de isolamento (abaixo). Única inferência
+mantida: a linha única do contador público (`id=1`), que a RPC lê e
+atualiza.
 
 ## Como validar o rebuild
 
@@ -51,9 +56,7 @@ grants de tabela. Não cobriu:
    `viewer` não escreve; `analyst` não altera regras/integrações;
    credenciais e tabelas públicas negam acesso ao cliente; as Edge
    Functions devem responder `health` sem erro.
-4. Conferir as lacunas acima contra o banco real e corrigir a migração
-   base se houver divergência.
-5. Só considerar o backend reproduzível quando o rebuild limpo passar
+4. Só considerar o backend reproduzível quando o rebuild limpo passar
    nesses testes. Repetir a validação a cada migração nova relevante.
 
 ## Edge Functions
