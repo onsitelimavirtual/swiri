@@ -760,7 +760,7 @@
       var login=ev.target.closest&&ev.target.closest('#loginOpen');
       if(login){var modal=document.getElementById('authBg');if(modal)modal.classList.add('show');}
     },true);
-    window.__swiriModuleReady=false;
+    if(window.__swiriModuleReady)return;
     window.__swiriFallbackTimer=window.setTimeout(function(){
       if(!window.__swiriModuleReady){
         var s=document.getElementById('connectionStatus');
