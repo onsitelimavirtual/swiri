@@ -10,8 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout complete repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          persist-credentials: false
           ref: portfoliolimavirtual
           fetch-depth: 0
       - name: Create source ZIP
@@ -21,7 +22,7 @@ jobs:
           unzip -t dist/SWIRI_atualizado.zip
           unzip -l dist/SWIRI_atualizado.zip
       - name: Upload ZIP artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: SWIRI_atualizado
           path: dist/SWIRI_atualizado.zip
