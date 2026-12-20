@@ -2,38 +2,58 @@
 
 ## Estado atual
 
-As migrações em `supabase/migrations/` são **aditivas**: criam tabelas
-satélites (evidências, correlação, UEBA, contador, quota do assistente) e
-correções pontuais. As tabelas centrais (`swiri_workspaces`,
-`swiri_workspace_members`, `swiri_telemetry_events`, `swiri_detections`,
-`swiri_detection_rules`, `swiri_incidents`, `swiri_integrations`,
-`swiri_assets`, `swiri_playbooks`, `swiri_qa_runs`, `swiri_audit_events`
-etc.), suas policies RLS e funções como `private.swiri_has_access()` e
-`swiri_ingest_consume_quota` **ainda não estão versionadas** — foram criadas
-direto no banco. Sem isso, o backend não é reproduzível a partir do
-repositório (achado S-01 da auditoria de 20/12/2026).
+O schema base está versionado em
+`supabase/migrations/00000000000000_swiri_base_schema.sql`, gerado em
+20/12/2026 a partir da exportação de metadados do banco real (27 tabelas,
+constraints, 55 policies RLS, funções `private`/`public` e grants). O
+prefixo `00000000000000` faz a migração ordenar antes das demais, que são
+aditivas (evidências, correlação, UEBA, contador, quota do assistente,
+correções pontuais).
 
-## Como o schema base será versionado
+**Não execute a migração base no banco atual/produção** — os objetos já
+existem lá. Ela existe para rebuild em projeto limpo/descartável.
 
-1. Executar o script de exportação somente leitura
-   (`exportar-schema-swiri.sql`, entregue fora do repositório) no SQL Editor
-   do projeto Supabase e exportar os 6 resultados como CSV.
-2. A partir dos CSVs, gerar `supabase/migrations/00000000000000_swiri_base_schema.sql`
-   com tabelas, constraints, índices, RLS, policies, funções e grants na
-   ordem de dependência, de forma idempotente (`if not exists` /
-   `create or replace` / `drop policy if exists` antes de criar).
-3. Revisar o arquivo gerado em busca de qualquer segredo embutido antes de
-   commitar. Nenhum dado de usuário entra na migração.
+Observação de projeto compartilhado: a exportação revelou objetos de
+outro produto no mesmo projeto Supabase (ex.:
+`private.pv_is_conversation_member`, tabelas `pv_*`), que não foram
+incluídos. A recomendação da auditoria é um projeto Supabase dedicado ao
+SWIRI.
+
+## Lacunas conhecidas da migração base
+
+A exportação cobriu tabelas, colunas, constraints, policies, funções e
+grants de tabela. Não cobriu:
+
+- **Triggers** — os da migração base são inferidos das funções de trigger
+  exportadas (`swiri_audit_hash`, `swiri_audit_immutable`,
+  `swiri_seed_workspace_catalog`, `swiri_set_updated_at`,
+  `swiri_prevent_workspace_owner_change`). Validar nomes, tabelas-alvo,
+  momento e eventos contra `pg_trigger` do banco real.
+- **Índices não-constraint** — parte existe nas migrações posteriores de
+  índices; conferir divergência com o banco real.
+- **Sequências/identity** — `swiri_audit_events.id` é `bigint` sem default
+  exportado; validar se há sequence/identity no banco real.
+- **Grants de EXECUTE das funções** — os da migração base são o mínimo
+  seguro inferido. Validar contra `information_schema.routine_privileges`
+  / `pg_proc.proacl`, em especial
+  `swiri_refresh_behavior_profile(uuid,text,text,text)` (4 argumentos, sem
+  revogação versionada; a versão de 5 argumentos já é só `service_role`),
+  `swiri_register_public_access` e `swiri_public_counter_consume`.
 
 ## Como validar o rebuild
 
-1. Criar um projeto Supabase descartável (ou banco local com as extensões
-   `pgcrypto` e o schema `auth` simulado).
-2. Aplicar as migrações em ordem cronológica, começando pela base.
+1. Criar um projeto Supabase descartável (ou banco local com `pgcrypto` e
+   o schema `auth` simulado, incluindo `auth.users` e `auth.uid()`).
+2. Aplicar as migrações em ordem, começando pela base
+   (`00000000000000_swiri_base_schema.sql`).
 3. Rodar os testes de isolamento: dois usuários em workspaces diferentes
-   não podem ler/escrever dados um do outro (teste negativo de RLS), e as
-   Edge Functions devem responder `health` sem erro.
-4. Só considerar o backend reproduzível quando o rebuild limpo passar
+   não podem ler/escrever dados um do outro (teste negativo de RLS);
+   `viewer` não escreve; `analyst` não altera regras/integrações;
+   credenciais e tabelas públicas negam acesso ao cliente; as Edge
+   Functions devem responder `health` sem erro.
+4. Conferir as lacunas acima contra o banco real e corrigir a migração
+   base se houver divergência.
+5. Só considerar o backend reproduzível quando o rebuild limpo passar
    nesses testes. Repetir a validação a cada migração nova relevante.
 
 ## Edge Functions
