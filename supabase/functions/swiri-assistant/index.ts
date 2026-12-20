@@ -104,6 +104,12 @@ Deno.serve(async(req:Request)=>{
         return json(403,{ok:false,error:"Workspace não autorizado."},origin);
     }
 
+    // Quota por usuario/workspace + auditoria minima (sem conteudo da pergunta).
+    // Requer a migracao 20261220180100_swiri_assistant_quota.sql aplicada.
+    const {data:quotaOk,error:quotaError}=await sb.rpc("swiri_assistant_consume_quota",{p_workspace_id:workspaceId});
+    if(quotaError) return json(503,{ok:false,error:"Controle de uso do assistente indisponível. Tente novamente mais tarde.",code:"ASSISTANT_QUOTA_UNAVAILABLE"},origin);
+    if(quotaOk!==true) return json(429,{ok:false,error:"Limite de consultas do assistente atingido (20 por hora por usuário, 60 por hora por workspace). Aguarde antes de tentar novamente.",code:"ASSISTANT_QUOTA_EXCEEDED"},origin);
+
     const results=await Promise.all(Object.entries(TABLES).map(async([table,cfg]:[string,any])=>{
       let query=sb.from(table).select(cfg.select).eq("workspace_id",workspaceId);
       if(cfg.order) query=query.order(cfg.order,{ascending:false,nullsFirst:false});
