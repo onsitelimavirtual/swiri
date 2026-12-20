@@ -1,4 +1,4 @@
-# SWIRI 3.10.1 — Intelligent Security Operations & Extended Detection
+# SWIRI 3.11 — Intelligent Security Operations & Extended Detection
 
 **Copyright © 2026 Nailson Lima**  
 **Contato:** onsite.limavirtual@gmail.com
@@ -7,7 +7,7 @@ Plataforma web de operações de segurança cibernética da Lima Virtual. Esta v
 
 > **Estado atual:** núcleo backend e console web integrados. A prontidão para operação com fontes reais depende de testes ponta a ponta, homologação do agente nos sistemas operacionais suportados e definição de obrigações operacionais e contratuais. Não há execução automática de comandos em endpoints, firewalls, identidades ou serviços externos.
 
-## Estado da versão 3.10.1
+## Estado da versão 3.11 (publicada)
 
 - Evolução preparada na branch `fix/swiri-3.10.1-auth-clean`; publicação na branch principal depende da revisão e do fechamento dos critérios de release.
 - Cliente Supabase compartilhado entre console, Evidence & Resilience e Assistente, preservando `swiri-auth-v1`, PKCE, persistência e renovação.
@@ -21,7 +21,7 @@ Plataforma web de operações de segurança cibernética da Lima Virtual. Esta v
 
 Consulte [remediação e homologação multi-conta](docs/REMEDIACAO-3.9.2-MULTITENANT.md), [auditoria de código e higienização 3.9.2](docs/AUDITORIA-HIGIENIZACAO-3.9.2.md) e [auditoria complementar do backend Supabase](docs/AUDITORIA-BACKEND-SUPABASE-3.9.2.md).
 
-## Documentação técnica SWIRI 3.11 (candidata)
+## Documentação técnica SWIRI 3.11
 
 - [Relatório técnico 3.11](docs/RELATORIO_TECNICO_SWIRI_3.11.md)
 - [Catálogo de casos de uso 3.11](docs/CASOS_DE_USO_SWIRI_3.11.md)

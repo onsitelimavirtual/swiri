@@ -1,7 +1,6 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
+import { supabase as sb } from "./swiri-supabase.js";
 import { searchKnowledge, reviewCode } from "./swiri-engine-kernel.js";
-const URL="https://xacuawtdrdqjoyxmkykg.supabase.co",KEY="sb_publishable_G_jbQLjCpqVYxSGT4LC7bw_9YBmjZWI";
-const sb=createClient(URL,KEY,{auth:{storageKey:"swiri-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce"}});
+// Cliente unico compartilhado (swiri-supabase.js): mesma sessao/config do console.
 const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let workspaceId=null,user=null,cache={assets:[],detections:[],incidents:[],events:[]};
 function currentWorkspace(){return $("#workspaceSelect")?.value||null;}
@@ -12,7 +11,7 @@ function mount(){
  const item=document.createElement("div");item.className="nav-item";item.dataset.page="extended";item.innerHTML='<span class="ico">✧</span><span class="label">Inteligência Integrada</span>';nav.append(item);
  const page=document.createElement("section");page.id="swiriExtendedPage";page.className="page";
  page.innerHTML=[
- '<h2 class="page-title">SWIRI — Inteligência Integrada 3.10</h2>',
+ '<h2 class="page-title">SWIRI — Inteligência Integrada 3.11</h2>',
  '<p class="page-desc">Conhecimento contextual, triagem investigativa, contexto de ativos e revisão local de código/configuração. Assistência heurística e somente leitura, exceto quando o operador decide registrar uma evidência ou proposta.</p>',
  '<div class="grid grid-4" style="margin-bottom:16px">',
  '<div class="card"><h3>Ativos consultados</h3><div class="metric cyan" id="sxAssets">—</div><div class="metric-sub">Workspace atual</div></div>',
@@ -67,7 +66,7 @@ function renderAsset(){
 }
 async function digest(value){const bytes=new TextEncoder().encode(JSON.stringify(value));const hash=await crypto.subtle.digest("SHA-256",bytes);return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 async function saveEvidence(){
- try{if(!await sessionReady())throw Error("Faça login e selecione um workspace.");const d=cache.detections.find(x=>x.id===$("#sxDetection").value);if(!d)throw Error("Selecione uma detecção.");const content={kind:"investigation_snapshot",engine:"SWIRI 3.10.1",detection:{id:d.id,title:d.title,severity:d.severity,status:d.status,risk_score:d.risk_score,evidence:d.evidence},hypothesis:$("#sxHypothesis").value.trim(),questions:["Confirmar origem e integridade da fonte","Validar horário e ativo relacionados","Buscar sinal independente antes de concluir","Revisar minimização de dados e segredos"],captured_at:new Date().toISOString(),note:"Snapshot de apoio; não confirma incidente."};const r=await sb.from("swiri_evidence_records").insert({workspace_id:workspaceId,detection_id:d.id,evidence_type:"manual_note",source:"swiri-extended-engines",title:"Investigação: "+d.title,content,content_sha256:await digest(content),captured_by:user.id,metadata:{module:"SWIRI 3.10.1",classification:"analyst_review_required"}});if(r.error)throw r.error;$("#sxStatus").textContent="Snapshot registrado no Evidence Vault com SHA-256."; }
+ try{if(!await sessionReady())throw Error("Faça login e selecione um workspace.");const d=cache.detections.find(x=>x.id===$("#sxDetection").value);if(!d)throw Error("Selecione uma detecção.");const content={kind:"investigation_snapshot",engine:"SWIRI 3.11",detection:{id:d.id,title:d.title,severity:d.severity,status:d.status,risk_score:d.risk_score,evidence:d.evidence},hypothesis:$("#sxHypothesis").value.trim(),questions:["Confirmar origem e integridade da fonte","Validar horário e ativo relacionados","Buscar sinal independente antes de concluir","Revisar minimização de dados e segredos"],captured_at:new Date().toISOString(),note:"Snapshot de apoio; não confirma incidente."};const r=await sb.from("swiri_evidence_records").insert({workspace_id:workspaceId,detection_id:d.id,evidence_type:"manual_note",source:"swiri-extended-engines",title:"Investigação: "+d.title,content,content_sha256:await digest(content),captured_by:user.id,metadata:{module:"SWIRI 3.11",classification:"analyst_review_required"}});if(r.error)throw r.error;$("#sxStatus").textContent="Snapshot registrado no Evidence Vault com SHA-256."; }
  catch(e){$("#sxStatus").textContent="Não foi possível registrar evidência: "+(e.message||String(e));}
 }
 async function createProposal(){

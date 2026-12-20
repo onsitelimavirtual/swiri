@@ -1,4 +1,6 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
+// SDK auto-hospedado (assets/vendor/supabase-js-2.120.1.js, UMD) carregado
+// antes dos modulos em index.html; expoe o global `supabase`.
+const { createClient } = window.supabase;
 
 // Single Supabase client shared by the main application and feature modules.
 // Preserve the existing OAuth PKCE storage contract to avoid invalidating sessions.
