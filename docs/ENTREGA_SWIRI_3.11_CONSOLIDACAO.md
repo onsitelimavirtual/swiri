@@ -78,7 +78,7 @@ A verificação anterior registrou alertas do Supabase para opções de MFA insu
 - Classificação UEBA como probabilidade de ameaça: não suportada; score representa desvio de frequência e depende de baseline madura.
 - Promessas de cobertura universal, prevenção garantida, disponibilidade/SLA ou certificação: não suportadas sem evidência adicional.
 
-## 7. Conclusão
+## 7. Conclusão técnica
 
 **Status técnico:** núcleo de software consolidado; serviços centrais ativos.  
 **Status operacional informado pelo responsável:** acesso real, inteligência local e testes realizados confirmados como OK.  
@@ -86,3 +86,17 @@ A verificação anterior registrou alertas do Supabase para opções de MFA insu
 **Status comercial:** pode ser apresentado dentro do escopo funcional descrito, sem alegações de certificação, cobertura universal ou resposta autônoma.
 
 Esta atualização registra as confirmações do responsável sem confundi-las com evidências independentes que ainda não foram produzidas.
+
+## 8. Termo de aceite e formalização da entrega
+
+**Objeto:** entrega funcional da versão SWIRI 3.11, conforme o escopo, os limites e as evidências descritos neste documento.
+
+**Declaração de aceite:** com base na consolidação do repositório e dos serviços observados, somada à confirmação do responsável de que o acesso ao ambiente real está OK, a inteligência local está funcionando e os testes realizados foram aprovados, a entrega funcional do SWIRI 3.11 fica **APROVADA E FORMALIZADA NO ESCOPO FUNCIONAL DESCRITO**.
+
+**Critério de interpretação:** o aceite encerra a etapa de consolidação e entrega funcional do release 3.11. As atividades listadas na seção 5 são controles externos de segurança, continuidade e governança; não significam que módulos previstos no escopo funcional estejam ausentes, mas também não podem ser declaradas concluídas sem evidência própria. Portanto, este aceite não equivale a certificação independente de segurança, pentest, garantia de disponibilidade ou atestado de ausência de vulnerabilidades.
+
+**Preservação do produto:** os componentes funcionais descritos nas seções 1 e 4 permanecem no escopo. Itens experimentais ou capacidades não comprovadas foram excluídos da promessa de entrega, sem remoção dos recursos essenciais previstos para a versão.
+
+**Responsabilidade pelo registro:** este termo documenta a decisão de aceite do responsável pelo projeto e as evidências disponíveis na data indicada. Não substitui contratos, avaliação jurídica, auditoria independente ou registros operacionais específicos.
+
+**Resultado final:** **ENTREGA FUNCIONAL SWIRI 3.11 — APROVADA.**
