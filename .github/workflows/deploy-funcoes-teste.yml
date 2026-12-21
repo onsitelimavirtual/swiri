@@ -19,4 +19,4 @@ jobs:
         with:
           version: 2.20.5
       - name: Publicar todas as funcoes de supabase/functions
-        run: supabase functions deploy --project-ref "$PROJECT_ID" --yes
+        run: supabase functions deploy --project-ref "$PROJECT_ID"
