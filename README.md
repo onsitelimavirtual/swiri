@@ -16,7 +16,7 @@ Plataforma web de operações de segurança cibernética da Lima Virtual. Esta v
 - O backend utiliza Supabase Auth, PostgreSQL/RLS e Edge Functions autenticadas; as credenciais administrativas permanecem no backend.
 - O teste de isolamento de leitura foi ampliado para três usuários e três workspaces distintos. A execução com sessões reais permanece pendente.
 - **Homologação operacional 3.10.1: pendente.** O status `passed` exige zero falhas e zero bloqueios; QA bloqueado significa evidência insuficiente, não defeito necessariamente.
-- A gestão de membros/convites não está incluída nesta etapa. A implementação de `swiri-api` de workspace não está neste repositório e owner/membership precisam de verificação no backend.
+- Membros/convites: o dono do workspace convida por email+papel (admin/analyst/viewer) na seção **Membros** do console; o link de convite vale 7 dias, o token é gravado só como hash SHA-256 e o aceite exige login com o email convidado (`supabase/migrations/20261220220000_swiri_workspace_invites.sql`, aplicar antes do frontend). A implementação de `swiri-api` de workspace não está neste repositório.
 - Isolamento real entre três contas/workspaces, OAuth ponta a ponta, pentest independente e restauração de backup continuam exigindo evidência operacional.
 
 Consulte [remediação e homologação multi-conta](docs/REMEDIACAO-3.9.2-MULTITENANT.md), [auditoria de código e higienização 3.9.2](docs/AUDITORIA-HIGIENIZACAO-3.9.2.md) e [auditoria complementar do backend Supabase](docs/AUDITORIA-BACKEND-SUPABASE-3.9.2.md).

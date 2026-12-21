@@ -68,3 +68,17 @@ uma correção entregue. Em especial, a quota do assistente
 (`swiri-assistant`) exige a migração
 `20261220180100_swiri_assistant_quota.sql` aplicada **antes** do deploy da
 função atualizada.
+
+## Membros e convites (20/12/2026)
+
+`supabase/migrations/20261220220000_swiri_workspace_invites.sql` cria a
+tabela `swiri_workspace_invites` (token só como hash SHA-256, expiração
+de 7 dias) e as RPCs `swiri_create_invite`, `swiri_accept_invite` e
+`swiri_revoke_invite` (security definer, execute só para
+`authenticated`). Escrita e leitura de convites são exclusivas do dono
+do workspace; o aceite exige login com o mesmo email convidado.
+
+**Ordem de aplicação:** executar esta migração no Supabase **antes** de
+publicar o frontend com a seção Membros (`swiri-members.js`). Se o
+frontend subir antes, a seção mostra mensagem clara de migração
+pendente e o restante do console segue funcionando.
