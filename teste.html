@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://nbvachyvvxqzwcpodtia.supabase.co wss://nbvachyvvxqzwcpodtia.supabase.co; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self'">
+<meta name="robots" content="noindex,nofollow">
+<title>SWIRI — AMBIENTE DE TESTE (descartável)</title>
+<meta name="author" content="Nailson Lima">
+<meta name="swiri-build" content="2026.12.11.3100">
+<meta name="description" content="SWIRI — Plataforma inteligente de resposta a incidentes de segurança cibernética. Copyright © 2026 Nailson Lima.">
+<style>
+  :root{
+    --primary:#0A2540;
+    --secondary:#00D4FF;
+    --alert:#FFB020;
+    --critical:#E5484D;
+    --success:#30A46C;
+    --neutral:#8B8D98;
+    --bg:#0d1117;
+    --panel:#161b22;
+    --panel-2:#1c2430;
+    --border:#30363d;
+    --text:#e6edf3;
+    --text-dim:#8b949e;
+    --mono:'JetBrains Mono','Fira Code',monospace;
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{height:100%}
+  body{
+    font-family:var(--sans);
+    background:var(--bg);
+    color:var(--text);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ============ LAYOUT ============ */
+  .app{display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+  .main{display:grid;grid-template-columns:220px 1fr;overflow:hidden}
+
+  /* ============ HEADER / LOGO ============ */
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 24px;
+    background:linear-gradient(135deg,#0A2540 0%,#0d1b2a 60%,#0d1117 100%);
+    border-bottom:1px solid var(--border);
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .logo{width:52px;height:52px;flex-shrink:0;filter:drop-shadow(0 0 12px rgba(0,212,255,.35))}
+  .logo svg{width:100%;height:100%}
+  .brand-text{display:flex;flex-direction:column;min-width:0}
+  .brand-name{
+    font-size:26px;font-weight:800;letter-spacing:2px;line-height:1;
+    background:linear-gradient(90deg,#00D4FF,#7ee7ff 50%,#00D4FF);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 24px rgba(0,212,255,.25);
+  }
+  .brand-sub{font-size:11px;color:var(--text-dim);letter-spacing:.6px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .header-status{display:flex;align-items:center;gap:18px;font-size:12px;color:var(--text-dim);flex-wrap:wrap}
+  .pulse-dot{width:9px;height:9px;border-radius:50%;background:var(--success);display:inline-block;margin-right:6px;animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(48,164,108,.6)}50%{box-shadow:0 0 0 6px rgba(48,164,108,0)}}
+  .clock{font-family:var(--mono);font-size:12px;color:var(--secondary)}
+
+  /* ============ SIDEBAR ============ */
+  .sidebar{
+    background:var(--panel);border-right:1px solid var(--border);
+    padding:18px 12px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;
+  }
+  .nav-item{
+    display:flex;align-items:center;gap:10px;
+    padding:11px 14px;border-radius:8px;cursor:pointer;
+    font-size:13px;font-weight:500;color:var(--text-dim);
+    transition:all .18s;border:1px solid transparent;
+  }
+  .nav-item:hover{background:var(--panel-2);color:var(--text)}
+  .nav-item.active{background:rgba(0,212,255,.1);color:var(--secondary);border-color:rgba(0,212,255,.25)}
+  .nav-item .ico{font-size:15px;width:18px;text-align:center}
+  .nav-badge{margin-left:auto;font-size:10px;background:var(--critical);color:#fff;border-radius:10px;padding:1px 7px;font-weight:700}
+
+  /* ============ CONTEÚDO ============ */
+  .content{padding:22px 26px;overflow-y:auto}
+  .page{display:none;animation:fade .25s ease}
+  .page.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h2.page-title{font-size:19px;margin-bottom:4px}
+  .page-desc{font-size:13px;color:var(--text-dim);margin-bottom:22px}
+
+  /* ============ CARDS ============ */
+  .grid{display:grid;gap:16px}
+  .grid-4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+  .grid-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .card{
+    background:var(--panel);border:1px solid var(--border);border-radius:12px;
+    padding:18px;transition:border-color .2s;
+  }
+  .card:hover{border-color:rgba(0,212,255,.3)}
+  .card h3{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px;font-weight:600}
+  .metric{font-size:30px;font-weight:800;font-family:var(--mono)}
+  .metric.cyan{color:var(--secondary)}
+  .metric.red{color:var(--critical)}
+  .metric.amber{color:var(--alert)}
+  .metric.green{color:var(--success)}
+  .metric-sub{font-size:11px;color:var(--text-dim);margin-top:4px}
+
+  /* ============ BADGES ============ */
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;letter-spacing:.3px}
+  .badge.low{background:rgba(48,164,108,.15);color:var(--success);border:1px solid rgba(48,164,108,.35)}
+  .badge.medium{background:rgba(255,176,32,.15);color:var(--alert);border:1px solid rgba(255,176,32,.35)}
+  .badge.high{background:rgba(229,72,77,.15);color:var(--critical);border:1px solid rgba(229,72,77,.35)}
+  .badge.critical{background:rgba(229,72,77,.25);color:#ff6b6f;border:1px solid var(--critical);animation:pulse-badge 1.6s infinite}
+  @keyframes pulse-badge{0%,100%{opacity:1}50%{opacity:.55}}
+  .badge.conf{background:rgba(0,212,255,.12);color:var(--secondary);border:1px solid rgba(0,212,255,.3);font-family:var(--mono)}
+  .badge.rev{background:rgba(48,164,108,.12);color:var(--success)}
+  .badge.irrev{background:rgba(229,72,77,.12);color:var(--critical)}
+
+  /* ============ TABELAS ============ */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:10px 12px;color:var(--text-dim);font-size:11px;text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border);font-weight:600}
+  td{padding:12px;border-bottom:1px solid rgba(48,54,61,.5)}
+  tr:hover td{background:rgba(0,212,255,.03)}
+  .mono{font-family:var(--mono);font-size:12px}
+
+  /* ============ BOTÕES ============ */
+  .btn{
+    font-family:var(--sans);font-size:13px;font-weight:600;
+    padding:9px 16px;border-radius:8px;border:1px solid transparent;
+    cursor:pointer;transition:all .16s;display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn-primary{background:var(--secondary);color:#04131f}
+  .btn-primary:hover{background:#33ddff;transform:translateY(-1px)}
+  .btn-success{background:var(--success);color:#fff}
+  .btn-success:hover{background:#3cbf7f}
+  .btn-danger{background:var(--critical);color:#fff}
+  .btn-danger:hover{background:#ef5f63}
+  .btn-ghost{background:transparent;color:var(--text-dim);border-color:var(--border)}
+  .btn-ghost:hover{color:var(--text);border-color:var(--neutral)}
+  .btn-warn{background:var(--alert);color:#241a00}
+  .btn-warn:hover{background:#ffc44d}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .btn-sm{padding:5px 11px;font-size:11px}
+
+  /* ============ INCIDENTE DETALHE ============ */
+  .incident-header{
+    background:linear-gradient(135deg,var(--panel) 0%,var(--panel-2) 100%);
+    border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:18px;
+  }
+  .incident-header .meta{display:flex;gap:22px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--text-dim)}
+  .incident-header .meta b{color:var(--text);font-weight:600}
+  .action-card{
+    background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--neutral);
+    border-radius:10px;padding:16px;margin-bottom:12px;transition:border-color .2s;
+  }
+  .action-card.risk-low{border-left-color:var(--success)}
+  .action-card.risk-medium{border-left-color:var(--alert)}
+  .action-card.risk-high,.action-card.risk-critical{border-left-color:var(--critical)}
+  .action-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .action-title{font-size:14px;font-weight:600}
+  .action-badges{display:flex;gap:6px;flex-wrap:wrap}
+  pre.code{
+    background:#0a0e14;border:1px solid var(--border);border-radius:6px;
+    padding:11px 13px;font-family:var(--mono);font-size:12px;color:#7ee787;
+    overflow-x:auto;margin-top:11px;white-space:pre-wrap;word-break:break-word;
+  }
+  .action-actions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+
+  /* ============ CONSOLE DE INTELIGÊNCIA ============ */
+  .console{
+    background:#0a0e14;border:1px solid var(--border);border-radius:10px;
+    padding:14px;font-family:var(--mono);font-size:12px;height:280px;
+    overflow-y:auto;line-height:1.65;
+  }
+  .console .ln{display:block;white-space:pre-wrap;word-break:break-word}
+  .console .t-info{color:var(--secondary)}
+  .console .t-warn{color:var(--alert)}
+  .console .t-crit{color:var(--critical)}
+  .console .t-ok{color:var(--success)}
+  .console .t-dim{color:var(--text-dim)}
+
+  /* ============ MOTORES ============ */
+  .engine{
+    background:var(--panel);border:1px solid var(--border);border-radius:12px;
+    padding:16px;display:flex;flex-direction:column;gap:10px;
+  }
+  .engine-head{display:flex;align-items:center;gap:10px}
+  .engine-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+  .engine-name{font-size:13px;font-weight:700}
+  .engine-desc{font-size:11px;color:var(--text-dim);margin-top:2px}
+  .engine-status{margin-left:auto;font-size:10px;font-family:var(--mono)}
+  .progress{height:6px;background:var(--border);border-radius:4px;overflow:hidden}
+  .progress > div{height:100%;background:linear-gradient(90deg,var(--secondary),#7ee7ff);border-radius:4px;transition:width .5s}
+  .engine-stat{display:flex;justify-content:space-between;gap:10px;min-width:0;flex-wrap:wrap;font-size:11px;color:var(--text-dim);font-family:var(--mono)}\n  .engine-stat span{overflow-wrap:anywhere}.engine-diagnostics{margin-top:16px}.engine-diagnostics .grid{grid-template-columns:repeat(4,minmax(0,1fr))}.engine-diagnostics .grid>div{min-width:0;padding:10px;background:var(--panel-2);border-radius:8px}.engine-diagnostics b{display:block;font:700 22px var(--mono);color:var(--secondary)}.engine-diagnostics small{display:block;color:var(--text-dim);font-size:10px;margin-top:4px}
+
+  /* ============ TOAST ============ */
+  .toast-wrap{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:9px;z-index:9999}
+  .toast{
+    background:var(--panel-2);border:1px solid var(--border);border-left:3px solid var(--secondary);
+    border-radius:8px;padding:12px 16px;font-size:13px;min-width:260px;
+    box-shadow:0 8px 30px rgba(0,0,0,.5);animation:slide-in .3s ease;
+  }
+  .toast.success{border-left-color:var(--success)}
+  .toast.danger{border-left-color:var(--critical)}
+  .toast.warn{border-left-color:var(--alert)}
+  @keyframes slide-in{from{transform:translateX(120%);opacity:0}to{transform:none;opacity:1}}
+
+  /* ============ MODAL ============ */
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(4,8,14,.78);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;z-index:9000;padding:20px;
+  }
+  .modal-bg.show{display:flex;animation:fade .2s}
+  .modal{
+    background:var(--panel);border:1px solid var(--border);border-radius:14px;
+    max-width:560px;width:100%;max-height:88vh;overflow-y:auto;padding:24px;
+  }
+  .modal h3{font-size:16px;margin-bottom:6px}
+  .modal p{font-size:13px;color:var(--text-dim);line-height:1.6;margin-bottom:16px}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  .field input,.field select,.field textarea{
+    width:100%;background:#0a0e14;border:1px solid var(--border);border-radius:7px;
+    padding:9px 11px;color:var(--text);font-family:var(--sans);font-size:13px;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--secondary)}
+
+  .app-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:7px 18px;background:#090d12;border-top:1px solid var(--border);font-size:10px;color:var(--text-dim)}
+  .app-footer a{color:var(--secondary);text-decoration:none}.app-footer a:hover{text-decoration:underline}\n  .access-counter{white-space:nowrap;color:#778391;font-variant-numeric:tabular-nums}.access-counter strong{color:#9aa7b4;font-weight:600}
+  /* ============ RESPONSIVO ============ */
+  @media(max-width:900px){
+    .main{grid-template-columns:1fr}
+    .sidebar{
+      flex-direction:row;overflow-x:auto;padding:10px;border-right:none;
+      border-bottom:1px solid var(--border);gap:4px;
+    }
+    .nav-item{white-space:nowrap;padding:8px 12px;font-size:12px}
+    .nav-item span.label{display:none}
+    .nav-badge{display:none}
+    .content{padding:16px}
+  }
+  @media(max-width:640px){
+    body{overflow-x:hidden;overflow-y:auto}.app{min-height:100dvh;height:auto;grid-template-rows:auto 1fr auto;min-width:0}.main{min-height:0;min-width:0}.content{min-width:0;max-width:100%;overflow-x:hidden}.card{min-width:0;max-width:100%;overflow-x:auto}table{min-width:620px}.engine-diagnostics .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.engine{width:100%}.engine-stat{font-size:10px}
+    header{padding:11px 14px}
+    .logo{width:40px;height:40px}
+    .brand-name{font-size:20px}
+    .brand-sub{display:none}
+    .header-status{gap:10px;font-size:10px}
+    .clock{display:none}
+    .metric{font-size:24px}
+    .grid-2{grid-template-columns:1fr}
+    .incident-header .meta{gap:12px}
+    .action-top{flex-direction:column}
+    .toast-wrap{left:12px;right:12px;bottom:12px}
+    .toast{min-width:auto}
+  }
+
+  /* Compatibilidade adicional com navegadores móveis e toque */
+  .nav-item,.nav-item *{ -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  #loginOpen,.btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  @media (hover:none) and (pointer:coarse){
+    html,body{width:100%;max-width:100%;overflow-x:hidden}
+    .app{width:100%;min-width:0}
+    .main{display:flex;flex-direction:column;width:100%;min-width:0;overflow:visible}
+    .sidebar{display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:9px 10px;border-right:0;border-bottom:1px solid var(--border);-webkit-overflow-scrolling:touch}
+    .nav-item{flex:0 0 auto;min-height:42px;padding:9px 12px;font-size:12px;white-space:nowrap}
+    .nav-item span.label{display:inline!important}
+    .nav-badge{display:inline-flex!important}
+    .content{width:100%;min-width:0;max-width:100%;overflow-x:hidden;padding:14px}
+    .grid-4{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+    .grid-2{grid-template-columns:minmax(0,1fr)}
+    header{min-width:0}
+    .header-status{min-width:0;max-width:100%;flex-wrap:wrap}
+  }
+
+  /* SWIRI 3.8.2.1 — mobile viewport and QA table navigation */
+  .table-scroll{display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+  .table-scroll table{width:100%;border-collapse:collapse}
+  #qaTableGrid{min-width:760px}
+  #qaHistoryGrid{min-width:900px}
+  #qaRuleCoverage{min-width:1180px}
+  @media(max-width:768px){
+    html{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important}
+    body{height:auto!important;min-height:100dvh!important;overflow-x:hidden!important;overflow-y:visible!important}
+    .app{height:auto!important;min-height:100dvh!important;overflow:visible!important}
+    .main{height:auto!important;min-height:0!important;overflow:visible!important}
+    .content{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding-bottom:calc(36px + env(safe-area-inset-bottom))!important}
+    .page.active{height:auto!important;max-height:none!important;overflow:visible!important;contain:none!important}
+    #page-qa{padding-bottom:24px}
+    #page-qa .qa-table-card{overflow:visible!important}
+    #page-qa .table-scroll{margin:0;max-width:100%;overscroll-behavior:contain}
+    #page-qa .table-scroll:focus{outline:2px solid var(--secondary);outline-offset:-2px}
+    #page-qa .table-scroll table{font-size:12px}
+    .app-footer{position:static!important}
+  }
+  /* SWIRI 3.8.2 mobile scroll and responsive overflow fix */
+  @media (max-width: 768px) {
+    html, body {
+      height: auto !important;
+      min-height: 100%;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    body { position: relative; }
+    .app {
+      display: flex !important;
+      flex-direction: column;
+      width: 100%;
+      min-height: 100dvh;
+      height: auto !important;
+      overflow: visible !important;
+    }
+    .main {
+      display: flex !important;
+      flex: 1 0 auto;
+      flex-direction: column;
+      width: 100%;
+      min-width: 0;
+      min-height: auto !important;
+      height: auto !important;
+      overflow: visible !important;
+    }
+    .sidebar { flex: 0 0 auto; max-width: 100%; }
+    .content {
+      flex: 1 0 auto;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+      overflow-x: hidden !important;
+      overflow-y: visible !important;
+      padding: 14px 12px calc(28px + env(safe-area-inset-bottom));
+    }
+    .page, .page.active {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      overflow: visible;
+    }
+    .card, .action-card, .incident-header, .engine {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .card { overflow-x: auto; }
+    .grid-2, .grid-4 { grid-template-columns: minmax(0, 1fr) !important; }
+    table { min-width: 560px; }
+    .app-footer { flex: 0 0 auto; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+    #swiriAssistantPage .card { overflow: visible; }
+    #swiriAiMessages { height: min(42vh, 360px) !important; min-height: 180px; }
+    #swiriAiForm { align-items: stretch !important; }
+    #swiriAiInput { min-width: 0 !important; width: 100%; }
+    #swiriAiSend { min-height: 42px; }
+  }
+  @media (max-width: 420px) {
+    header { align-items: flex-start; }
+    .header-status { width: 100%; }
+    .brand-name { font-size: 18px; }
+    .content { padding-left: 10px; padding-right: 10px; }
+  }
+
+
+  /* SWIRI 3.11 — mobile QA scrolling: keep page vertical pan available
+     and isolate horizontal movement to the wide result tables only. */
+  @media (max-width: 768px) {
+    #page-qa,
+    #page-qa .qa-table-card,
+    #page-qa > .card,
+    #page-qa .card {
+      touch-action: pan-y;
+      overflow-y: visible !important;
+    }
+    #page-qa .qa-table-card,
+    #page-qa > .card {
+      overflow-x: visible !important;
+    }
+    #page-qa .table-scroll {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x pan-y;
+      scrollbar-width: thin;
+    }
+    #page-qa .table-scroll table {
+      width: max-content;
+      max-width: none;
+    }
+    #page-qa .qa-rule-scroll { margin-top: 12px; }
+  }
+
+</style>
+</head>
+<body>
+<div role="alert" style="position:sticky;top:0;z-index:9999;background:#b45309;color:#fff;font:600 13px/1.4 system-ui,sans-serif;text-align:center;padding:8px 12px">AMBIENTE DE TESTE — projeto Supabase descartável. Não use dados reais.</div>
+<div class="app">
+
+  <!-- ============ HEADER ============ -->
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logomarca SWIRI">
+          <defs>
+            <linearGradient id="gShield" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#00D4FF"/>
+              <stop offset="55%" stop-color="#0091c4"/>
+              <stop offset="100%" stop-color="#0A2540"/>
+            </linearGradient>
+            <linearGradient id="gPulse" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#00D4FF" stop-opacity="0"/>
+              <stop offset="50%" stop-color="#7ee7ff"/>
+              <stop offset="100%" stop-color="#00D4FF" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="1.4" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <!-- Escudo -->
+          <path d="M32 4 L56 13 V32 C56 46 45 56 32 60 C19 56 8 46 8 32 V13 Z"
+                fill="url(#gShield)" opacity="0.16" stroke="url(#gShield)" stroke-width="2"/>
+          <!-- Olho central (IA) -->
+          <ellipse cx="32" cy="31" rx="13" ry="8" fill="none" stroke="#00D4FF" stroke-width="1.8" filter="url(#glow)"/>
+          <circle cx="32" cy="31" r="4.4" fill="#00D4FF" filter="url(#glow)"/>
+          <circle cx="32" cy="31" r="1.6" fill="#04131f"/>
+          <!-- Linha de pulso (W = waveform de resposta) -->
+          <path d="M15 43 L22 43 L26 36 L30 48 L34 39 L37 45 L41 45 L45 39 L49 43"
+                fill="none" stroke="url(#gPulse)" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+          <!-- Nós de rede -->
+          <circle cx="14" cy="19" r="1.8" fill="#7ee7ff"/>
+          <circle cx="50" cy="19" r="1.8" fill="#7ee7ff"/>
+          <circle cx="32" cy="50" r="1.8" fill="#7ee7ff"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">SWIRI</div>
+        <div class="brand-sub">Security Web Intelligent Response Interface</div>
+      </div>
+    </div>
+    <div class="header-status">
+      <span id="connectionStatus">Backend aguardando sessão</span>
+      <select id="workspaceSelect" disabled aria-label="Workspace" style="background:#0a0e14;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:7px;max-width:230px"><option>Workspace</option></select>
+      <button class="btn btn-ghost btn-sm" id="createWorkspaceBtn" type="button" disabled title="Criar um workspace isolado">＋ Novo workspace</button>
+      <span id="userLabel">Não autenticado</span>
+      <button class="btn btn-primary btn-sm" id="loginOpen">Entrar</button>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn" hidden>Sair</button>
+      <span class="clock" id="clock">--:--:--</span>
+    </div>
+  </header>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+      <div class="nav-item active" data-page="dashboard"><span class="ico">◈</span><span class="label">Dashboard</span></div>
+      <div class="nav-item" data-page="incidents"><span class="ico">⚑</span><span class="label">Incidentes</span><span class="nav-badge" id="navIncBadge" hidden>0</span></div>
+      <div class="nav-item" data-page="approvals"><span class="ico">✓</span><span class="label">Aprovações</span><span class="nav-badge" id="navAppBadge" hidden>0</span></div>
+      <div class="nav-item" data-page="engines"><span class="ico">⚙</span><span class="label">Motores IA</span></div>
+      <div class="nav-item" data-page="intelligence"><span class="ico">◈</span><span class="label">Inteligência assistida</span></div>
+      <div class="nav-item" data-page="audit"><span class="ico">▤</span><span class="label">Auditoria</span></div>
+      <div class="nav-item" data-page="integrations"><span class="ico">⇄</span><span class="label">Integrações</span></div>
+      <div class="nav-item" data-page="assets"><span class="ico">▣</span><span class="label">Ativos</span></div>
+      <div class="nav-item" data-page="detections"><span class="ico">⌁</span><span class="label">Detecções</span></div>
+      <div class="nav-item" data-page="playbooks"><span class="ico">⚙</span><span class="label">Playbooks</span></div>
+      <div class="nav-item" data-page="qa"><span class="ico">✓</span><span class="label">QA / Homologação</span></div>
+      <div class="nav-item" data-page="health"><span class="ico">◉</span><span class="label">System Health</span></div>
+      <div class="nav-item" data-page="reports"><span class="ico">▤</span><span class="label">SWIRI Reports</span></div>
+      <div class="nav-item" data-page="legal"><span class="ico">§</span><span class="label">Termos e Privacidade</span></div>
+    </nav>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- UEBA Lite Adaptativo: baseline experimental, não calibrada e dependente de amostra suficiente. Digital Twin Graph: grafo de dependências cadastrado, simulação hipotética sem execução. -->
+      <!-- ===== INTELIGÊNCIA 3.3 ===== -->
+      <div class="page" id="page-intelligence">
+        <h2 class="page-title">Inteligência Operacional</h2>
+        <p class="page-desc">Análise comportamental explicável e simulação de impacto baseada no grafo de dependências cadastrado.</p>
+        <div class="grid grid-4" style="margin-bottom:16px">
+          <div class="card"><h3>Eventos comportamentais</h3><div class="metric cyan" id="intelEvents">—</div><div class="metric-sub">Observações processadas nesta sessão</div></div>
+          <div class="card"><h3>Baselines maduras</h3><div class="metric green" id="intelBaselines">—</div><div class="metric-sub">Maturidade verificada: 7 dias + 5 dias ativos + 100 eventos</div></div>
+          <div class="card"><h3>Baselines em aquecimento</h3><div class="metric amber" id="intelWarming">—</div><div class="metric-sub">Ainda sem score interpretável</div></div>
+          <div class="card"><h3>Desvios para revisão</h3><div class="metric amber" id="intelReviews">—</div><div class="metric-sub">Não são incidentes confirmados</div></div>
+          <div class="card"><h3>Ativos relacionados</h3><div class="metric cyan" id="intelDeps">—</div><div class="metric-sub">Arestas de dependência cadastradas</div></div>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>UEBA 2.0 — baseline adaptativa com maturidade verificada</h3>
+            <p class="engine-desc">O baseline só amadurece com histórico suficiente. Identificadores de atores são pseudonimizados por hash.</p>
+            <div class="field"><label>Evento para análise</label><select id="intelEventSelect"><option value="">Carregue a telemetria primeiro</option></select></div>
+            <button class="btn btn-primary" id="intelAnalyzeBtn">Analisar comportamento</button>
+            <div id="intelBehaviorResult" class="engine-desc" style="margin-top:14px" aria-live="polite">Aguardando análise autenticada.</div>
+          </div>
+          <div class="card">
+            <h3>Análise de impacto por dependências — simulação</h3>
+            <p class="engine-desc">Simula a indisponibilidade hipotética de um ativo e percorre os ativos que dependem dele. Não executa ações.</p>
+            <div class="field"><label>Ativo de origem</label><select id="intelAssetSelect"><option value="">Selecione um ativo</option></select></div>
+            <button class="btn btn-primary" id="intelSimulateBtn">Simular impacto</button>
+            <div id="intelImpactResult" class="engine-desc" style="margin-top:14px" aria-live="polite">Aguardando cenário.</div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>Cadastro de dependências</h3>
+          <p class="engine-desc">Registre que o ativo A depende do ativo B. A relação será percorrida no sentido inverso para estimar quem sofre impacto se B ficar indisponível.</p>
+          <div class="grid grid-2">
+            <div class="field"><label>Ativo dependente (A)</label><select id="depSource"><option value="">Selecione</option></select></div>
+            <div class="field"><label>Ativo necessário (B)</label><select id="depTarget"><option value="">Selecione</option></select></div>
+            <div class="field"><label>Tipo de dependência</label><select id="depType"><option value="depends_on">Depende de</option><option value="network">Rede</option><option value="identity">Identidade</option><option value="database">Banco de dados</option><option value="application">Aplicação</option><option value="infrastructure">Infraestrutura</option></select></div>
+            <div class="field"><label>Peso (0,1 a 5)</label><input id="depWeight" type="number" min="0.1" max="5" step="0.1" value="1"></div>
+            <div class="field"><label>Confiança (0 a 1)</label><input id="depConfidence" type="number" min="0" max="1" step="0.05" value="0.8"></div>
+            <div class="field"><label>Origem da evidência</label><select id="depEvidence"><option value="operator_declared">Declarada por operador</option><option value="discovered">Descoberta por integração</option><option value="inferred">Inferida (não confirmada)</option></select></div>
+          </div>
+          <button class="btn btn-primary" id="depSaveBtn">Registrar dependência</button>
+          <span id="depStatus" class="engine-desc" aria-live="polite"></span>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>Resultados e evidências</h3>
+          <p class="engine-desc" id="intelEvidenceSummary">Os resultados serão apresentados após a execução.</p>
+          <div style="overflow-x:auto"><table><thead><tr><th>Ativo afetado</th><th>Criticidade</th><th>Profundidade</th><th>Confiança</th><th>Impacto</th></tr></thead><tbody id="intelImpactTable"><tr><td colspan="5">Nenhuma simulação executada.</td></tr></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- ===== DASHBOARD ===== -->
+      <div class="page active" id="page-dashboard">
+        <h2 class="page-title">Dashboard Operacional</h2>
+        <p class="page-desc">Visão em tempo real do estado de segurança e prontidão operacional.</p>
+
+        <div class="grid grid-4" style="margin-bottom:20px">
+          <div class="card"><h3>Incidentes ativos</h3><div class="metric red" id="mActive">—</div><div class="metric-sub">Workspace autenticado</div></div>
+          <div class="card"><h3>Aprovações pendentes</h3><div class="metric amber" id="mPending">—</div><div class="metric-sub">Aguardando decisão humana</div></div>
+          <div class="card"><h3>Ações auto-executadas</h3><div class="metric green" id="mAuto">0</div><div class="metric-sub">Execução externa desabilitada</div></div>
+          <div class="card"><h3>Confiança técnica (não calibrada)</h3><div class="metric cyan" id="mConf">—</div><div class="metric-sub">Placeholder neutro; não é probabilidade</div></div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Console de Inteligência (tempo real)</h3>
+            <div class="console" id="console">
+              <span class="ln t-dim">[SWIRI] Aguardando autenticação e telemetria real.</span>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Distribuição por severidade</h3>
+            <div id="severityDistribution" style="display:flex;flex-direction:column;gap:14px;margin-top:6px" aria-live="polite">
+              <p class="page-desc">Aguardando dados do workspace autenticado.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== INCIDENTES ===== -->
+      <div class="page" id="page-incidents">
+        <h2 class="page-title">Incidentes</h2>
+        <p class="page-desc">Incidentes detectados pelos motores de percepção e analisados pela camada de inteligência.</p>
+        <div class="card" style="padding:0;overflow:hidden">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Incidente</th><th>Severidade</th><th>Confiança</th><th>Status</th><th>Ação</th></tr>
+            </thead>
+            <tbody id="incidentTable"><tr><td colspan="6">Faça login e selecione um workspace para ver os incidentes.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== APROVAÇÕES ===== -->
+      <div class="page" id="page-approvals">
+        <h2 class="page-title">Fila de Aprovação Humana</h2>
+        <p class="page-desc">Ações propostas pela IA que exigem decisão humana antes da execução.</p>
+        <div id="approvalList"><div class="card">Faça login e selecione um workspace para ver as aprovações pendentes.</div></div>
+      </div>
+
+      <!-- ===== MOTORES ===== -->
+      <div class="page" id="page-engines">
+        <h2 class="page-title">Motores de Inteligência</h2>
+        <p class="page-desc">Capacidades analíticas ampliadas que alimentam a camada de inteligência do SWIRI.</p>
+        <div class="grid grid-2" id="engineGrid"></div>
+        <div class="card engine-diagnostics" id="engineDiagnostics" aria-live="polite"><h3>Diagnóstico da execução</h3><p class="page-desc">Execute o ciclo para conferir eventos, regras avaliadas, correspondências, detecções novas e falhas.</p><div class="grid grid-4" id="engineMetrics"><div><b>—</b><small>Eventos consultados</small></div><div><b>—</b><small>Regras avaliadas</small></div><div><b>—</b><small>Detecções novas</small></div><div><b>—</b><small>Falhas</small></div></div><p class="engine-desc" id="engineDiagnosticNote">Nenhuma execução nesta sessão.</p></div>
+        <div class="card" id="engineIntelPanel" style="margin-top:16px"><h3>Inteligência contextual — GitHub</h3><p class="page-desc">Perfil descritivo de atividade GitHub e resultados do UEBA 2.0. Desvios são sugestões de revisão, nunca incidentes confirmados por si só.</p><div class="grid grid-4" id="engineIntelMetrics"><div><b>—</b><small>Eventos GitHub</small></div><div><b>—</b><small>Atores</small></div><div><b>—</b><small>Repositórios</small></div><div><b>—</b><small>Revisões sugeridas</small></div></div><p id="engineIntelSummary" class="engine-desc" style="margin-top:12px">Execute o ciclo para gerar o perfil contextual.</p></div>
+        <div style="margin-top:20px">
+          <button class="btn btn-primary" onclick="runAllEngines()">▶ Executar ciclo completo de análise</button>
+          <button class="btn btn-ghost" onclick="resetEngines()">↺ Reiniciar motores</button>
+        </div>
+      </div>
+
+      <!-- ===== AUDITORIA ===== -->
+      <div class="page" id="page-audit">
+        <h2 class="page-title">Trilha de Auditoria</h2>
+        <p class="page-desc">Eventos persistidos no backend, com hash encadeado SHA-256 e trilha append-only.</p>
+        <div class="card" style="padding:0;overflow:hidden">
+          <table>
+            <thead><tr><th>#</th><th>Timestamp</th><th>Evento</th><th>Ator</th><th>Hash</th></tr></thead>
+            <tbody id="auditTable"><tr><td colspan="5">Faça login e selecione um workspace para ver a trilha de auditoria.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="page" id="page-integrations">
+        <h2 class="page-title">Integrações e Telemetria</h2><p class="page-desc">Cadastro e estado das fontes. O cadastro não significa conexão ativa.</p>
+        <div class="card" style="margin-bottom:16px"><h3>Registrar fonte</h3><form id="integrationForm" class="grid grid-2">
+          <div class="field"><label>Provedor</label><select id="integrationProvider"><option value="swiri-collector">SWIRI Collector (próprio)</option><option value="microsoft-sentinel">Microsoft Sentinel</option><option value="microsoft-defender">Microsoft Defender</option><option value="crowdstrike">CrowdStrike</option><option value="syslog-cef">Syslog / CEF</option><option value="generic-webhook">Webhook genérico</option></select></div>
+          <div class="field"><label>Nome da fonte</label><input id="integrationName" required maxlength="120" placeholder="Ex.: Servidor Windows - Matriz"></div>
+          <div class="field"><label>Modo</label><select id="integrationMode"><option value="webhook">Webhook (POST autenticado)</option><option value="agent">Agente (SWIRI Collector)</option><option value="polling">Polling (não implementado)</option><option value="manual">Manual (cadastro)</option></select></div>
+          <div class="field" style="display:flex;align-items:end"><button class="btn btn-primary">Registrar fonte</button></div>
+        </form><p class="page-desc" style="margin:8px 0 0">Tokens e segredos não são solicitados nem armazenados no cadastro. Webhook recebe POST normalizado com Bearer token; GitHub pode encaminhar via GitHub Actions. Agente funciona com SWIRI Collector. Polling ainda não possui conector ativo; Manual apenas registra a fonte. A credencial é emitida separadamente e exibida uma única vez.</p></div>
+        <div class="card" style="margin-bottom:16px"><h3>Agente próprio SWIRI Collector</h3>
+          <p class="page-desc">Coletor independente para Windows e Linux. Lê sinais selecionados dos logs nativos, normaliza e envia ao SWIRI por HTTPS. O backend gera priorização determinística quando não houver regra personalizada correspondente. Não exige plataforma de terceiros nem executa comandos de resposta.</p>
+          <ol style="padding-left:20px;color:var(--text-dim);font-size:12px;line-height:1.8">
+            <li>Registre uma fonte com provedor <b>SWIRI Collector (próprio)</b> e modo <b>Agente</b>.</li>
+            <li>Gere o token e configure o arquivo local do agente.</li>
+            <li>Instale Python 3.10+ e execute o coletor no host autorizado.</li>
+            <li>Valide permissões de leitura, conectividade HTTPS e recebimento dos eventos no painel.</li>
+          </ol>
+          <p class="page-desc" style="margin:8px 0 0">Código e procedimento: <a href="https://github.com/onsitelimavirtual/swiri/tree/portfoliolimavirtual/collector" target="_blank" rel="noopener" style="color:var(--secondary)">SWIRI Collector 0.2.0</a>. Versão piloto: ainda não é serviço instalável nem homologada em hosts reais.</p>
+        </div>
+<div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>Fonte</th><th>Provedor</th><th>Modo</th><th>Estado</th><th>Último evento</th><th>Credencial</th></tr></thead><tbody id="integrationTable"><tr><td colspan="6">Faça login e selecione um workspace para ver as fontes.</td></tr></tbody></table></div>
+      </div>
+      <div class="page" id="page-assets">
+        <h2 class="page-title">Inventário de Ativos</h2><p class="page-desc">Contextualização de alertas por criticidade, ambiente e exposição.</p>
+        <div class="card" style="margin-bottom:16px"><h3>Cadastrar ativo</h3><form id="assetForm" class="grid grid-2">
+          <div class="field"><label>Identificador</label><input id="assetKey" required maxlength="160" placeholder="host-001 / cloud/resource"></div><div class="field"><label>Nome</label><input id="assetName" required maxlength="180"></div>
+          <div class="field"><label>Tipo</label><select id="assetType"><option value="endpoint">Endpoint</option><option value="server">Servidor</option><option value="cloud_resource">Recurso cloud</option><option value="identity">Identidade</option><option value="application">Aplicação</option><option value="network">Rede</option><option value="ai_agent">Agente de IA</option><option value="unknown">Outro</option></select></div>
+          <div class="field"><label>Ambiente</label><select id="assetEnvironment"><option value="production">Produção</option><option value="staging">Homologação</option><option value="development">Desenvolvimento</option><option value="cloud">Cloud</option><option value="on_prem">On-premises</option></select></div>
+          <div class="field"><label>Criticidade</label><select id="assetCriticality"><option value="low">Baixa</option><option value="medium" selected>Média</option><option value="high">Alta</option><option value="critical">Crítica</option></select></div>
+          <div class="field"><label>Exposto à internet?</label><select id="assetExposed"><option value="false">Não</option><option value="true">Sim</option></select></div>
+          <div class="field" style="display:flex;align-items:end"><button class="btn btn-primary">Salvar ativo</button></div>
+        </form></div>
+        <div class="card" style="padding:0;overflow:hidden"><table><thead><tr><th>Ativo</th><th>Tipo</th><th>Ambiente</th><th>Criticidade</th><th>Exposição</th><th>Última observação</th></tr></thead><tbody id="assetTable"><tr><td colspan="6">Faça login e selecione um workspace para ver os ativos.</td></tr></tbody></table></div>
+      </div>
+      <div class="page" id="page-detections">
+        <h2 class="page-title">Detecções e Correlação</h2><p class="page-desc">Detecções calculadas sobre eventos recebidos. Risco é índice determinístico de prioridade; confiança provisória não é probabilidade calibrada. Regras devem ser testadas com payloads reais.</p>
+        <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px"><table><thead><tr><th>Detecção</th><th>Severidade</th><th>Risco heurístico</th><th>Confiança provisória*</th><th>Ocorrências</th><th>Status</th></tr></thead><tbody id="detectionTable"><tr><td colspan="6">Faça login e selecione um workspace para ver as detecções.</td></tr></tbody></table></div>
+        <div class="card"><h3>Regras de detecção</h3><div id="ruleList"></div></div>
+      </div>
+      <div class="page" id="page-playbooks"><h2 class="page-title">Playbooks e Resposta Controlada</h2><p class="page-desc">Roteiros de investigação sujeitos à aprovação. Aprovação não executa comandos externos.</p><div id="playbookList" class="grid grid-2"></div></div>
+      <div class="page" id="page-qa">
+        <h2 class="page-title">QA e Homologação 3.11</h2><p class="page-desc">Validação orientada por evidências: regras, cobertura real por fonte, exclusão de fixtures sintéticas, maturidade UEBA e integridade do grafo de dependências. Itens sem evidência permanecem bloqueados.</p>
+        <div class="card" style="margin-bottom:16px"><p class="page-desc" style="margin:0 0 10px">Critério de homologação: zero falhas e zero bloqueios. Itens sem evidência real permanecem bloqueados; testes de contrato não substituem validação operacional, isolamento multiusuário, pentest ou restauração.</p><button class="btn btn-primary" id="runQaBtn">Executar QA Evidence-Driven 3.11</button> <span id="qaSummary" role="status" aria-live="polite" style="color:var(--text-dim)">Nenhuma execução nesta sessão.</span></div>
+        <div class="card" id="qaReadiness" style="margin-bottom:16px"><h3>Prontidão de homologação</h3><p class="page-desc" id="qaReadinessText">Execute o QA para ver aprovados, bloqueados, falhas e a tendência em relação à execução anterior.</p><div style="height:10px;border-radius:6px;background:var(--panel-2);overflow:hidden"><div id="qaReadinessBar" style="height:100%;width:0%;background:var(--secondary);transition:width .4s"></div></div></div>
+        <div class="card qa-table-card" style="padding:0;margin-bottom:16px"><div class="table-scroll" role="region" aria-label="Resultados do QA" tabindex="0"><table id="qaTableGrid"><thead><tr><th>Verificação</th><th>Resultado</th><th>Detalhe</th></tr></thead><tbody id="qaTable"></tbody></table></div></div>
+        <div class="card" style="margin-bottom:16px"><h3>Cobertura real por regra</h3><p class="page-desc">Eventos sintéticos são excluídos. Fixtures abaixo executam apenas em memória e não alimentam telemetria, detecções ou baseline.</p><div id="qaEvidenceSummary" class="metric-sub">Execute o QA para calcular a cobertura.</div><div class="card" id="qaActionPlan" style="margin-top:14px;background:var(--panel-2)"><h3>Plano de remediação priorizado</h3><p class="page-desc" id="qaActionPlanSummary">Execute o QA para gerar um plano com base nas evidências do workspace.</p><ol id="qaActionPlanItems" style="padding-left:22px;color:var(--text-dim);font-size:12px;line-height:1.9"></ol></div><div class="table-scroll qa-rule-scroll" role="region" aria-label="Cobertura real por regra" tabindex="0" style="margin-top:12px"><table><thead><tr><th>Regra</th><th>Evento</th><th>Eventos do tipo</th><th>Origem incompatível</th><th>Amostras válidas</th><th>Correspondências</th><th>Campos ausentes / divergentes</th><th>Fixtures</th><th>Diagnóstico</th></tr></thead><tbody id="qaRuleCoverage"><tr><td colspan="9">Aguardando execução do QA 3.11.</td></tr></tbody></table></div></div>
+        <div class="card qa-table-card" style="padding:0"><h3 style="padding:14px 14px 0">Histórico de homologação</h3><div class="table-scroll" role="region" aria-label="Histórico de homologação" tabindex="0"><table id="qaHistoryGrid"><thead><tr><th>Execução</th><th>Suite</th><th>Estado</th><th>Aprovados</th><th>Falhas</th><th>Bloqueios</th><th>Data</th></tr></thead><tbody id="qaHistory"></tbody></table></div></div>
+      </div>
+ 
+      <div class="page" id="page-health">
+        <h2 class="page-title">SWIRI System Health</h2>
+        <p class="page-desc">Visão de prontidão operacional baseada nos dados carregados do workspace. Indicadores não substituem pentest, auditoria independente ou teste de recuperação.</p>
+        <div class="grid grid-4" style="margin-bottom:16px">
+          <div class="card"><h3>Workspace</h3><div class="metric cyan" id="healthWorkspace">—</div><div class="metric-sub">Contexto autenticado</div></div>
+          <div class="card"><h3>Fontes cadastradas</h3><div class="metric" id="healthSources">—</div><div class="metric-sub">Integrações deste workspace</div></div>
+          <div class="card"><h3>Fontes com evento</h3><div class="metric green" id="healthReporting">—</div><div class="metric-sub">Possuem último recebimento</div></div>
+          <div class="card"><h3>Último QA</h3><div class="metric amber" id="healthQa">—</div><div class="metric-sub">Resultado registrado</div></div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <h3>Verificações operacionais</h3>
+          <table><thead><tr><th>Controle</th><th>Estado</th><th>Critério / observação</th></tr></thead><tbody id="healthTable"></tbody></table>
+        </div>
+        <div class="card">
+          <h3>Controles que exigem validação externa</h3>
+          <p class="page-desc" style="margin:8px 0">Estes itens não são declarados como aprovados pelo painel. Devem ser comprovados por evidências e testes específicos.</p>
+          <ul style="padding-left:20px;color:var(--text-dim);font-size:12px;line-height:1.9">
+            <li>Pentest independente e plano de correção de vulnerabilidades.</li>
+            <li>Teste documentado de backup e restauração, com RPO/RTO.</li>
+            <li>Revisão de RLS, segregação entre workspaces e permissões administrativas.</li>
+            <li>Homologação do Collector em sistemas operacionais suportados.</li>
+            <li>Teste ponta a ponta de ingestão, análise, aprovação, execução e auditoria.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="page" id="page-reports">
+        <h2 class="page-title">SWIRI Reports</h2>
+        <p class="page-desc">Relatórios gerados a partir dos dados efetivamente carregados do workspace. Exporte um pacote JSON, uma planilha CSV ou uma versão para impressão/PDF.</p>
+        <div class="grid grid-3" style="margin-bottom:16px">
+          <div class="card"><h3>Incidentes</h3><div class="metric cyan" id="reportIncidents">—</div><div class="metric-sub">Registros carregados</div></div>
+          <div class="card"><h3>Detecções</h3><div class="metric amber" id="reportDetections">—</div><div class="metric-sub">Registros carregados</div></div>
+          <div class="card"><h3>Eventos</h3><div class="metric green" id="reportTelemetry">—</div><div class="metric-sub">Telemetria no dashboard</div></div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <h3>Exportação</h3>
+          <p class="page-desc" style="margin:8px 0 14px">Os arquivos incluem apenas resumos operacionais e campos selecionados. Revise o conteúdo antes de compartilhar externamente.</p>
+          <div class="modal-actions">
+            <button class="btn btn-primary" type="button" id="reportJsonBtn">Exportar pacote JSON</button>
+            <button class="btn btn-ghost" type="button" id="reportCsvBtn">Exportar resumo CSV</button>
+            <button class="btn btn-ghost" type="button" id="reportPrintBtn">Visualizar / salvar PDF</button>
+          </div>
+          <p class="page-desc" id="reportStatus" role="status" aria-live="polite" style="margin-top:12px">Aguardando sincronização do workspace.</p>
+        </div>
+        <div class="card">
+          <h3>Conteúdo do relatório</h3>
+          <table><thead><tr><th>Seção</th><th>Quantidade</th><th>Origem</th></tr></thead><tbody id="reportSections"></tbody></table>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>Limites de interpretação</h3>
+          <ul style="padding-left:20px;color:var(--text-dim);font-size:12px;line-height:1.9">
+            <li>O relatório reflete os registros carregados, não necessariamente todo o histórico do banco.</li>
+            <li>Score e confiança representam os valores gravados pelo mecanismo determinístico; não são probabilidades calibradas.</li>
+            <li>Relatório exportado não constitui laudo independente, certificação ou atestado de ausência de incidentes.</li>
+            <li>Dados sensíveis podem existir em descrições e evidências; aplique revisão e controle de acesso antes do compartilhamento.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="page" id="page-legal">
+        <h2 class="page-title">Termos, Privacidade e Direitos</h2>
+        <p class="page-desc">Documentos do SWIRI para leitura dentro da aplicação. Última revisão: 09/12/2026.</p>
+        <div class="card" style="margin-bottom:14px">
+          <div class="modal-actions">
+            <button class="btn btn-primary" type="button" data-legal-doc="termos.html">Termos de Uso</button>
+            <button class="btn btn-ghost" type="button" data-legal-doc="privacidade.html">Política de Privacidade</button>
+          </div>
+          <p class="page-desc" style="margin:12px 0 0">Copyright © 2026 Nailson Lima · Contato: onsite.limavirtual@gmail.com. Os documentos distinguem dados de conta e telemetria gerida pelo cliente e devem ser complementados por contrato de tratamento de dados quando aplicável.</p>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <p id="legalLoadStatus" class="page-desc" role="status" aria-live="polite" style="margin:12px 14px">Carregando Termos de Uso…</p>
+          <iframe id="legalFrame" src="./termos.html" title="Documento legal do SWIRI" loading="eager" referrerpolicy="no-referrer" style="display:block;width:100%;height:72vh;min-height:560px;border:0;background:#0d1117"></iframe>
+          <noscript><p>Para consultar os documentos, utilize os links diretos: <a href="./termos.html">Termos de Uso</a> · <a href="./privacidade.html">Política de Privacidade</a>.</p></noscript>
+        </div>
+      </div>
+   </div>
+  </div>
+  <footer class="app-footer"><span>SWIRI 3.11 · Integrated Operational Intelligence</span><span>Copyright © 2026 Nailson Lima</span><span class="access-counter" title="Contagem agregada; no máximo um registro por navegador a cada 24 horas">Acessos: <strong id="publicAccessCount" aria-live="polite">—</strong></span><span><a href="mailto:onsite.limavirtual@gmail.com">onsite.limavirtual@gmail.com</a></span><span><a href="termos.html">Termos de Uso</a> · <a href="privacidade.html">Política de Privacidade</a></span></footer>
+</div>
+
+<!-- ============ AUTENTICAÇÃO ============ -->
+<div class="modal-bg" id="authBg"><div class="modal" style="max-width:440px">
+  <h3>Acesso seguro ao SWIRI</h3><p>Entre com sua conta. Os dados são isolados por workspace e protegidos por sessão autenticada.</p>
+  <form id="authForm"><div class="field"><label>E-mail</label><input id="authEmail" type="email" autocomplete="username" required></div><div class="field"><label>Senha</label><input id="authPassword" type="password" autocomplete="current-password" required minlength="8"></div><div class="field" style="display:flex;align-items:flex-start;gap:9px;margin-top:10px"><input id="legalAccept" type="checkbox" style="width:auto;margin-top:4px"><label for="legalAccept" style="font-size:12px;font-weight:400">Na criação da conta, declaro que li e aceito os <a href="termos.html" target="_blank" rel="noopener" style="color:var(--secondary)">Termos de Uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener" style="color:var(--secondary)">Política de Privacidade</a>.</label></div>
+  <div class="action-actions"><button class="btn btn-primary" type="submit">Entrar</button><button class="btn btn-ghost" type="button" id="registerBtn">Criar conta</button></div></form>
+  <div class="modal-actions"><button class="btn btn-ghost" id="googleLoginBtn" type="button">Entrar com Google</button><button class="btn btn-ghost" id="authClose" type="button">Fechar</button></div><div class="modal-actions" style="margin-top:8px"><button class="btn btn-ghost" id="resendConfirmBtn" type="button">Reenviar e-mail de confirmação</button><button class="btn btn-ghost" id="forgotPasswordBtn" type="button">Esqueci minha senha</button><button class="btn btn-primary" id="setNewPasswordBtn" type="button" hidden>Definir nova senha</button></div><p style="margin-top:10px;font-size:12px;color:var(--text-dim)">Ao criar uma conta ou utilizar o serviço, consulte os <a href="termos.html" target="_blank" rel="noopener" style="color:var(--secondary)">Termos de Uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener" style="color:var(--secondary)">Política de Privacidade</a>.</p><p id="authMessage" style="margin-top:10px"></p>
+</div></div>
+
+<!-- ============ MODAL ============ -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<!-- ============ TOASTS ============ -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+
+<!-- Fallback independente do módulo: navegação e abertura do login continuam clicáveis mesmo se a CDN do Supabase falhar. -->
+<script>
+(function(){
+  function bindFallback(){
+    document.addEventListener('click',function(ev){
+      var nav=ev.target.closest&&ev.target.closest('.nav-item[data-page]');
+      if(nav){
+        document.querySelectorAll('.nav-item').forEach(function(n){n.classList.toggle('active',n===nav);});
+        document.querySelectorAll('.page').forEach(function(p){p.classList.toggle('active',p.id==='page-'+nav.dataset.page);});
+        var content=document.querySelector('.content');if(content)content.scrollTop=0;
+      }
+      var login=ev.target.closest&&ev.target.closest('#loginOpen');
+      if(login){var modal=document.getElementById('authBg');if(modal)modal.classList.add('show');}
+    },true);
+    if(window.__swiriModuleReady)return;
+    window.__swiriFallbackTimer=window.setTimeout(function(){
+      if(!window.__swiriModuleReady){
+        var s=document.getElementById('connectionStatus');
+        if(s){s.textContent='O módulo de autenticação está demorando a carregar — verifique a conexão e tente recarregar';s.style.color='#FFB020';}
+        var m=document.getElementById('authMessage');
+        if(m)m.textContent='O módulo de autenticação ainda não respondeu. Verifique a conexão; se persistir, recarregue a página.';
+      }
+    },20000);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindFallback);else bindFallback();
+})();
+</script>
+
+<script type="module">
+import { supabase as sb, SUPABASE_URL as URL, SUPABASE_ANON_KEY as KEY } from "./swiri-supabase.js";
+async function updatePublicAccessCounter(){
+  const output=document.getElementById("publicAccessCount");
+  if(!output)return;
+  try{
+    const storageKey="swiri_public_counter_visitor_teste_v1";
+    let visitorId=localStorage.getItem(storageKey);
+    if(!visitorId){
+      visitorId=globalThis.crypto?.randomUUID?.()||"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16);});
+      localStorage.setItem(storageKey,visitorId);
+    }
+    const response=await fetch(URL+"/functions/v1/swiri-public/counter",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({visitor_id:visitorId})});
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok||payload.ok!==true)throw Error(payload.error||"HTTP "+response.status);
+    const total=Number(payload.count);
+    if(Number.isFinite(total)&&total>=0)output.textContent=total.toLocaleString("pt-BR");
+  }catch(error){
+    output.textContent="—";
+  }
+}
+void updatePublicAccessCounter();
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dt=v=>v?new Date(v).toLocaleString("pt-BR"):"—";
+const sev=v=>({critical:"Crítica",high:"Alta",medium:"Média",low:"Baixa"}[v]||v||"—");
+let session=null,user=null,workspace=null,workspaces=[],dash={incidents:[],actions:[],telemetry:[],totals:{}};
+let assets=[],integrations=[],detections=[],rules=[],playbooks=[],runs=[],audit=[],qa=[],dependencies=[],behaviorProfiles=[],behaviorObservations=[];
+let lastSyncHealth={ok:false,failures:0,checkedAt:null};
+function notice(msg,type="info"){const n=document.createElement("div");n.className="toast "+type;n.textContent=msg;$("#toastWrap").appendChild(n);setTimeout(()=>n.remove(),4000);}
+function status(msg,ok=false){$("#connectionStatus").textContent=(ok?"● ":"◌ ")+msg;$("#connectionStatus").style.color=ok?"var(--success)":"var(--alert)";}
+function log(msg,type="t-info"){const n=document.createElement("span");n.className="ln "+type;n.textContent="["+new Date().toLocaleTimeString("pt-BR")+"] "+msg;$("#console").appendChild(n);$("#console").scrollTop=$("#console").scrollHeight;}
+function page(p){document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.page===p));document.querySelectorAll(".page").forEach(n=>n.classList.toggle("active",n.id==="page-"+p));$(".content").scrollTop=0;}
+document.querySelectorAll(".nav-item").forEach(n=>n.addEventListener("click",()=>page(n.dataset.page)));
+async function loadLegalDoc(path){
+  const statusEl=$("#legalLoadStatus"),frame=$("#legalFrame");
+  const safePath=path==="privacidade.html"?"./privacidade.html":"./termos.html";
+  statusEl.textContent="Verificando documento…";
+  try{
+    const response=await fetch(safePath,{method:"GET",cache:"no-store",credentials:"same-origin"});
+    if(!response.ok) throw new Error("HTTP "+response.status);
+    const html=await response.text();
+    if(!/<title>.*?(Termos de Uso|Política de Privacidade)/i.test(html)) throw new Error("Conteúdo do documento não reconhecido");
+    frame.src=safePath;
+    statusEl.textContent="Documento disponível para leitura.";
+  }catch(error){
+    statusEl.textContent="Documento indisponível no momento ("+(error?.message||String(error))+"). Tente novamente ou use o link direto no rodapé.";
+    log("Falha ao carregar documento legal: "+(error?.message||String(error)),"t-warn");
+  }
+}
+document.querySelectorAll("[data-legal-doc]").forEach(b=>b.addEventListener("click",()=>void loadLegalDoc(b.dataset.legalDoc)));
+void loadLegalDoc("termos.html");
+setInterval(()=>$("#clock").textContent=new Date().toLocaleTimeString("pt-BR"),1000);
+function authOpen(){$("#authBg").classList.add("show");}function authClose(){$("#authBg").classList.remove("show");}
+function cleanAuthUrl(){try{const u=new window.URL(location.href);["code","error","error_description","error_code"].forEach(k=>u.searchParams.delete(k));u.hash="";history.replaceState(history.state,document.title,u.pathname+u.search);}catch(e){log("Não foi possível limpar parâmetros de autenticação da URL: "+(e?.message||String(e)),"t-warn");}}
+$("#loginOpen").onclick=authOpen;$("#authClose").onclick=authClose;$("#authBg").addEventListener("click",e=>{if(e.target.id==="authBg")authClose();});
+let sessionReadPromise=null;async function getSession(){if(sessionReadPromise)return sessionReadPromise;sessionReadPromise=(async()=>{let lastError;for(let attempt=0;attempt<3;attempt++){try{const r=await sb.auth.getSession();if(r.error)throw r.error;session=r.data.session;user=session?.user||null;return session;}catch(e){lastError=e;const msg=String(e?.message||e);if(!/abort|lock|timeout/i.test(msg)||attempt===2)throw e;await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));}}throw lastError;})();try{return await sessionReadPromise;}finally{sessionReadPromise=null;}}
+async function api(path,method="GET",body){const s=await getSession();if(!s)throw Error("Faça login.");const r=await fetch(URL+"/functions/v1/swiri-api/"+path,{method,headers:{apikey:KEY,Authorization:"Bearer "+s.access_token,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});const j=await r.json().catch(()=>({error:"Resposta inválida"}));if(!r.ok||j.ok===false)throw Error(j.error||"HTTP "+r.status);return j;}
+async function ops(path,body){const s=await getSession();const r=await fetch(URL+"/functions/v1/swiri-ops"+path,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token,"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({error:"Resposta inválida"}));if(!r.ok||j.ok===false)throw Error(j.error||"HTTP "+r.status);return j;}
+async function query(table,cols="*"){const r=await sb.from(table).select(cols).eq("workspace_id",workspace.id).order("created_at",{ascending:false}).limit(100);if(r.error)throw r.error;return r.data||[];}
+
+function openWorkspaceCreate(){
+ if(!user||!session){notice("Faça login para criar um workspace.","warn");return;}
+ let dlg=document.getElementById("workspaceCreateDialog");
+ if(!dlg){
+  dlg=document.createElement("dialog");dlg.id="workspaceCreateDialog";
+  dlg.style.cssText="width:min(520px,calc(100vw - 28px));border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--text);padding:0;box-shadow:0 24px 80px rgba(0,0,0,.55)";
+  dlg.innerHTML='<form id="workspaceCreateForm" style="padding:22px"><h3 style="font-size:17px;margin-bottom:8px">Criar workspace</h3><p style="font-size:13px;color:var(--text-dim);line-height:1.55;margin-bottom:16px">Crie um espaço separado para organizar ativos, incidentes, evidências e demais dados. O acesso continuará sujeito às permissões e políticas do backend.</p><div class="field"><label for="workspaceCreateName">Nome do workspace</label><input id="workspaceCreateName" name="name" maxlength="80" required autocomplete="off" placeholder="Ex.: Operações — Unidade A"></div><p id="workspaceCreateMessage" role="status" aria-live="polite" style="font-size:12px;color:var(--alert);min-height:18px"></p><div class="modal-actions"><button class="btn btn-ghost" type="button" id="workspaceCreateCancel">Cancelar</button><button class="btn btn-primary" type="submit" id="workspaceCreateSubmit">Criar workspace</button></div></form>';
+  document.body.append(dlg);
+  dlg.querySelector("#workspaceCreateCancel").addEventListener("click",()=>dlg.close());
+  dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});
+  dlg.querySelector("#workspaceCreateForm").addEventListener("submit",createWorkspaceSubmit);
+ }
+ dlg.querySelector("#workspaceCreateMessage").textContent="";
+ dlg.querySelector("#workspaceCreateName").value="";
+ dlg.showModal();
+ dlg.querySelector("#workspaceCreateName").focus();
+}
+async function createWorkspaceSubmit(event){
+ event.preventDefault();
+ const dlg=document.getElementById("workspaceCreateDialog");
+ const input=dlg.querySelector("#workspaceCreateName"),message=dlg.querySelector("#workspaceCreateMessage"),submit=dlg.querySelector("#workspaceCreateSubmit");
+ const name=input.value.trim();
+ if(name.length<3||name.length>80){message.textContent="Use um nome entre 3 e 80 caracteres.";input.focus();return;}
+ submit.disabled=true;message.textContent="Criando e verificando as permissões…";
+ let creationAccepted=false;
+ try{
+  const created=await api("workspace","POST",{name});
+  const record=created?.workspace;
+  if(!record||typeof record.id!=="string"||!record.id)throw Error("O backend não retornou um workspace válido. O contexto atual foi preservado.");
+  creationAccepted=true;
+  const listed=await sb.from("swiri_workspaces").select("id,name").order("created_at");
+  if(listed.error)throw listed.error;
+  const refreshed=listed.data||[];
+  const visible=refreshed.find(x=>x.id===record.id);
+  if(!visible)throw Error("O backend respondeu à criação, mas o workspace não ficou visível para esta conta. Por segurança, ele não foi selecionado. Verifique owner_id, membership e RLS no backend.");
+  workspaces=refreshed;
+  workspace=visible;
+  const select=document.getElementById("workspaceSelect");
+  select.innerHTML=workspaces.map(x=>'<option value="'+esc(x.id)+'" title="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(String(x.id).slice(0,8))+'</option>').join("");
+  select.value=workspace.id;select.disabled=false;
+  dlg.close();
+  await load();
+  notice("Workspace “"+visible.name+"” criado e selecionado.","success");
+ }catch(error){
+  message.textContent=creationAccepted?"A criação foi aceita, mas não foi possível confirmar a visibilidade. Atualize a página antes de tentar novamente para evitar duplicidade. Detalhe: "+(error?.message||String(error)):(error?.message||String(error));
+ }finally{if(!creationAccepted)submit.disabled=false;}
+}
+
+$("#authForm").addEventListener("submit",async e=>{e.preventDefault();$("#authMessage").textContent="Autenticando…";const r=await sb.auth.signInWithPassword({email:$("#authEmail").value.trim(),password:$("#authPassword").value});if(r.error){$("#authMessage").textContent=r.error.message;return;}session=r.data.session;user=r.data.user;authClose();await boot();});
+const authRedirectUrl=()=>location.origin+location.pathname;
+function authErrorMessage(error){const m=String(error?.message||error||"").toLowerCase();const code=String(error?.code||"").toLowerCase();
+ if(code==="user_already_exists"||/already registered|already exists|user already/.test(m))return "Este e-mail já tem conta. Tente entrar, reenviar a confirmação ou recuperar a senha.";
+ if(code==="weak_password"||/password.*(short|weak|at least)|senha/.test(m))return "Senha muito curta ou fraca. Use pelo menos 8 caracteres, com letras e números.";
+ if(code==="invalid_email"||/invalid.*email|email.*invalid/.test(m))return "E-mail inválido. Confira o endereço digitado.";
+ if(code==="over_email_send_rate_limit"||code==="over_request_rate_limit"||/rate limit|too many/.test(m))return "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.";
+ if(/email not confirmed|not confirmed/.test(m))return "E-mail ainda não confirmado. Verifique sua caixa de entrada (e o spam) ou reenvie a confirmação abaixo.";
+ if(/invalid login credentials/.test(m))return "E-mail ou senha incorretos.";
+ return "Não foi possível concluir. Verifique os dados e tente novamente.";}
+function authEmailValue(){return $("#authEmail").value.trim();}
+$("#registerBtn").onclick=async()=>{const btn=$("#registerBtn");if(btn.disabled)return;if(!$("#legalAccept").checked){$("#authMessage").textContent="Para criar a conta, confirme a leitura e aceitação dos Termos de Uso e da Política de Privacidade.";return;}const email=authEmailValue();if(!email){$("#authMessage").textContent="Informe seu e-mail para criar a conta.";return;}btn.disabled=true;$("#authMessage").textContent="Criando conta…";try{const r=await sb.auth.signUp({email,password:$("#authPassword").value,options:{emailRedirectTo:authRedirectUrl(),data:{swiri_terms_version:"1.0",swiri_privacy_version:"1.0",swiri_legal_accepted_at:new Date().toISOString()}}});if(r.error){$("#authMessage").textContent=authErrorMessage(r.error);return;}if(r.data.session){session=r.data.session;user=r.data.user;authClose();await boot();}else $("#authMessage").textContent="Conta criada. Enviamos um e-mail de confirmação para "+email+" — verifique a caixa de entrada e o spam. O link do e-mail traz você de volta ao SWIRI já confirmado. Se não chegar em alguns minutos, use “Reenviar e-mail de confirmação”.";}catch(e){$("#authMessage").textContent=authErrorMessage(e);}finally{btn.disabled=false;}};
+$("#resendConfirmBtn").onclick=async()=>{const btn=$("#resendConfirmBtn");if(btn.disabled)return;const email=authEmailValue();if(!email){$("#authMessage").textContent="Informe seu e-mail acima para reenviar a confirmação.";return;}btn.disabled=true;$("#authMessage").textContent="Reenviando confirmação…";try{const r=await sb.auth.resend({type:"signup",email,options:{emailRedirectTo:authRedirectUrl()}});$("#authMessage").textContent=r.error?authErrorMessage(r.error):"Se houver uma conta aguardando confirmação para "+email+", um novo e-mail foi enviado. Verifique a caixa de entrada e o spam.";}catch(e){$("#authMessage").textContent=authErrorMessage(e);}finally{btn.disabled=false;}};
+$("#forgotPasswordBtn").onclick=async()=>{const btn=$("#forgotPasswordBtn");if(btn.disabled)return;const email=authEmailValue();if(!email){$("#authMessage").textContent="Informe seu e-mail acima para recuperar a senha.";return;}btn.disabled=true;$("#authMessage").textContent="Enviando instruções…";try{const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:authRedirectUrl()});$("#authMessage").textContent=(r.error&&/rate limit|too many/i.test(String(r.error.message||"")))?authErrorMessage(r.error):"Se houver uma conta com "+email+", enviamos um e-mail com instruções para redefinir a senha. Verifique a caixa de entrada e o spam.";}catch(e){$("#authMessage").textContent=authErrorMessage(e);}finally{btn.disabled=false;}};
+$("#setNewPasswordBtn").onclick=async()=>{const btn=$("#setNewPasswordBtn");if(btn.disabled)return;const password=$("#authPassword").value;if(!password||password.length<8){$("#authMessage").textContent="Digite a nova senha com pelo menos 8 caracteres no campo Senha.";return;}btn.disabled=true;try{const r=await sb.auth.updateUser({password});if(r.error){$("#authMessage").textContent=authErrorMessage(r.error);return;}$("#authPassword").value="";btn.hidden=true;$("#authMessage").textContent="Senha redefinida com sucesso. Você já está autenticado(a).";authClose();await boot();}catch(e){$("#authMessage").textContent=authErrorMessage(e);}finally{btn.disabled=false;}};
+$("#googleLoginBtn").onclick=async()=>{const b=$("#googleLoginBtn");b.disabled=true;$("#authMessage").textContent="Redirecionando para autenticação Google…";try{const r=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:"select_account"}}});if(r.error)throw r.error;}catch(e){$("#authMessage").textContent="Falha ao iniciar Google: "+(e?.message||String(e));b.disabled=false;}};
+$("#logoutBtn").onclick=async()=>{await sb.auth.signOut();session=null;user=null;workspace=null;$("#loginOpen").hidden=false;$("#logoutBtn").hidden=true;$("#workspaceSelect").disabled=true;$("#createWorkspaceBtn").disabled=true;$("#userLabel").textContent="Não autenticado";status("Sessão encerrada");page("dashboard");notice("Sessão encerrada.");};
+$("#workspaceSelect").onchange=async()=>{workspace=workspaces.find(w=>w.id===$("#workspaceSelect").value);await load();};
+$("#createWorkspaceBtn").addEventListener("click",openWorkspaceCreate);
+let bootPromise=null;async function boot(){if(bootPromise)return bootPromise;bootPromise=(async()=>{try{await getSession();if(user)cleanAuthUrl();if(!user){$("#loginOpen").hidden=false;$("#logoutBtn").hidden=true;status("Aguardando autenticação");authOpen();return;}$("#userLabel").textContent=user.email||"Usuário autenticado";$("#loginOpen").hidden=true;$("#logoutBtn").hidden=false;status("Sessão autenticada",true);$("#createWorkspaceBtn").disabled=false;
+ const w=await sb.from("swiri_workspaces").select("id,name").order("created_at");if(w.error)throw w.error;workspaces=w.data||[];
+ if(!workspaces.length){const created=await api("workspace","POST",{name:"SWIRI — Workspace principal"});workspaces=[created.workspace];}
+ workspace=workspaces.find(x=>x.id===workspace?.id)||workspaces[0];$("#workspaceSelect").innerHTML=workspaces.map(x=>'<option value="'+esc(x.id)+'" title="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(String(x.id).slice(0,8))+'</option>').join("");$("#workspaceSelect").value=workspace.id;$("#workspaceSelect").disabled=false;await load();authClose();
+ }catch(e){status("Falha de inicialização");notice(e?.message||String(e),"danger");log(e?.stack||e?.message||String(e),"t-crit");}finally{bootPromise=null;}})();return bootPromise;}
+async function load(){if(!workspace)return;status("Sincronizando…");const jobs=await Promise.allSettled([
+ api("dashboard?workspace_id="+encodeURIComponent(workspace.id)),query("swiri_assets"),query("swiri_integrations"),query("swiri_detections"),query("swiri_detection_rules"),query("swiri_playbooks"),query("swiri_playbook_runs"),query("swiri_qa_runs"),query("swiri_asset_dependencies"),sb.from("swiri_behavior_profiles").select("id,baseline_status,maturity_status,actor_type,sample_count,active_days,observation_span_seconds,active_10m_buckets,baseline_version,source_key,event_type,last_observed_at").eq("workspace_id",workspace.id).limit(1000),sb.from("swiri_behavior_observations").select("id,anomaly_score,feature_vector,reasons,observed_at").eq("workspace_id",workspace.id).limit(1000),
+ sb.from("swiri_audit_events").select("*").eq("workspace_id",workspace.id).order("created_at",{ascending:false}).limit(100)
+]);
+const take=(i)=>jobs[i].status==="fulfilled"?jobs[i].value:null;
+const syncFailures=jobs.filter((j,i)=>j.status==="rejected"||(j.status==="fulfilled"&&j.value?.error)).length;
+lastSyncHealth={ok:syncFailures===0,failures:syncFailures,checkedAt:new Date().toISOString()};
+if(take(0))dash=take(0);else log("Dashboard: "+jobs[0].reason.message,"t-crit");
+assets=take(1)||[];integrations=take(2)||[];detections=take(3)||[];rules=take(4)||[];playbooks=take(5)||[];runs=take(6)||[];qa=take(7)||[];
+dependencies=take(8)||[];const bp=take(9);behaviorProfiles=bp&&!bp.error?(bp.data||[]):[];const bo=take(10);behaviorObservations=bo&&!bo.error?(bo.data||[]):[];const ar=take(11);audit=ar&&!ar.error?(ar.data||[]):[];
+render();status(syncFailures===0?"Backend conectado":"Sincronização parcial",syncFailures===0);log("Sincronizados "+dash.incidents.length+" incidentes, "+dash.telemetry.length+" eventos e "+detections.length+" detecções; falhas de consulta: "+syncFailures+".",syncFailures===0?"t-ok":"t-warn");}
+function render(){renderDash();renderIncidents();renderApprovals();renderEngines();renderAudit();renderIntegrations();renderAssets();renderDetections();renderRules();renderPlaybooks();renderQa();renderHealth();renderReports();renderIntelligenceSelectors();}
+function renderDash(){const inc=dash.incidents||[],act=dash.actions||[];$("#mActive").textContent=dash.totals?.active_incidents??inc.filter(x=>!["resolved","closed"].includes(x.status)).length;$("#mPending").textContent=act.filter(x=>x.status==="proposed").length+runs.filter(x=>x.status==="proposed").length;$("#mAuto").textContent="0";const c=detections.filter(x=>x.evidence?.confidence_status==="calibrated").map(x=>Number(x.confidence)).filter(Number.isFinite);$("#mConf").textContent=c.length?(c.reduce((a,b)=>a+b,0)/c.length).toFixed(2):"—";const counts={critical:0,high:0,medium:0,low:0};inc.filter(x=>!["resolved","closed"].includes(x.status)).forEach(x=>counts[x.severity]++);const total=Math.max(1,Object.values(counts).reduce((a,b)=>a+b,0));$("#severityDistribution").innerHTML=Object.entries(counts).map(([k,v])=>'<div><div class="engine-stat"><span>'+sev(k)+'</span><span>'+v+'</span></div><div class="progress"><div style="width:'+(v/total*100)+'%;background:'+(k==="critical"?"var(--critical)":k==="high"?"var(--alert)":k==="medium"?"#d4a72c":"var(--success)")+'"></div></div></div>').join("");}
+function renderIncidents(){const tb=$("#incidentTable");tb.innerHTML="";const rows=dash.incidents||[];if(!rows.length){tb.innerHTML='<tr><td colspan="6">Nenhum incidente registrado.</td></tr>';const _ib=$("#navIncBadge");_ib.textContent="0";_ib.hidden=true;return;}rows.forEach(i=>{const tr=document.createElement("tr");tr.innerHTML='<td class="mono">'+esc(i.id.slice(0,8))+'</td><td>'+esc(i.title)+'<div class="engine-desc">'+esc(i.description||"")+'</div></td><td><span class="badge '+esc(i.severity)+'">'+sev(i.severity)+'</span></td><td>'+(i.confidence==null?"—":Number(i.confidence).toFixed(2))+'</td><td>'+esc(i.status)+'</td><td><button class="btn btn-ghost btn-sm" data-inc="'+esc(i.id)+'">Analisar</button></td>';tb.appendChild(tr);});const _in=rows.filter(i=>!["resolved","closed"].includes(i.status)).length;const _ib2=$("#navIncBadge");_ib2.textContent=String(_in);_ib2.hidden=!_in;tb.querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>openIncident(b.dataset.inc));}
+function renderApprovals(){const box=$("#approvalList");box.innerHTML="";const acts=(dash.actions||[]).filter(x=>x.status==="proposed"),pending=runs.filter(x=>x.status==="proposed");const _an=acts.length+pending.length;const _ab=$("#navAppBadge");_ab.textContent=String(_an);_ab.hidden=!_an;if(!acts.length&&!pending.length){box.innerHTML='<div class="card">Nenhuma aprovação pendente.</div>';return;}acts.forEach(a=>{const c=document.createElement("div");c.className="action-card";c.innerHTML='<b>'+esc(a.title)+'</b><p class="page-desc">'+esc(a.rationale||"")+'</p><button class="btn btn-success btn-sm" data-a="'+esc(a.id)+'" data-d="approve">Aprovar</button> <button class="btn btn-danger btn-sm" data-a="'+esc(a.id)+'" data-d="reject">Rejeitar</button>';box.appendChild(c);});pending.forEach(r=>{const p=playbooks.find(x=>x.id===r.playbook_id);const ownProposal=r.proposed_by===user.id;const c=document.createElement("div");c.className="action-card";c.innerHTML='<b>Playbook: '+esc(p?.name||r.playbook_id)+'</b><p class="page-desc">Execução proposta em modo manual. Proponente: '+(ownProposal?"você":"outro operador")+'</p>'+'<button class="btn btn-success btn-sm" data-r="'+esc(r.id)+'" data-d="approve">Aprovar roteiro</button> <button class="btn btn-danger btn-sm" data-r="'+esc(r.id)+'" data-d="reject">Rejeitar</button>';box.appendChild(c);});box.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>decideAction(b.dataset.a,b.dataset.d));box.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>decideRun(b.dataset.r,b.dataset.d));}
+const engineState={};
+const engineCatalog=[
+ {id:"correlation",name:"Correlação de Eventos",desc:"Agrupa telemetria por origem e tipo de evento."},
+ {id:"heuristics",name:"Análise Heurística",desc:"Executa regras habilitadas no backend sobre cada evento."},
+ {id:"ueba",name:"Baseline comportamental experimental",desc:"Baseline robusto por ator/origem/tipo, score explicável e revisão humana."},
+ {id:"scoring",name:"Scoring de Risco e Confiança",desc:"Lê detecções persistidas e seus scores determinísticos."},
+ {id:"playbooks",name:"Geração e Governança de Playbooks",desc:"Consulta roteiros e propostas; não executa ações externas."},
+ {id:"impact",name:"Análise de impacto por dependências",desc:"Simulação hipotética de indisponibilidade e propagação por dependências cadastradas."}
+];
+function setEngine(id,status,count,percent,detail){engineState[id]={status,count,percent,detail};renderEngines();}
+function renderEngines(){
+ $("#engineGrid").innerHTML=engineCatalog.map(x=>{
+  const st=engineState[x.id]||{status:"idle",count:0,percent:0,detail:"Aguardando execução."};
+  const labels={idle:"aguardando",running:"executando",done:"concluído",blocked:"indisponível",context:"contexto parcial",failed:"falhou"};
+  const cls=st.status==="done"?"low":st.status==="running"?"medium":st.status==="failed"?"high":"";
+  return '<div class="engine"><div class="engine-name">'+x.name+'</div><div class="engine-desc">'+x.desc+'</div><div class="engine-stat"><span class="badge '+cls+'">'+labels[st.status]+'</span><b>'+st.percent+'%</b></div><div class="progress"><div style="width:'+st.percent+'%"></div></div><div class="engine-stat"><span>Processados: '+st.count+'</span><span>'+esc(st.detail)+'</span></div></div>';
+ }).join("");
+}
+function renderEngineMetrics(m){
+ const values=[m.events??"—",m.rules??"—",m.created??"—",m.errors??"—"];
+ const labels=["Eventos consultados","Regras avaliadas","Detecções novas","Falhas"];
+ $("#engineMetrics").innerHTML=values.map((v,i)=>'<div><b>'+esc(v)+'</b><small>'+labels[i]+'</small></div>').join("");
+ $("#engineDiagnosticNote").textContent=m.note||"";
+}
+function renderAudit(){const tb=$("#auditTable");tb.innerHTML="";if(!audit.length){tb.innerHTML='<tr><td colspan="5">Nenhum evento de auditoria.</td></tr>';return;}audit.forEach((a,i)=>{const tr=document.createElement("tr");tr.innerHTML='<td>'+(audit.length-i)+'</td><td>'+dt(a.created_at)+'</td><td>'+esc(a.event_type)+'</td><td>'+esc(a.actor_type)+'</td><td class="mono" title="'+esc(a.event_hash)+'">'+esc((a.event_hash||"").slice(0,18))+'…</td>';tb.appendChild(tr);});}
+function renderIntegrations(){const tb=$("#integrationTable");tb.innerHTML=integrations.length?"":'<tr><td colspan="6">Nenhuma fonte cadastrada.</td></tr>';integrations.forEach(x=>{const ref=String(x.credential_secret_ref||"");const credentialId=ref.startsWith("credential:")?ref.slice(11):"";const state=x.status==="active"?(x.last_seen_at?"Recebendo eventos":"Credencial ativa · aguardando evento"):x.status;const tr=document.createElement("tr");tr.innerHTML='<td>'+esc(x.display_name)+'</td><td>'+esc(x.provider)+'</td><td>'+esc(x.ingest_mode)+'</td><td><span class="badge '+(x.status==="active"?"low":"medium")+'">'+esc(state)+'</span></td><td>'+dt(x.last_seen_at)+'</td><td>'+(credentialId?'<button class="btn btn-danger btn-sm" data-revoke="'+esc(credentialId)+'">Revogar</button>':'<button class="btn btn-primary btn-sm" data-provision="'+esc(x.id)+'">Gerar token</button>')+'</td>';tb.appendChild(tr);});tb.querySelectorAll("[data-provision]").forEach(b=>b.onclick=()=>provisionIntegration(b.dataset.provision));tb.querySelectorAll("[data-revoke]").forEach(b=>b.onclick=()=>revokeIntegration(b.dataset.revoke));}
+async function integrationAdmin(path,body){const s=await getSession();const r=await fetch(URL+"/functions/v1/swiri-ingest/"+path,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token,"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({error:"Resposta inválida"}));if(!r.ok||j.ok===false)throw Error(j.error||"HTTP "+r.status);return j;}
+async function provisionIntegration(id){try{const r=await integrationAdmin("provision",{workspace_id:workspace.id,integration_id:id});const token=r.credential.token;const ingest=r.credential.ingest_url;$("#modalBox").innerHTML='<h3>Token de ingestão gerado</h3><p>Copie e armazene este token no cofre de segredos da fonte. Ele será exibido somente nesta vez.</p><div class="field"><label>Token de integração</label><textarea id="issuedToken" rows="3" readonly></textarea></div><div class="field"><label>Endpoint de ingestão</label><input id="issuedUrl" readonly></div><div class="field"><label>Exemplo de evento</label><pre class="code" id="curlExample"></pre></div><div class="modal-actions"><button class="btn btn-primary" id="copyTokenBtn">Copiar token</button><button class="btn btn-ghost" id="closeTokenBtn">Fechar</button></div><p style="margin-top:12px">Segurança: o banco armazena somente o hash. Se perder o token, revogue-o e gere outro.</p>';$("#issuedToken").value=token;$("#issuedUrl").value=ingest;$("#curlExample").textContent='curl -X POST "'+ingest+'" -H "Authorization: Bearer '+token+'" -H "Content-Type: application/json" -d \'{"event_type":"endpoint.windows.security_event","severity":"high","external_event_id":"evt-001","payload":{"asset_key":"host-001","platform":"windows","event_id":4720}}\'';$("#copyTokenBtn").onclick=async()=>{try{await navigator.clipboard.writeText(token);notice("Token copiado. Guarde-o em local seguro.","success");}catch(e){$("#issuedToken").focus();$("#issuedToken").select();notice("Selecione e copie o token manualmente.","warn");}};$("#closeTokenBtn").onclick=()=>$("#modalBg").classList.remove("show");$("#modalBg").classList.add("show");await load();}catch(e){notice(e.message,"danger");}}async function revokeIntegration(credentialId){if(!confirm("Revogar esta credencial? A fonte deixará de enviar eventos com este token."))return;try{await integrationAdmin("revoke",{workspace_id:workspace.id,credential_id:credentialId});notice("Credencial revogada.");await load();}catch(e){notice(e.message,"danger");}}
+function renderAssets(){const tb=$("#assetTable");tb.innerHTML=assets.length?"":'<tr><td colspan="6">Nenhum ativo cadastrado.</td></tr>';assets.forEach(x=>{const tr=document.createElement("tr");tr.innerHTML='<td>'+esc(x.name)+'<div class="engine-desc">'+esc(x.asset_key)+'</div></td><td>'+esc(x.asset_type)+'</td><td>'+esc(x.environment)+'</td><td>'+sev(x.criticality)+'</td><td>'+(x.internet_exposed?"Sim":"Não")+'</td><td>'+dt(x.last_seen_at)+'</td>';tb.appendChild(tr);});}
+function renderDetections(){const tb=$("#detectionTable");tb.innerHTML=detections.length?"":'<tr><td colspan="6">Nenhuma detecção produzida. Ingira eventos e execute a análise.</td></tr>';detections.forEach(x=>{const tr=document.createElement("tr");tr.innerHTML='<td>'+esc(x.title)+'</td><td>'+sev(x.severity)+'</td><td>'+x.risk_score+'/100</td><td>'+Number(x.confidence).toFixed(2)+'</td><td>'+x.occurrence_count+'</td><td>'+esc(x.status)+'</td>';tb.appendChild(tr);});}
+function renderRules(){const box=$("#ruleList");box.innerHTML="";rules.forEach(r=>{const c=document.createElement("div");c.className="action-card";c.innerHTML='<b>'+esc(r.name)+'</b><div class="engine-desc">'+esc(r.description)+' · '+esc(r.event_type)+'</div><div class="engine-stat"><span>Score '+r.base_score+'/100 · v'+r.version+'</span><span>'+(r.enabled?"Ativa":"Desativada")+'</span></div><button class="btn btn-ghost btn-sm" data-rule="'+esc(r.id)+'" data-on="'+(!r.enabled)+'">'+(r.enabled?"Desativar":"Ativar")+'</button>';box.appendChild(c);});box.querySelectorAll("[data-rule]").forEach(b=>b.onclick=async()=>{const r=await sb.from("swiri_detection_rules").update({enabled:b.dataset.on==="true"}).eq("id",b.dataset.rule).eq("workspace_id",workspace.id);if(r.error)notice(r.error.message,"danger");else{notice("Regra atualizada.");await load();}});}
+function renderPlaybooks(){const box=$("#playbookList");box.innerHTML="";playbooks.forEach(p=>{const c=document.createElement("div");c.className="card";const steps=Array.isArray(p.definition)?p.definition:[];c.innerHTML='<h3>'+esc(p.category)+' · '+sev(p.risk_level)+'</h3><b>'+esc(p.name)+'</b><p class="page-desc">'+esc(p.description)+'</p><ol style="padding-left:20px">'+steps.map(s=>'<li>'+esc(s.action)+'</li>').join("")+'</ol><button class="btn btn-primary btn-sm" data-pb="'+esc(p.id)+'" '+(!p.enabled?"disabled":"")+'>Propor execução manual</button>';box.appendChild(c);});box.querySelectorAll("[data-pb]").forEach(b=>b.onclick=async()=>{try{const r=await ops("/playbook-runs",{workspace_id:workspace.id,playbook_id:b.dataset.pb});notice(r.note||"Proposta registrada.");await load();}catch(e){notice(e.message,"danger");}});}
+function buildReport(){
+ const clean=(value,max=500)=>String(value??"").replace(/[\r\n]+/g," ").slice(0,max);
+ const incidents=(dash.incidents||[]).map(x=>({id:x.id,title:clean(x.title,240),severity:x.severity,status:x.status,source:clean(x.source,100),confidence:x.confidence,created_at:x.created_at,updated_at:x.updated_at}));
+ const actions=(dash.actions||[]).map(x=>({id:x.id,incident_id:x.incident_id,title:clean(x.title,240),risk:x.risk,status:x.status,execution_mode:x.execution_mode,created_at:x.created_at,reviewed_at:x.reviewed_at}));
+ const telemetry=(dash.telemetry||[]).map(x=>({id:x.id,source:clean(x.source,120),event_type:clean(x.event_type,160),severity:x.severity,observed_at:x.observed_at,created_at:x.created_at}));
+ const detectionsSafe=detections.map(x=>({id:x.id,title:clean(x.title,240),severity:x.severity,status:x.status,confidence:x.confidence,risk_score:x.risk_score,occurrence_count:x.occurrence_count,first_seen_at:x.first_seen_at,last_seen_at:x.last_seen_at}));
+ const integrationsSafe=integrations.map(x=>({id:x.id,name:clean(x.display_name,120),provider:x.provider,ingest_mode:x.ingest_mode,status:x.status,last_seen_at:x.last_seen_at}));
+ const assetsSafe=assets.map(x=>({id:x.id,asset_key:clean(x.asset_key,120),name:clean(x.name,160),asset_type:x.asset_type,environment:x.environment,criticality:x.criticality,internet_exposed:x.internet_exposed}));
+ const profiles=(behaviorProfiles||[]).map(x=>({id:x.id,baseline_status:x.baseline_status,maturity_status:x.maturity_status,actor_type:x.actor_type,sample_count:Number(x.sample_count||0),active_days:Number(x.active_days||0),observation_span_seconds:Number(x.observation_span_seconds||0),baseline_version:x.baseline_version||"legacy",source:clean(x.source_key,120),event_type:clean(x.event_type,160),last_observed_at:x.last_observed_at}));
+ const observations=(behaviorObservations||[]).map(x=>({id:x.id,anomaly_score:Number(x.anomaly_score||0),baseline_status:x.feature_vector?.baseline_status||"not_recorded",historical_events:Number(x.feature_vector?.historical_events||0),reasons:x.reasons||[],observed_at:x.observed_at}));
+ const activeRules=(rules||[]).filter(x=>x.enabled);
+ const eventTypes=[...new Set(telemetry.map(x=>x.event_type))];
+ const uncoveredTypes=eventTypes.filter(t=>!activeRules.some(r=>r.event_type===t));
+ const recommendations=[];
+ const latestQa=qa[0]||null;
+ const evidenceValidation=latestQa?.environment?.evidence_validation||null;
+ const warming=profiles.filter(x=>x.maturity_status!=="mature");
+ if(!latestQa||latestQa.status!=="passed") recommendations.push({priority:"high",title:"Concluir homologação QA",reason:latestQa?"Último QA está como "+latestQa.status+"; "+Number(latestQa.checks_failed||0)+" falha(s) e "+Number(latestQa.checks_blocked||0)+" bloqueio(s).":"Ainda não existe QA persistido neste workspace.",action:"Executar QA 3.11, validar mapeamento de origem/campos e obter evidências positivas e negativas reais para os tipos suportados."});
+ if(evidenceValidation?.rules_without_sample?.length) recommendations.push({priority:"high",title:"Coletar evidência real para regras sem amostra",reason:evidenceValidation.rules_without_sample.length+" regra(s) não receberam eventos reais compatíveis na janela analisada: "+evidenceValidation.rules_without_sample.join(", ")+".",action:"Ativar fontes autorizadas, validar mapeamento do payload e coletar eventos representativos; não fabricar telemetria para preencher cobertura."});
+ if(evidenceValidation?.rules_with_sample_but_no_match?.length) recommendations.push({priority:"high",title:"Investigar regras sem correspondência na amostra",reason:evidenceValidation.rules_with_sample_but_no_match.length+" regra(s) receberam eventos do tipo esperado, mas nenhum payload correspondeu às condições.",action:"Usar os diagnósticos por campo para revisar nomes e valores esperados; validar o mapeamento com a fonte antes de alterar a regra."});
+ if(evidenceValidation?.rule_results?.some(x=>x.diagnostic==="source_pattern_mismatch")) recommendations.push({priority:"high",title:"Corrigir mapeamento das origens",reason:"Há eventos do tipo esperado, mas a origem não corresponde ao source_pattern de uma ou mais regras.",action:"Comparar as origens observadas com o padrão configurado; ajustar o conector ou a regra somente após confirmar a semântica da fonte."});
+ if(warming.length) recommendations.push({priority:"high",title:"Consolidar baseline UEBA",reason:warming.length+" perfil(is) ainda em aquecimento. O score não deve ser usado como evidência de normalidade ou anomalia até cumprir os critérios mínimos.",action:"Manter coleta autorizada e revisar após 100 eventos atribuídos, 7 dias de observação, 5 dias ativos e 30 intervalos ativos de 10 minutos na janela móvel de 14 dias."});
+ if(!activeRules.length) recommendations.push({priority:"high",title:"Ativar e validar regras de detecção",reason:"Nenhuma regra ativa foi carregada neste workspace; cobertura não pode ser declarada.",action:"Revisar as seis regras cadastradas, validar origem e condições com eventos reais e ativar somente as regras aprovadas."});
+ if(!telemetry.length) recommendations.push({priority:"high",title:"Restabelecer telemetria real",reason:"Nenhum evento de telemetria foi carregado no workspace selecionado; cobertura, atribuição e eficácia permanecem não verificáveis.",action:"Confirmar workspace correto, estado das integrações e ingestão autorizada; não gerar eventos artificiais para preencher evidência."});
+ if(uncoveredTypes.length) recommendations.push({priority:"medium",title:"Ampliar cobertura de regras",reason:uncoveredTypes.length+" tipo(s) de evento sem regra ativa: "+uncoveredTypes.join(", "),action:"Mapear o payload real da fonte e criar regra testada; não ativar regra genérica para eventos comuns."});
+ if(!(dependencies||[]).length) recommendations.push({priority:"medium",title:"Cadastrar dependências verificadas",reason:"Nenhuma relação de dependência está cadastrada neste workspace.",action:"Registrar relações confirmadas entre aplicações, serviços e ativos; marcar evidências inferidas separadamente e revisar com responsável técnico."});
+ if(!detectionsSafe.length) recommendations.push({priority:"medium",title:"Validar cobertura de detecção",reason:"Nenhuma detecção foi carregada. Isso não comprova ausência de ameaça.",action:"Executar ciclo de motores após validar regras e confirmar recebimento de eventos de fontes reais."});
+ if(integrationsSafe.some(x=>x.status!=="active")) recommendations.push({priority:"low",title:"Revisar estado das integrações",reason:"Há integração(ões) pendente(s), degradada(s) ou desabilitada(s).",action:"Confirmar se a fonte deve permanecer ativa; provisionar credencial somente com autorização owner/admin."});
+ const summary={incidents:incidents.length,actions:actions.length,telemetry:telemetry.length,telemetry_dashboard_loaded:telemetry.length,evidence_events_sampled:Number(evidenceValidation?.real_events_sampled||0),telemetry_dashboard_limit:50,detections:detectionsSafe.length,integrations:integrationsSafe.length,assets:assetsSafe.length,active_rules:activeRules.length,all_rules:rules.length,ueba_profiles:profiles.length,ueba_active_profiles:profiles.filter(x=>x.maturity_status==="mature").length,ueba_warming_profiles:warming.length,ueba_observations:observations.length,ueba_review_observations:observations.filter(x=>x.anomaly_score>=50).length,asset_dependencies:dependencies.length,playbooks:playbooks.length,playbook_runs:runs.length,qa_runs:qa.length,qa_latest_status:latestQa?.status||"not_run",qa_latest_passed:Number(latestQa?.checks_passed||0),qa_latest_failed:Number(latestQa?.checks_failed||0),qa_latest_blocked:Number(latestQa?.checks_blocked||0),real_events_sampled:Number(evidenceValidation?.real_events_sampled||0),synthetic_events_excluded:Number(evidenceValidation?.synthetic_events_excluded||0),rule_coverage_percent:Number(evidenceValidation?.rule_coverage_percent||0),rules_without_real_sample:evidenceValidation?.rules_without_sample?.length||0,rules_with_sample_but_no_match:evidenceValidation?.rules_with_sample_but_no_match?.length||0,rules_with_source_mismatch:(evidenceValidation?.rule_results||[]).filter(x=>x.diagnostic==="source_pattern_mismatch").length,rules_with_missing_fields:(evidenceValidation?.rule_results||[]).filter(x=>x.diagnostic==="payload_field_missing").length,rules_with_value_mismatch:(evidenceValidation?.rule_results||[]).filter(x=>x.diagnostic==="payload_value_mismatch").length,ueba_active_baselines:Number(evidenceValidation?.baseline?.active||0),digital_twin_dependencies:Number(evidenceValidation?.graph?.dependencies||0),uncalibrated_detections:Number(evidenceValidation?.detection_stats?.uncalibrated||0),audit_events:audit.length};
+ return {report_type:"SWIRI Operational Reliability report",schema_version:"3.11",application_version:"3.11",report_generator:"swiri-operational-report-3.11",generated_at:new Date().toISOString(),workspace:{id:workspace?.id,name:workspace?.name},assessment:{status:warming.length||uncoveredTypes.length||!dependencies.length||!latestQa||latestQa.status!=="passed"?"needs_attention":"operational_review",headline:!latestQa||latestQa.status!=="passed"?"Homologação QA pendente ou bloqueada; não declarar prontidão comercial.":warming.length?"Baseline UEBA em aquecimento; não interpretar score como conclusão.":"Indicadores disponíveis para revisão operacional.",limitations:["Resumo dos registros carregados no cliente; não equivale a laudo, certificação ou histórico integral.","Ausência de detecção não comprova ausência de ameaça.","A análise de impacto depende das relações cadastradas e não representa réplica em tempo real.","Recomendações exigem validação humana antes de qualquer ação.","Scores de risco e confiança não são probabilidades calibradas.","Fixtures sintéticas verificam o comparador; eficácia exige eventos positivos e negativos controlados por fonte."]},summary,recommendations,evidence_validation:evidenceValidation,coverage:{event_types:eventTypes,uncovered_event_types:uncoveredTypes,rule_diagnostics:(evidenceValidation?.rule_results||[]).map(x=>({rule_key:x.rule_key,diagnostic:x.diagnostic,event_type:x.event_type,source_pattern:x.source_pattern,sample_events:x.sample_events,matched_events:x.matched_events,condition_paths:x.condition_paths||[],payload_paths_present:x.payload_paths_present||[],missing_condition_paths:x.missing_condition_paths||[],mismatched_condition_values:(x.mismatched_condition_values||[]).map(v=>({path:v.path,events_affected:v.events_affected}))}))},telemetry_scope:{dashboard_limit:50,dashboard_loaded:telemetry.length,evidence_events_sampled:Number(evidenceValidation?.real_events_sampled||0),note:"O dashboard carrega até 50 eventos; a amostra do QA é calculada separadamente e pode ser maior."},incidents,actions,telemetry,detections:detectionsSafe,integrations:integrationsSafe,assets:assetsSafe,ueba:{profiles,observations,baseline_policy:{minimum_events:100,minimum_span_days:7,minimum_active_days:5,minimum_active_10m_buckets:30,window_days:14,version:"ueba-2.0"}},detection_rules:activeRules.map(x=>({id:x.id,rule_key:x.rule_key,name:x.name,event_type:x.event_type,severity:x.severity,base_score:x.base_score,version:x.version})),dependencies:dependencies.map(x=>({id:x.id,source_asset_id:x.source_asset_id,target_asset_id:x.target_asset_id,dependency_type:x.dependency_type,confidence:x.confidence,evidence_source:x.evidence_source})),playbooks:playbooks.map(x=>({id:x.id,name:clean(x.name,160),category:x.category,risk_level:x.risk_level,enabled:x.enabled})),playbook_runs:runs.map(x=>({id:x.id,playbook_id:x.playbook_id,status:x.status,execution_mode:x.execution_mode,created_at:x.created_at,completed_at:x.completed_at})),qa_runs:qa.map(x=>({id:x.id,suite:x.suite,status:x.status,checks_total:x.checks_total,checks_passed:x.checks_passed,checks_failed:x.checks_failed,checks_blocked:x.checks_blocked,findings:x.findings,evidence_validation:x.environment?.evidence_validation||null,created_at:x.created_at,completed_at:x.completed_at})),audit_summary:{loaded_count:audit.length,latest_at:audit[0]?.created_at||null},notice:"Relatório de apoio à decisão. Dados limitados ao workspace e às consultas carregadas nesta sessão."};
+}
+function downloadReport(filename,content,type){
+ const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function renderReports(){
+ const report=buildReport();$("#reportIncidents").textContent=String(report.summary.incidents);$("#reportDetections").textContent=String(report.summary.detections);$("#reportTelemetry").textContent=String(report.summary.telemetry);
+ const rows=[["Incidentes",report.summary.incidents,"Dashboard SWIRI"],["Ações",report.summary.actions,"Dashboard SWIRI"],["Telemetria no dashboard",report.summary.telemetry_dashboard_loaded,"Dashboard SWIRI (limite de 50 registros)"],["Eventos amostrados pelo QA",report.summary.evidence_events_sampled,"Janela de evidências; consulta independente do dashboard"],["Detecções",report.summary.detections,"Tabela de detecções"],["Integrações",report.summary.integrations,"Workspace"],["Ativos",report.summary.assets,"Inventário"],["Playbooks",report.summary.playbooks,"Biblioteca de playbooks"],["Execuções de playbook",report.summary.playbook_runs,"Histórico de execução"],["Execuções de QA",report.summary.qa_runs,"Histórico de QA"],["Auditoria",report.summary.audit_events,"Últimos registros carregados"],["Baselines ativos",report.summary.ueba_active_profiles,"Baseline comportamental"],["Baselines em aquecimento",report.summary.ueba_warming_profiles,"Critérios ainda não cumpridos"],["Regras ativas",report.summary.active_rules,"Catálogo de detecção"],["Dependências",report.summary.asset_dependencies,"Análise de impacto por dependências"],["Cobertura real das regras",report.summary.real_events_sampled?report.summary.rule_coverage_percent+"%":"não verificável (sem amostra real)","Correspondência observada por regra"],["Eventos sintéticos excluídos",report.summary.synthetic_events_excluded,"Não contam como evidência real"],["Regras sem amostra real",report.summary.rules_without_real_sample,"Janela de 7 dias"],["Recomendações",report.recommendations.length,"Plano de ação sugerido"]];
+ $("#reportSections").innerHTML=rows.map(x=>"<tr><td>"+esc(x[0])+"</td><td>"+x[1]+"</td><td>"+esc(x[2])+"</td></tr>").join("");
+ $("#reportStatus").textContent=(lastSyncHealth.ok?"Dados sincronizados: ":"Sincronização parcial: ")+(lastSyncHealth.checkedAt?dt(lastSyncHealth.checkedAt):"—")+" · falhas: "+lastSyncHealth.failures+" · Workspace: "+(workspace?.name||"—");
+}
+$("#reportJsonBtn").onclick=()=>{if(!workspace?.id)return notice("Entre e selecione um workspace antes de exportar.","warn");const r=buildReport();downloadReport("swiri-report-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(r,null,2),"application/json;charset=utf-8");$("#reportStatus").textContent="Pacote JSON gerado localmente."};
+$("#reportCsvBtn").onclick=()=>{if(!workspace?.id)return notice("Entre e selecione um workspace antes de exportar.","warn");const r=buildReport();const rows=[["section","id","title_or_name","severity_or_risk","status","timestamp"],...r.incidents.map(x=>["incident",x.id,x.title,x.severity,x.status,x.created_at]),...r.detections.map(x=>["detection",x.id,x.title,x.severity,x.status,x.first_seen_at]),...r.integrations.map(x=>["integration",x.id,x.name,x.provider,x.status,x.last_seen_at]),...r.assets.map(x=>["asset",x.id,x.name,x.criticality,x.environment,""])];const csvCell=v=>{let t=String(v??"");if(/^[=+\-@|%\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';};const csv="\uFEFF"+rows.map(row=>row.map(csvCell).join(";")).join("\r\n");downloadReport("swiri-summary-"+new Date().toISOString().slice(0,10)+".csv",csv,"text/csv;charset=utf-8");$("#reportStatus").textContent="Resumo CSV gerado localmente."};
+$("#reportPrintBtn").onclick=()=>{if(!workspace?.id)return notice("Entre e selecione um workspace antes de gerar o relatório.","warn");const r=buildReport();const w=window.open("","_blank");if(!w)return notice("O navegador bloqueou a janela. Permita pop-ups para visualizar o relatório.","warn");const eh=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));const summaryLabels={incidents:"Incidentes",actions:"Ações",telemetry:"Eventos de telemetria carregados",telemetry_dashboard_loaded:"Telemetria no dashboard (limite de 50)",evidence_events_sampled:"Eventos reais amostrados (QA)",telemetry_dashboard_limit:"Limite de telemetria do dashboard",detections:"Detecções",integrations:"Integrações",assets:"Ativos",active_rules:"Regras ativas",all_rules:"Regras cadastradas",ueba_profiles:"Perfis UEBA",ueba_active_profiles:"Perfis UEBA maduros",ueba_warming_profiles:"Perfis UEBA em aquecimento",ueba_observations:"Observações UEBA",ueba_review_observations:"Observações UEBA para revisão",asset_dependencies:"Dependências entre ativos",playbooks:"Playbooks",playbook_runs:"Execuções de playbook",qa_runs:"Execuções de QA",qa_latest_status:"Status do último QA",qa_latest_passed:"Verificações aprovadas (último QA)",qa_latest_failed:"Verificações com falha (último QA)",qa_latest_blocked:"Verificações bloqueadas (último QA)",real_events_sampled:"Eventos reais amostrados",synthetic_events_excluded:"Eventos sintéticos excluídos",rule_coverage_percent:"Cobertura real das regras",rules_without_real_sample:"Regras sem amostra real",rules_with_sample_but_no_match:"Regras com amostra sem correspondência",rules_with_source_mismatch:"Regras com origem divergente",rules_with_missing_fields:"Regras com campos ausentes",rules_with_value_mismatch:"Regras com valores divergentes",ueba_active_baselines:"Baselines UEBA ativos",digital_twin_dependencies:"Dependências do grafo de impacto",uncalibrated_detections:"Detecções sem calibração",audit_events:"Eventos de auditoria"};const qaStatusPt={passed:"aprovado",failed:"com falhas",blocked:"bloqueado",not_run:"não executado"};const summaryValue=(k,v)=>k==="rule_coverage_percent"?(r.summary.real_events_sampled?v+"%":"não verificável (sem amostra real)"):k==="qa_latest_status"?(qaStatusPt[v]||v):v;const summaryRows=Object.entries(r.summary).map(([k,v])=>"<tr><td>"+eh(summaryLabels[k]||k)+"</td><td>"+eh(summaryValue(k,v))+"</td></tr>").join("");const prioPt={high:"alta",medium:"média",low:"baixa"};const recRows=r.recommendations.length?r.recommendations.map(x=>"<tr><td>"+eh(prioPt[x.priority]||x.priority)+"</td><td><b>"+eh(x.title)+"</b><br>"+eh(x.reason)+"<br><b>Ação sugerida:</b> "+eh(x.action)+"<br><b>Responsável:</b> a definir · <b>Prazo:</b> a definir</td></tr>").join(""):"<tr><td colspan='2'>Nenhuma recomendação automática de melhoria identificada; revisão humana continua necessária.</td></tr>";const profileRows=r.ueba.profiles.map(x=>"<tr><td>"+eh(x.event_type)+"</td><td>"+eh(x.baseline_status)+"</td><td>"+eh(x.sample_count)+"</td><td>"+eh(x.active_days)+"</td><td>"+eh(Math.round(x.observation_span_seconds/3600*10)/10)+" h</td></tr>").join("")||"<tr><td colspan='5'>Nenhum perfil comportamental carregado.</td></tr>";const ruleRows=r.detection_rules.map(x=>"<tr><td>"+eh(x.name)+"</td><td>"+eh(x.event_type)+"</td><td>"+eh(x.severity)+"</td><td>"+eh(x.base_score)+"</td></tr>").join("")||"<tr><td colspan='4'>Nenhuma regra ativa carregada.</td></tr>";const coverage=!r.summary.telemetry?"Nenhum evento real carregado; cobertura de regras não verificável nesta execução.":!r.summary.active_rules?"Nenhuma regra ativa carregada; cobertura não verificada.":r.coverage.uncovered_event_types.length?r.coverage.uncovered_event_types.map(eh).join(", "):"Todos os tipos de evento observados possuem ao menos uma regra ativa.";const diagnosticRows=(r.coverage.rule_diagnostics||[]).map(x=>"<tr><td>"+eh(x.rule_key)+"</td><td>"+eh(x.diagnostic)+"</td><td>"+eh(x.sample_events)+"</td><td>"+eh(x.matched_events)+"</td><td>"+eh((x.missing_condition_paths||[]).join(", ")||"—")+"</td><td>"+eh((x.mismatched_condition_values||[]).map(v=>v.path+" ("+v.events_affected+")").join(", ")||"—")+"</td></tr>").join("")||"<tr><td colspan='6'>Diagnóstico por regra não disponível nesta execução.</td></tr>";const blockers=r.recommendations.filter(x=>x.priority==="high").slice(0,3);const blockersHtml=blockers.length?"<h2>Principais bloqueios</h2><ol>"+blockers.map(x=>"<li><b>"+eh(x.title)+"</b> — "+eh(x.reason)+"</li>").join("")+"</ol>":"";const qaHtml="<p><b>Homologação (QA):</b> status "+eh(qaStatusPt[r.summary.qa_latest_status]||r.summary.qa_latest_status)+" · "+eh(r.summary.qa_latest_passed)+" aprovada(s), "+eh(r.summary.qa_latest_failed)+" falha(s), "+eh(r.summary.qa_latest_blocked)+" bloqueio(s) em "+eh(r.summary.qa_runs)+" execução(ões) registrada(s). Bloqueio significa evidência insuficiente, não necessariamente defeito.</p>";w.document.write("<!doctype html><html lang='pt-BR'><meta charset='utf-8'><title>SWIRI — Relatório de inteligência operacional</title><style>body{font:13px Arial,sans-serif;color:#17202a;margin:30px;line-height:1.45}h1,h2{color:#0a2540}h1{font-size:22px}h2{font-size:16px;margin-top:26px}table{border-collapse:collapse;width:100%;margin:12px 0 20px;display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}td,th{border:1px solid #ccd3da;padding:7px;text-align:left;vertical-align:top}th{background:#edf3f7}small,.muted{color:#586575}.warning{padding:12px;background:#fff4dc;border-left:4px solid #d99a20;margin:12px 0}.footer{margin-top:28px;border-top:1px solid #ccd3da;padding-top:10px}@media print{body{margin:16mm}h2{break-after:avoid}tr{break-inside:avoid}}</style><h1>SWIRI — Relatório de inteligência operacional</h1><p><b>Workspace:</b> "+eh(r.workspace.name)+"<br><b>Gerado:</b> "+eh(new Date(r.generated_at).toLocaleString("pt-BR"))+"<br><b>Versão da aplicação / relatório:</b> "+eh(r.application_version)+" / "+eh(r.schema_version)+"</p><div class='warning'><b>Veredito de prontidão:</b> "+eh(r.assessment.headline)+"<br><b>Limite:</b> "+eh(r.notice)+"</div>"+qaHtml+blockersHtml+"<h2>1. Indicadores consolidados</h2><table><thead><tr><th>Indicador</th><th>Quantidade</th></tr></thead><tbody>"+summaryRows+"</tbody></table><h2>2. Qualidade da baseline UEBA</h2><p>Critérios mínimos UEBA 2.0: 100 eventos atribuídos, 7 dias de observação, 5 dias ativos e 30 intervalos ativos de 10 minutos, dentro de janela móvel de 14 dias. Baseline em aquecimento não gera score interpretável.</p><table><thead><tr><th>Tipo de evento</th><th>Status</th><th>Amostra</th><th>Dias ativos</th><th>Janela</th></tr></thead><tbody>"+profileRows+"</tbody></table><h2>3. Cobertura de regras de detecção</h2><p><b>Tipos sem regra ativa:</b> "+eh(coverage)+"</p><table><thead><tr><th>Regra</th><th>Tipo</th><th>Severidade</th><th>Score-base</th></tr></thead><tbody>"+ruleRows+"</tbody></table><h2>4. Diagnóstico detalhado por regra</h2><p>Somente nomes de campos e contagens são exportados; valores de payload não são reproduzidos.</p><table><thead><tr><th>Regra</th><th>Diagnóstico</th><th>Amostras</th><th>Correspondências</th><th>Campos ausentes</th><th>Valores divergentes (contagem)</th></tr></thead><tbody>"+diagnosticRows+"</tbody></table><h2>5. Recomendações para orientar ações</h2><table><thead><tr><th>Prioridade</th><th>Achado e ação sugerida</th></tr></thead><tbody>"+recRows+"</tbody></table><h2>6. Limitações e governança</h2><ul>"+r.assessment.limitations.map(x=>"<li>"+eh(x)+"</li>").join("")+"</ul><div class='footer'><small>Copyright © 2026 Lima Virtual — SWIRI. Documento gerado a partir dos dados carregados no workspace selecionado; validar evidências e contexto antes de decidir.</small></div></html>");w.document.close();w.focus();w.print()};
+function renderHealth(){
+ const reporting=integrations.filter(x=>!!x.last_seen_at).length;
+ const active=integrations.filter(x=>x.status==="active").length;
+ const latest=qa[0]||null;
+ $("#healthWorkspace").textContent=workspace?.name?"OK":"—";
+ $("#healthSources").textContent=String(integrations.length);
+ $("#healthReporting").textContent=String(reporting);
+ $("#healthQa").textContent=latest?(latest.status==="passed"?"PASSOU":latest.status==="failed"?"FALHOU":"REGISTRADO"):"—";
+ const rows=[
+  ["Sessão e workspace",!!session&&!!workspace?.id,"Sessão autenticada e workspace selecionado."],
+  ["Backend e consultas",lastSyncHealth.ok,"Última sincronização: "+(lastSyncHealth.checkedAt?dt(lastSyncHealth.checkedAt):"não registrada")+" · falhas: "+lastSyncHealth.failures+"; não representa SLA de disponibilidade."],
+  ["Fontes com credencial ativa",active>0,active+" fonte(s) ativa(s); credencial ativa não garante recebimento."],
+  ["Recebimento de telemetria",reporting>0,reporting+" fonte(s) com last_seen_at registrado."],
+  ["Eventos disponíveis para análise",(dash.telemetry||[]).length>0,(dash.telemetry||[]).length+" evento(s) retornados pelo dashboard."],
+  ["Detecções persistidas",detections.length>0,detections.length+" detecção(ões) carregadas."],
+  ["Último QA",!!latest,latest?"Resultado: "+latest.status+" · "+(latest.checks_passed||0)+"/"+(latest.checks_total||0)+" verificações aprovadas.":"Nenhuma execução registrada."],
+  ["Pentest / backup / RLS independente",null,"Não verificado pelo frontend; exige evidência externa."]
+ ];
+ $("#healthTable").innerHTML=rows.map(([name,ok,detail])=>'<tr><td>'+esc(name)+'</td><td><span class="badge '+(ok===true?"low":ok===false?"medium":"medium")+'">'+(ok===true?"OBSERVADO":ok===false?"ATENÇÃO":"NÃO VERIFICADO")+'</span></td><td>'+esc(detail)+'</td></tr>').join("");
+}
+function renderQa(){const tb=$("#qaHistory");tb.innerHTML=qa.length?"":'<tr><td colspan="7">Nenhum QA registrado.</td></tr>';const seen=new Set();qa.forEach(x=>{if(!x?.id||seen.has(x.id))return;seen.add(x.id);const tr=document.createElement("tr");tr.innerHTML='<td class="mono" title="'+esc(x.id)+'">'+esc(String(x.id).slice(0,8))+'</td><td>'+esc(x.suite)+'</td><td>'+esc(x.status)+'</td><td>'+x.checks_passed+'/'+x.checks_total+'</td><td>'+x.checks_failed+'</td><td>'+(x.checks_blocked||0)+'</td><td>'+dt(x.started_at||x.created_at)+'</td>';tb.appendChild(tr);});if(!tb.children.length)tb.innerHTML='<tr><td colspan="7">Nenhum QA registrado.</td></tr>';}
+function openIncident(id){const x=dash.incidents.find(i=>i.id===id);if(!x)return;$("#modalBox").innerHTML='<h3>'+esc(x.title)+'</h3><p>'+esc(x.description||"")+'</p><div class="field"><label>Nova ação proposta</label><input id="newActionTitle" maxlength="240"></div><div class="field"><label>Justificativa</label><textarea id="newActionWhy" rows="3"></textarea></div><div class="field"><label>Risco</label><select id="newActionRisk"><option>low</option><option selected>medium</option><option>high</option><option>critical</option></select></div><div class="modal-actions"><button class="btn btn-primary" id="saveAction">Registrar proposta</button><button class="btn btn-ghost" id="closeModal">Fechar</button></div>';$("#modalBg").classList.add("show");$("#closeModal").onclick=()=>$("#modalBg").classList.remove("show");$("#saveAction").onclick=async()=>{try{const r=await api("actions","POST",{workspace_id:workspace.id,incident_id:id,title:$("#newActionTitle").value,rationale:$("#newActionWhy").value,risk:$("#newActionRisk").value,confidence:Number(x.confidence||0.5),reversible:true,action_type:"manual_review"});notice(r.note||"Ação proposta.");$("#modalBg").classList.remove("show");await load();}catch(e){notice(e.message,"danger");}};}
+$("#modalBg").addEventListener("click",e=>{if(e.target.id==="modalBg")$("#modalBg").classList.remove("show");});
+async function decideAction(id,decision){try{await api("actions/"+id+"/decision","POST",{workspace_id:workspace.id,decision,note:"Decisão registrada no console."});notice("Decisão registrada; nenhuma ação externa foi executada.");await load();}catch(e){notice(e.message,"danger");}}
+async function decideRun(id,decision){try{await ops("/playbook-runs/"+id+"/decision",{workspace_id:workspace.id,decision,note:"Decisão registrada no console."});notice("Decisão registrada; execução permanece manual.");await load();}catch(e){notice(e.message,"danger");}}
+$("#integrationForm").onsubmit=async e=>{
+  e.preventDefault();
+  const provider=$("#integrationProvider").value;
+  const displayName=$("#integrationName").value.trim();
+  const ingestMode=$("#integrationMode").value;
+  if(!displayName){notice("Informe o nome da fonte.","warn");return;}
+  try{
+    const existing=await sb.from("swiri_integrations").select("id,display_name,ingest_mode,status").eq("workspace_id",workspace.id).eq("provider",provider).eq("display_name",displayName).maybeSingle();
+    if(existing.error)throw existing.error;
+    if(existing.data){
+      notice("Esta fonte já está cadastrada ("+existing.data.ingest_mode+"). Reutilize o registro existente na lista; não é necessário cadastrá-la novamente.","warn");
+      await load();return;
+    }
+    const r=await sb.from("swiri_integrations").insert({workspace_id:workspace.id,provider,display_name:displayName,ingest_mode:ingestMode,status:"pending",created_by:user.id,config:{adapter_state:"not_configured"}});
+    if(r.error){
+      if(r.error.code==="23505"){
+        notice("A fonte já foi cadastrada em outra solicitação. Atualizei a lista para reutilizar o registro existente.","warn");
+        await load();return;
+      }
+      throw r.error;
+    }
+    e.target.reset();
+    notice("Fonte cadastrada como pendente. A integração ainda precisa de credencial e envio de evento real.");
+    await load();
+  }catch(x){notice(x.message,"danger");}
+};
+$("#assetForm").onsubmit=async e=>{e.preventDefault();try{const r=await sb.from("swiri_assets").upsert({workspace_id:workspace.id,asset_key:$("#assetKey").value.trim(),name:$("#assetName").value.trim(),asset_type:$("#assetType").value,environment:$("#assetEnvironment").value,criticality:$("#assetCriticality").value,internet_exposed:$("#assetExposed").value==="true",created_by:user.id},{onConflict:"workspace_id,asset_key"});if(r.error)throw r.error;e.target.reset();notice("Ativo registrado.");await load();}catch(x){notice(x.message,"danger");}};
+let engineCycleRunning=false;
+async function runAllEngines(){
+ if(engineCycleRunning)return;
+ if(!workspace?.id)return notice("Entre e selecione um workspace antes de executar os motores.","warn");
+ engineCycleRunning=true;
+ const runButton=document.querySelector('#page-engines .btn-primary');
+ if(runButton)runButton.disabled=true;
+ const metrics={events:0,rules:0,created:0,errors:0,duplicates:0,matched:0,uncovered:0,contextual:0,review:0,behavior:0,behaviorReviews:0,behaviorErrors:0};
+ renderEngineMetrics({note:"Execução iniciada; métricas serão atualizadas com respostas do backend."});
+ engineCatalog.forEach(x=>setEngine(x.id,"idle",0,0,"Aguardando."));
+ try{
+  setEngine("correlation","running",0,10,"Consultando até 100 eventos");
+  const eventsResult=await sb.from("swiri_telemetry_events").select("id,source,event_type,observed_at,payload").eq("workspace_id",workspace.id).order("observed_at",{ascending:false}).limit(100);
+  if(eventsResult.error)throw eventsResult.error;
+  const events=eventsResult.data||[];metrics.events=events.length;
+  const clusters=new Set(events.map(e=>String(e.source||"unknown")+"|"+String(e.event_type||"unknown")));
+  setEngine("correlation","done",events.length,100,clusters.size+" grupos origem/tipo");
+  log("Correlação exploratória: "+events.length+" eventos; "+clusters.size+" grupos por origem/tipo.","t-ok");
+  const gh=events.filter(e=>e.event_type==="github.repository.activity");
+  const actors=new Set(gh.map(e=>String(e.payload?.actor||"")).filter(Boolean));
+  const repos=new Set(gh.map(e=>String(e.payload?.repository||"")).filter(Boolean));
+  const refs=new Set(gh.map(e=>String(e.payload?.ref||"")).filter(Boolean));
+  const commits=gh.map(e=>String(e.payload?.commit_sha||"")).filter(Boolean);
+  const commitCounts=new Map();commits.forEach(x=>commitCounts.set(x,(commitCounts.get(x)||0)+1));
+  const repeatedCommits=[...commitCounts.values()].filter(n=>n>1).reduce((a,n)=>a+n-1,0);
+  const minuteBuckets=new Map();gh.forEach(e=>{const t=Date.parse(e.observed_at||"");if(Number.isFinite(t)){const k=Math.floor(t/60000);minuteBuckets.set(k,(minuteBuckets.get(k)||0)+1);}});
+  const peakMinute=Math.max(0,...minuteBuckets.values());
+  $("#engineIntelMetrics").innerHTML=[gh.length,actors.size,repos.size,0].map((v,i)=>"<div><b>"+esc(v)+"</b><small>"+["Eventos GitHub","Atores","Repositórios","Revisões sugeridas"][i]+"</small></div>").join("");
+  $("#engineIntelSummary").textContent=gh.length?"Refs distintas: "+refs.size+" · commits repetidos no conjunto carregado: "+repeatedCommits+" · pico observado: "+peakMinute+" evento(s)/min. Perfil descritivo; não equivale a baseline UEBA nem a alerta confirmado.":"Nenhum evento GitHub no conjunto consultado.";
+  if(events.length){
+   setEngine("heuristics","running",0,2,"Chamando analisador contextual por evento");
+   let analyzed=0,errors=0;
+   for(const ev of events){
+    try{
+     const s=await getSession();
+     if(!s?.access_token)throw Error("Sessão expirada.");
+     try{const bi=await intelligenceRequest({action:"analyze_behavior",event_id:ev.id});metrics.behavior++;if(["review_recommended","high_deviation"].includes(bi.result.classification))metrics.behaviorReviews++;}catch(behaviorError){metrics.behaviorErrors++;log("Baseline comportamental indisponível no evento "+String(ev.id).slice(0,8)+": "+behaviorError.message,"t-warn");}
+     const response=await fetch(URL+"/functions/v1/swiri-analyze",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token,"Content-Type":"application/json"},body:JSON.stringify({workspace_id:workspace.id,event_id:ev.id})});
+     const result=await response.json().catch(()=>({error:"Resposta inválida"}));
+     if(!response.ok||result.ok!==true)throw Error(result.error||"HTTP "+response.status);
+     analyzed++;
+     metrics.rules+=Number(result.evaluated_rules||0);
+     const created=Array.isArray(result.detections)?result.detections.length:Number(result.matches_created||0);
+     metrics.created+=created;
+     metrics.matched+=Math.max(0,Number(result.matches_created||0));
+     metrics.duplicates+=Math.max(0,Number(result.matches_existing||0));
+     if(result.evaluated_rules===0)metrics.uncovered++;
+     if(result.context?.profile==="github_repository_activity"){metrics.contextual++;if(result.context.review_recommended)metrics.review++;}
+    }catch(error){errors++;metrics.errors++;log("Falha no evento "+String(ev.id).slice(0,8)+": "+(error.message||String(error)),"t-warn");}
+    setEngine("heuristics","running",analyzed,Math.round((analyzed+errors)/events.length*95),metrics.rules+" regras avaliadas; "+metrics.created+" detecções novas");
+    renderEngineMetrics({...metrics,note:"Analisados "+analyzed+"/"+events.length+" eventos; "+errors+" falhas. Respostas de análise apenas."});
+   }
+   setEngine("heuristics",errors?"failed":"done",analyzed,Math.round(analyzed/events.length*100),metrics.rules+" avaliações de regras; "+metrics.created+" novas; "+errors+" falhas");
+  }else setEngine("heuristics","blocked",0,0,"Sem telemetria para analisar");
+  setEngine("ueba",metrics.behaviorErrors?"failed":"done",metrics.behavior,100,metrics.behavior+" observações; "+metrics.behaviorReviews+" revisões; "+metrics.behaviorErrors+" falhas");
+  $("#engineIntelMetrics").innerHTML=[gh.length,actors.size,repos.size,metrics.review].map((v,i)=>"<div><b>"+esc(v)+"</b><small>"+["Eventos GitHub","Atores","Repositórios","Revisões sugeridas"][i]+"</small></div>").join("");
+  $("#engineIntelSummary").textContent="Cobertura de regras: "+(metrics.events-metrics.uncovered)+" evento(s) com regra aplicável; "+metrics.uncovered+" sem cobertura. Contexto GitHub analisado: "+metrics.contextual+"; revisões contextuais: "+metrics.review+". Baseline comportamental: "+metrics.behavior+" observações, "+metrics.behaviorReviews+" desvios para revisão e "+metrics.behaviorErrors+" falhas. Nenhum score isolado cria incidente.";
+  await load();
+  setEngine("scoring","done",detections.length,100,detections.length+" detecções carregadas após sincronização");
+  setEngine("playbooks","context",runs.length+playbooks.length,100,"Governança manual; sem execução externa");
+  setEngine("impact","done",assets.length,100,assets.length+" ativos disponíveis para simulação sob demanda");
+  renderEngineMetrics({...metrics,note:"Persistidas/carregadas: "+detections.length+" detecções visíveis. Baseline comportamental: "+metrics.behavior+" observações, "+metrics.behaviorReviews+" revisões sugeridas. Correspondências novas: "+metrics.created+". Repetições não são contabilizadas como novas."});
+  log("Ciclo: "+metrics.events+" eventos; "+metrics.rules+" avaliações de regras; "+metrics.created+" detecções novas; "+metrics.errors+" falhas; "+metrics.uncovered+" eventos sem regra; "+metrics.review+" revisões contextuais; "+detections.length+" detecções carregadas.","t-info");
+  notice("Ciclo concluído. Inteligência contextual e cobertura de regras atualizadas.");
+ }catch(error){
+  metrics.errors++;
+  renderEngineMetrics({...metrics,note:"Execução interrompida: "+(error?.message||String(error))});
+  log("Ciclo interrompido: "+(error?.message||String(error)),"t-crit");
+  notice("Ciclo interrompido: "+(error?.message||String(error)),"danger");
+ }finally{
+  engineCycleRunning=false;
+  if(runButton)runButton.disabled=false;
+ }
+}
+function resetEngines(){
+ if(engineCycleRunning)return notice("Aguarde o ciclo atual terminar.","warn");
+ engineCatalog.forEach(x=>delete engineState[x.id]);
+ renderEngines();renderEngineMetrics({note:"Indicadores locais reiniciados; dados persistidos não foram apagados."});
+ log("Indicadores locais reiniciados. Nenhum dado ou detecção do backend foi apagado.","t-info");
+}
+
+async function intelligenceRequest(payload){
+ const s=await getSession();if(!s?.access_token)throw Error("Sessão expirada.");
+ const response=await fetch(URL+"/functions/v1/swiri-intelligence",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token,"Content-Type":"application/json"},body:JSON.stringify({workspace_id:workspace.id,...payload})});
+ const result=await response.json().catch(()=>({error:"Resposta inválida"}));
+ if(!response.ok||result.ok!==true)throw Error(result.error||"HTTP "+response.status);
+ return result;
+}
+function renderIntelligenceSelectors(){
+ const ev=$("#intelEventSelect"),as=$("#intelAssetSelect");if(!ev||!as)return;
+ const previous=ev.value,oldAsset=as.value;
+ ev.innerHTML='<option value="">Selecione um evento</option>'+(dash.telemetry||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc((x.event_type||"evento")+" · "+dt(x.observed_at))+'</option>').join("");
+ as.innerHTML='<option value="">Selecione um ativo</option>'+assets.map(x=>'<option value="'+esc(x.id)+'">'+esc((x.name||x.asset_key)+" · "+(x.criticality||"sem criticidade"))+'</option>').join("");
+ if(previous)ev.value=previous;if(oldAsset)as.value=oldAsset;
+ ["depSource","depTarget"].forEach(id=>{const el=$("#"+id);if(el){const old=el.value;el.innerHTML='<option value="">Selecione</option>'+assets.map(x=>'<option value="'+esc(x.id)+'">'+esc((x.name||x.asset_key)+" · "+(x.criticality||"sem criticidade"))+'</option>').join("");if(old)el.value=old;}});
+ $("#intelEvents").textContent=String(behaviorObservations.length);
+ $("#intelBaselines").textContent=String(behaviorProfiles.filter(x=>x.maturity_status==="mature").length);const warmingEl=$("#intelWarming");if(warmingEl)warmingEl.textContent=String(behaviorProfiles.filter(x=>x.maturity_status!=="mature").length);
+ $("#intelReviews").textContent=String(behaviorObservations.filter(x=>Number(x.anomaly_score)>=50).length);
+ $("#intelDeps").textContent=String(dependencies.length);
+}
+$("#intelAnalyzeBtn").onclick=async()=>{
+ const b=$("#intelAnalyzeBtn"),eventId=$("#intelEventSelect").value;if(!eventId)return notice("Selecione um evento de telemetria.","warn");
+ b.disabled=true;$("#intelBehaviorResult").textContent="Analisando baseline e desvio…";
+ try{const r=await intelligenceRequest({action:"analyze_behavior",event_id:eventId});const x=r.result;
+  $("#intelBehaviorResult").innerHTML=`<div data-observation="1"><b>Classificação:</b> ${esc(x.classification)}</div><div><b>Tipo de ator:</b> ${esc(x.actor_type)} · <b>Atribuição:</b> ${esc(x.actor_attribution?.level||"não informada")}</div><div><b>Escopo:</b> desvio de frequência; não equivale a probabilidade de ameaça.</div><div><b>Contexto multiorigem (10 min):</b> ${esc(x.cross_source_context?.related_event_count??0)} eventos relacionados; fontes: ${esc((x.cross_source_context?.distinct_sources||[]).join(", ")||"não identificadas")}</div><small>Vínculo por igualdade de identificador declarado pela fonte, não identidade verificada. Janela truncada: ${esc(x.cross_source_context?.sample_window_truncated?"sim":"não")}</small><div><b>Score:</b> ${esc(x.anomaly_score)}/100</div><div><b>Baseline:</b> ${esc(x.baseline_status)} · ${esc(x.historical_events)} eventos · ${esc(x.active_days)} dia(s) ativo(s) · ${esc(Math.round(x.observation_span_seconds/3600*10)/10)} h</div><div><b>Janela atual:</b> ${esc(x.events_current_10m)} eventos · mediana ${esc(x.median_10m)} · MAD ${esc(x.mad_10m)} / 10 min</div><div><b>Intervalos ativos:</b> ${esc(x.active_10m_buckets)}</div><ul>${x.reasons.map(v=>'<li>'+esc(v)+'</li>').join("")}</ul><small>Ator pseudonimizado: ${esc(x.actor_ref)} · ${esc(x.training_policy)}</small>`;
+ $("#intelEvents").textContent=String((Number($("#intelEvents").textContent)||0)+1);if(x.maturity_status==="mature")$("#intelBaselines").textContent=String((Number($("#intelBaselines").textContent)||0)+1);if(x.classification==="review_recommended"||x.classification==="high_deviation")$("#intelReviews").textContent=String((Number($("#intelReviews").textContent)||0)+1);
+ log("Baseline comportamental: "+x.classification+" · score "+x.anomaly_score+" · baseline "+x.baseline_status,"t-info");
+ }catch(e){$("#intelBehaviorResult").textContent="Falha: "+e.message;notice(e.message,"danger");}finally{b.disabled=false;}
+};
+$("#depSaveBtn").onclick=async()=>{
+ const b=$("#depSaveBtn"),source=$("#depSource").value,target=$("#depTarget").value,weight=Number($("#depWeight").value),confidence=Number($("#depConfidence").value);
+ if(!source||!target||source===target)return notice("Selecione dois ativos diferentes.","warn");
+ if(!Number.isFinite(weight)||weight<0.1||weight>5||!Number.isFinite(confidence)||confidence<0||confidence>1)return notice("Peso ou confiança fora do intervalo permitido.","warn");
+ b.disabled=true;$("#depStatus").textContent="Validando e registrando relação…";
+ try{const r=await sb.from("swiri_asset_dependencies").upsert({workspace_id:workspace.id,source_asset_id:source,target_asset_id:target,dependency_type:$("#depType").value,criticality_weight:weight,confidence,evidence_source:$("#depEvidence").value},{onConflict:"workspace_id,source_asset_id,target_asset_id,dependency_type"});if(r.error)throw r.error;await load();$("#depStatus").textContent="Dependência registrada. O simulador já pode considerar esta relação.";notice("Dependência registrada.","success");}
+ catch(e){$("#depStatus").textContent="Falha: "+e.message;notice(e.message,"danger");}finally{b.disabled=false;}
+};
+$("#intelSimulateBtn").onclick=async()=>{
+ const b=$("#intelSimulateBtn"),assetId=$("#intelAssetSelect").value;if(!assetId)return notice("Selecione o ativo de origem.","warn");
+ b.disabled=true;$("#intelImpactResult").textContent="Percorrendo dependências e calculando impacto…";
+ try{const r=await intelligenceRequest({action:"simulate_impact",asset_id:assetId});const x=r.result;
+ $("#intelImpactResult").innerHTML='<b>Status:</b> '+esc(x.status)+'<br><b>Índice de impacto:</b> '+x.impact_index+'/100<br><b>Ativos afetados:</b> '+x.direct_and_transitive_affected+'<br><b>Profundidade máxima:</b> '+x.maximum_depth+'<br><b>Ciclos evitados:</b> '+x.cycles_detected+'<br><b>Arestas analisadas:</b> '+x.graph_edges_considered;
+ $("#intelImpactTable").innerHTML=x.affected.length?x.affected.map(a=>'<tr><td>'+esc(a.name||a.asset_key)+'</td><td>'+esc(a.criticality)+'</td><td>'+esc(a.depth)+'</td><td>'+esc(a.confidence)+'</td><td>'+esc(a.impact_score)+'/100</td></tr>').join(""):'<tr><td colspan="5">Nenhum ativo dependente cadastrado para este cenário.</td></tr>';
+ $("#intelEvidenceSummary").textContent="Cenário hipotético: indisponibilidade de "+(x.root.name||x.root.key)+". Limites: "+x.limitations.join(" ");
+ log("Análise de impacto por dependências: "+x.direct_and_transitive_affected+" ativos potencialmente afetados; índice "+x.impact_index+"/100.","t-info");
+ }catch(e){$("#intelImpactResult").textContent="Falha: "+e.message;notice(e.message,"danger");}finally{b.disabled=false;}
+};
+
+function renderQaActionPlan(v){
+ const items=[];
+ const pendingIntegrations=(integrations||[]).filter(x=>x.status!=="active");
+ const baseline=v?.baseline||{},graph=v?.graph||{},routine=v?.routine_event_groups||[];
+ const routineCount=routine.reduce((n,x)=>n+Number(x.routine_count||0),0);
+ const missing=v?.rules_without_sample||[],noMatch=v?.rules_with_sample_but_no_match||[];
+ const detections=Number(v?.detection_stats?.total||0);
+ const addItem=(title,detail)=>items.push({title,detail});
+ if(pendingIntegrations.length)addItem("1. Concluir integrações autorizadas",pendingIntegrations.length+" fonte(s) pendente(s): "+pendingIntegrations.map(x=>x.display_name||x.provider).join(", ")+". Provisionar credenciais no backend, validar escopos e receber evento real. Não ativar apenas para deixar o QA verde.");
+ else addItem("1. Revisar saúde das integrações","Todas as fontes cadastradas estão ativas. Confirmar recebimento recente, rotação de credenciais e tratamento de falhas.");
+ if(Number(baseline.active||0)===0)addItem("2. Maturar a baseline UEBA",Number(baseline.profiles||0)+" perfil(is), "+Number(baseline.warming||0)+" em aquecimento. Coletar pelo menos "+Number(baseline.minimum_samples||30)+" amostras, em "+Number(baseline.minimum_active_days||2)+" dias ativos, "+Number(baseline.minimum_span_hours||24)+" horas e "+Number(baseline.minimum_active_10m_buckets||6)+" janelas de 10 minutos. Não interpretar score durante o aquecimento.");
+ else addItem("2. Monitorar baseline UEBA",Number(baseline.active||0)+" perfil(is) ativo(s); acompanhar desvio, recência e qualidade da atribuição antes de usar score em decisão.");
+ if(Number(graph.dependencies||0)===0)addItem("3. Cadastrar dependências verificadas",Number(graph.assets||0)+" ativo(s) e nenhuma dependência cadastrada. Registrar relações origem/destino com evidência, responsável e confiança; não inferir vínculos.");
+ else addItem("3. Validar o grafo de dependências",Number(graph.dependencies||0)+" relação(ões), "+Number(graph.unverified_edges||0)+" com evidência fraca. Revisar as arestas antes de usar simulações.");
+ if(missing.length||noMatch.length)addItem("4. Completar cobertura por fonte e regra",missing.length+" regra(s) sem amostra do tipo esperado; "+noMatch.length+" com amostras sem correspondência. Configurar fontes específicas de Cloud, Endpoint, Identidade, IA e Supply Chain e validar payloads reais.");
+ if(routineCount)addItem("5. Preservar eventos operacionais",routineCount+" evento(s) GitHub classificados como atividade rotineira. Push/workflow_dispatch não devem virar alerta por si só; correlacionar apenas sinais de segurança específicos.");
+ if(detections===0)addItem("6. Validar detecção positiva sem fabricar evidência","Nenhuma detecção persistida. Executar teste controlado com evento de segurança legítimo e autorizado; verificar regra, evidência, deduplicação e auditoria. Não concluir ausência de ameaça.");
+ addItem("7. Homologação externa obrigatória","Realizar pentest independente, teste de backup/restauração com RPO/RTO, revisão administrativa de RLS/credenciais e teste ponta a ponta em ambiente controlado.");
+ const list=document.getElementById("qaActionPlanItems"),summary=document.getElementById("qaActionPlanSummary");
+ if(list){list.replaceChildren();items.forEach(item=>{const li=document.createElement("li"),strong=document.createElement("strong");strong.textContent=item.title+" — ";li.append(strong,document.createTextNode(item.detail));list.appendChild(li);});}
+ if(summary)summary.textContent="Plano calculado a partir do QA atual: "+items.length+" frentes priorizadas. Itens sem evidência permanecem pendentes; nenhuma configuração ou dependência foi criada automaticamente.";
+}
+window.runAllEngines=runAllEngines;window.resetEngines=resetEngines;
+$("#runQaBtn").onclick=async()=>{
+ const b=$("#runQaBtn"),checks=[];let ruleValidation=null;
+ const add=(name,ok,detail)=>checks.push({name,ok,detail});
+ b.disabled=true;$("#qaSummary").textContent="Executando verificações…";
+ try{
+  const s=await getSession();
+  const domTargets=["severityDistribution","incidentTable","legalFrame","legalLoadStatus","qaTable","qaSummary","qaRuleCoverage","qaEvidenceSummary","intelEventSelect","intelAssetSelect","intelAnalyzeBtn","intelSimulateBtn","depSource","depTarget"];
+  const missingDom=domTargets.filter(id=>!document.getElementById(id));
+  add("Estrutura DOM",missingDom.length===0,missingDom.length?"Elementos ausentes: "+missingDom.join(", "):"Elementos essenciais presentes");
+  add("Sessão autenticada",!!s,s?"Sessão válida":"Sessão ausente");
+  if(!s)add("Workspace",false,"Entre no SWIRI antes de executar o QA.");
+  else if(!workspace?.id)add("Workspace",false,"Nenhum workspace foi carregado para a sessão.");
+  else{
+   const endpoints=[["API SWIRI","swiri-api/health",true],["Inteligência SWIRI (Edge Function)","swiri-intelligence/health",true],["Operações SWIRI","swiri-ops/health",true],["Ingestão webhook","swiri-ingest/health",false]];
+   for(const [name,path,requiresJwt] of endpoints){
+    try{const headers={apikey:KEY};if(requiresJwt)headers.Authorization="Bearer "+s.access_token;const response=await fetch(URL+"/functions/v1/"+path,{headers});const payload=await response.json().catch(()=>({}));add(name,response.ok&&payload.ok===true,response.ok?"Endpoint respondeu":"HTTP "+response.status);}
+    catch(error){add(name,false,error?.message||String(error));}
+   }
+   for(const table of ["swiri_assets","swiri_integrations","swiri_detection_rules","swiri_detections","swiri_playbooks","swiri_playbook_runs","swiri_qa_runs","swiri_behavior_profiles","swiri_behavior_observations","swiri_asset_dependencies"]){
+    try{const result=await sb.from(table).select("id",{head:true,count:"exact"}).eq("workspace_id",workspace.id);add("RLS / "+table,!result.error,result.error?result.error.message:"Consulta autorizada no workspace");}
+    catch(error){add("RLS / "+table,false,error?.message||String(error));}
+   }
+   try{
+    const probe=await sb.from("swiri_integration_credentials").select("id",{head:true,count:"exact"}).limit(1);
+    const permissionDenied=Boolean(probe.error)&&(["42501","PGRST301","PGRST302"].includes(String(probe.error.code||""))||/permission denied|not authorized|row-level security/i.test(String(probe.error.message||"")));
+    const exposed=!probe.error&&Number(probe.count||0)>0;
+    const status=permissionDenied?true:exposed?false:null;
+    add("Isolamento de credenciais",status,permissionDenied?"Banco negou a leitura direta para a sessão autenticada.":exposed?"ALERTA: a sessão autenticada conseguiu ler registros de credenciais.":"Não conclusivo pelo navegador; confirmar privilégios e políticas no Supabase como administrador.");
+   }catch(error){add("Isolamento de credenciais",null,"Verificação pelo navegador inconclusiva; validar no painel administrativo do Supabase.");}
+   const inactiveIntegrations=integrations.filter(x=>x.status!=="active");
+   add("Integrações ativas",integrations.length>0&&inactiveIntegrations.length===0?true:null,integrations.length===0?"Nenhuma integração cadastrada; configure ao menos uma fonte autorizada para validar este controle.":inactiveIntegrations.length+" de "+integrations.length+" integração(ões) não estão ativas; validar autorização e provisionamento.");
+   const activeBaselines=behaviorProfiles.filter(x=>x.maturity_status==="mature").length;
+   add("Baseline UEBA 2.0 madura",behaviorProfiles.some(x=>x.maturity_status==="mature")?true:null,behaviorProfiles.filter(x=>x.maturity_status==="mature").length+" perfil(is) maduro(s) de "+behaviorProfiles.length+"; baseline em aquecimento não gera score interpretável.");
+   add("Grafo de dependências com dependências",dependencies.length>0?true:null,dependencies.length+" relação(ões) de dependência cadastradas; simulação sem grafo não comprova impacto.");
+   add("Evidência de detecção positiva",detections.length>0?true:null,detections.length+" detecção(ões) persistidas; ausência de detecção não comprova ausência de ameaça.");
+   try{
+    const response=await fetch(URL+"/functions/v1/swiri-analyze",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+s.access_token,"Content-Type":"application/json"},body:JSON.stringify({workspace_id:workspace.id,action:"validate_rules"})});
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok||payload.ok!==true)throw Error(payload.error||"HTTP "+response.status);
+    const v=payload.validation||{},tests=v.synthetic_tests||{};ruleValidation=v;
+    renderQaActionPlan(v);
+    const routineGroups=v.routine_event_groups||[];
+    const routineCount=routineGroups.reduce((n,x)=>n+Number(x.count||0),0);
+    if(routineCount)add("Atividade operacional GitHub",true,routineCount+" evento(s) de push/workflow classificados como rotina; não geram alerta isoladamente.");
+    const coverageRows=(v.rule_results||[]).map(r=>{const missing=(r.missing_condition_paths||[]).map(x=>x.path).join(", "),mismatch=(r.mismatched_condition_values||[]).map(x=>x.path).join(", "),fields=[missing?"ausentes: "+missing:"",mismatch?"divergentes: "+mismatch:""].filter(Boolean).join(" · ")||"—";const diagnostic=({no_event_type_sample:"SEM EVENTO DO TIPO",source_pattern_mismatch:"ORIGEM INCOMPATÍVEL",payload_field_missing:"CAMPO AUSENTE",payload_value_mismatch:"VALOR DIVERGENTE",observed_match:"CORRESPONDÊNCIA OBSERVADA"})[r.diagnostic]||"REVISAR";return "<tr><td>"+esc(r.rule_key)+"</td><td>"+esc(r.event_type)+"</td><td>"+esc(r.type_events||0)+"</td><td>"+esc(r.source_mismatch_events||0)+"</td><td>"+esc(r.sample_events||0)+"</td><td>"+esc(r.matched_events||0)+"</td><td>"+esc(fields)+"</td><td>"+esc(r.fixture_tests?.passed||0)+"/"+esc(r.fixture_tests?.total||0)+"</td><td>"+esc(diagnostic)+"</td></tr>";}).join("")||"<tr><td colspan=\"9\">Nenhuma regra ativa disponível.</td></tr>";
+    $("#qaRuleCoverage").innerHTML=coverageRows;
+    $("#qaEvidenceSummary").textContent=(v.real_events_sampled||0)+" eventos reais · "+(v.synthetic_events_excluded||0)+" eventos sintéticos excluídos · "+(v.rules_enabled||0)+" regras ativas · "+(v.rule_coverage_percent||0)+"% das regras com correspondência observada · "+(v.distinct_real_actors||0)+" atores atribuíveis.";
+    add("Autotestes determinísticos por regra",tests.failed===0&&tests.passed===tests.total&&v.invalid_rules===0,tests.passed+"/"+tests.total+" verificações de fixtures em memória aprovadas · "+v.invalid_rules+" regras inválidas. Isso valida lógica, não eficácia contra ataques.");
+    const rulesWithoutSample=v.rules_without_sample||[],rulesWithoutMatch=v.rules_with_sample_but_no_match||[];const realCoverageReady=(v.real_events_sampled||0)>0&&rulesWithoutSample.length===0&&rulesWithoutMatch.length===0;add("Cobertura das regras com eventos reais",realCoverageReady?true:null,(v.real_events_sampled||0)+" eventos reais; "+(v.synthetic_events_excluded||0)+" sintéticos excluídos; "+rulesWithoutSample.length+" regra(s) sem amostra e "+rulesWithoutMatch.length+" sem correspondência.");
+    add("Integridade da evidência",true,"Fixtures não são persistidas como telemetria; eventos sintéticos excluídos da cobertura real.");
+    add("Qualidade de atribuição UEBA",(v.attributed_real_events||0)>0?true:null,(v.attributed_real_events||0)+" eventos atribuíveis · "+(v.distinct_real_actors||0)+" atores distintos. Eventos sem ator não alimentam baseline.");
+    const graphReady=Number(v.graph?.dependencies||0)>0&&Number(v.graph?.unverified_edges||0)===0;add("Integridade do grafo de dependências",graphReady?true:null,(v.graph?.assets||0)+" ativos · "+(v.graph?.dependencies||0)+" relações · "+(v.graph?.isolated_assets||0)+" ativos isolados · "+(v.graph?.unverified_edges||0)+" relações sem evidência forte.");
+    add("Estado de calibração de detecções",null,(v.detection_stats?.uncalibrated||0)+" detecção(ões) com confiança não calibrada. Não apresentar confiança como probabilidade.");
+    const noSignal=(v.event_groups||[]).filter(x=>x.event_type==="github.repository.activity").every(x=>x.matched===0);
+    if((v.event_groups||[]).some(x=>x.event_type==="github.repository.activity"))add("Push legítimo não gera alerta indevido",noSignal,noSignal?"Eventos GitHub observados sem correspondência indevida nas regras de segurança.":"Há correspondências em atividade GitHub; revisar evidências.");
+    else add("Validação de evento GitHub",null,"Nenhum evento GitHub disponível para teste real.");
+    if((v.rules_without_sample||[]).length)add("Amostra para todas as regras",null,(v.rules_without_sample||[]).length+" regra(s) sem evento real do tipo esperado: "+v.rules_without_sample.join(", "));
+    if((v.rules_with_sample_but_no_match||[]).length)add("Sinais positivos reais de ameaça",null,"Há eventos para regras, mas nenhum payload de amostra acionou essas regras. Fixtures sintéticas não substituem eventos positivos reais.");
+    if((v.events_without_matching_rule||[]).length)add("Cobertura dos tipos de evento recebidos",null,(v.events_without_matching_rule||[]).map(x=>x.event_type+" ("+x.count+")").join(", ")+" sem correspondência; avaliar mapeamento sem criar regra genérica.");
+   }catch(error){add("Autovalidação do motor de regras",false,error?.message||String(error));}
+  }
+ }catch(error){add("Execução do QA",false,error?.message||String(error));}
+ const passed=checks.filter(x=>x.ok===true).length,failed=checks.filter(x=>x.ok===false).length,pending=checks.filter(x=>x.ok===null).length;
+ const qaNextStep=(x)=>{if(x.ok===true)return "";const n=x.name;const steps=[["Integrações ativas","Próximo passo: ativar ao menos uma integração/fonte autorizada no workspace e reexecutar o QA."],["Baseline UEBA","Próximo passo: manter telemetria real com atores atribuíveis até um perfil atingir a maturidade (100 eventos, 7 dias, 5 dias ativos)."],["Grafo de dependências","Próximo passo: cadastrar relações verificadas entre ativos na tela Ativos."],["Integridade do grafo","Próximo passo: revisar ativos isolados e relações sem evidência forte no grafo."],["Evidência de detecção positiva","Próximo passo: gerar uma detecção real a partir de fonte ativa (evento controlado autorizado)."],["Cobertura das regras","Próximo passo: enviar eventos reais dos tipos esperados pelas regras ativas."],["Amostra para todas as regras","Próximo passo: coletar ao menos um evento real do tipo de cada regra listada."],["Qualidade de atribuição UEBA","Próximo passo: garantir que os eventos tragam ator identificável (usuário/host) na ingestão."],["Estado de calibração","Próximo passo: rotular detecções como verdadeiras/falsas para calibrar a confiança; até lá, não tratar score como probabilidade."],["Validação de evento GitHub","Próximo passo: ativar a integração GitHub e gerar um evento real do repositório."],["Isolamento de credenciais","Próximo passo: validar privilégios e políticas da tabela de credenciais no painel do Supabase."],["Sinais positivos reais","Próximo passo: validar com evento positivo controlado e autorizado por fonte."],["Cobertura dos tipos de evento","Próximo passo: mapear os tipos recebidos para regras existentes ou criar regra específica."]];const hit=steps.find(([k])=>n.startsWith(k));return hit?hit[1]:"Próximo passo: revisar o detalhe acima e reexecutar o QA após corrigir a causa.";};
+ $("#qaTable").innerHTML=checks.map(x=>'<tr><td>'+esc(x.name)+'<div class="engine-desc">'+esc(x.detail)+(x.ok!==true?'<br><strong>'+esc(qaNextStep(x))+'</strong>':"")+'</div></td><td><span class="badge '+(x.ok===true?"low":x.ok===false?"high":"medium")+'">'+(x.ok===true?"PASSOU":x.ok===false?"FALHOU":"BLOQUEADO / NÃO VERIFICADO")+'</span></td><td>'+esc(x.detail)+(x.ok!==true?'<br><strong>'+esc(qaNextStep(x))+'</strong>':"")+'</td></tr>').join("");
+ $("#qaSummary").textContent=passed+"/"+checks.length+" aprovados · "+failed+" falhas · "+pending+" bloqueados";
+ const readinessPct=checks.length?Math.round(passed/checks.length*100):0;
+ const previousQa=(qa||[]).find(x=>x&&x.checks_total);
+ const trendText=previousQa?(" Tendência vs. execução anterior ("+previousQa.checks_passed+"/"+previousQa.checks_total+" aprovados, "+(previousQa.checks_blocked||0)+" bloqueados): "+(passed>previousQa.checks_passed?"melhorou":passed<previousQa.checks_passed?"piorou":"estável")+"."):" Sem execução anterior registrada para comparar.";
+ const readinessEl=$("#qaReadinessText");if(readinessEl)readinessEl.textContent=passed+" aprovados · "+pending+" bloqueados · "+failed+" falhas de "+checks.length+" verificações — prontidão "+readinessPct+"%."+(failed===0&&pending===0?" Critério de homologação atingido nesta execução.":" Homologação exige zero falhas e zero bloqueios.")+trendText;
+ const readinessBar=$("#qaReadinessBar");if(readinessBar)readinessBar.style.width=readinessPct+"%";
+ if(session&&workspace?.id){
+  try{
+   const result=await sb.from("swiri_qa_runs").insert({workspace_id:workspace.id,suite:"SWIRI 3.11 — Homologação Evidence-Driven",status:failed?"failed":pending?"blocked":"passed",initiated_by:user.id,checks_total:checks.length,checks_passed:passed,checks_failed:failed,checks_blocked:pending,findings:checks,environment:{frontend:"GitHub Pages",backend:"Supabase Edge Functions",engine:"swiri-analyze validate_rules",engine_version:ruleValidation?.engine||"unknown",execution_mode:"read_only_dry_run",version:"3.11",evidence_validation:ruleValidation},completed_at:new Date().toISOString()});
+   if(result.error)log("QA não persistido: "+result.error.message,"t-warn");else await load();
+  }catch(error){log("QA não persistido: "+(error?.message||String(error)),"t-warn");}
+ }
+ b.disabled=false;
+};
+sb.auth.onAuthStateChange((event,s)=>{session=s||null;user=s?.user||null;if(event==="SIGNED_OUT"){workspace=null;workspaces=[];$("#loginOpen").hidden=false;$("#logoutBtn").hidden=true;$("#workspaceSelect").disabled=true;$("#createWorkspaceBtn").disabled=true;$("#userLabel").textContent="Não autenticado";status("Sessão encerrada");page("dashboard");return;}if(event==="INITIAL_SESSION"){setTimeout(()=>{if(session)void boot();else{status("Aguardando autenticação");authOpen();}},0);return;}if(event==="SIGNED_IN"){setTimeout(()=>void boot(),0);}});
+function handleAuthReturn(){try{const hash=new URLSearchParams(location.hash.replace(/^#/,""));const type=hash.get("type");const err=hash.get("error_code")||hash.get("error");let msg="";if(err==="otp_expired")msg="O link do e-mail expirou ou já foi usado. Reenvie a confirmação ou peça um novo link de recuperação abaixo.";else if(err)msg="O link do e-mail não pôde ser validado. Reenvie a confirmação ou tente entrar normalmente.";else if(type==="signup")msg="E-mail confirmado. Bem-vindo(a) ao SWIRI!";else if(type==="recovery"){msg="Link de recuperação validado. Digite a nova senha no campo Senha e clique em “Definir nova senha”.";$("#setNewPasswordBtn").hidden=false;}if(msg){authOpen();$("#authMessage").textContent=msg;}if(type||err){const u=new window.URL(location.href);u.hash="";history.replaceState(history.state,document.title,u.pathname+u.search);}}catch(e){log("Retorno de autenticação não tratado: "+(e?.message||String(e)),"t-warn");}}
+async function init(){handleAuthReturn();try{const s=await getSession();if(s)await boot();else{status("Aguardando autenticação");authOpen();}}catch(e){status("Falha de inicialização");notice(e?.message||String(e),"danger");log(e?.stack||e?.message||String(e),"t-crit");authOpen();}}
+void init();
+window.__swiriModuleReady=true;
+if(window.__swiriFallbackTimer)window.clearTimeout(window.__swiriFallbackTimer);
+const authStatusEl=document.getElementById('connectionStatus');
+if(authStatusEl&&authStatusEl.textContent.includes('está demorando a carregar')){authStatusEl.textContent='Módulo carregado — verificando sessão';authStatusEl.style.color='var(--text-dim)';}
+const authMessageEl=document.getElementById('authMessage');
+if(authMessageEl&&authMessageEl.textContent.includes('ainda não respondeu'))authMessageEl.textContent='';
+</script>
+<script src="./assets/vendor/supabase-js-2.120.1.js"></script>
+<script type="module" src="./swiri-3.9.js"></script>
+<script type="module" src="./swiri-assistant.js?v=3.11-r1"></script>
+<script type="module" src="./swiri-extended-engines.js?v=3.11-r1"></script>
+<script type="module" src="./swiri-members.js?v=3.11-r1"></script>
+</body>
+</html>

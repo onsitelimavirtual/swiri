@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==="object"?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
 async function hash(v){const bytes=new TextEncoder().encode(JSON.stringify(stable(v)));const d=await crypto.subtle.digest("SHA-256",bytes);return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");}
-const queueKey="swiri_collector_outbox_v1";
+const queueKey=window.location.pathname.endsWith("/teste.html")?"swiri_collector_outbox_teste_v1":"swiri_collector_outbox_v1";
 function queueRead(){try{const v=JSON.parse(localStorage.getItem(queueKey)||"[]");return Array.isArray(v)?v:[];}catch{return [];}}
 function queueWrite(v){localStorage.setItem(queueKey,JSON.stringify(v.slice(-5000)));}
 function toast(m){let n=document.querySelector("#toastWrap");if(!n){n=document.createElement("div");n.id="toastWrap";n.className="toast-wrap";document.body.append(n);}const t=document.createElement("div");t.className="toast";t.textContent=m;n.append(t);setTimeout(()=>t.remove(),4000);}
