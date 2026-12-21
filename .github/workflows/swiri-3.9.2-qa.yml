@@ -24,7 +24,7 @@ jobs:
       - run: node --test tests/swiri-extended-engines.test.mjs tests/swiri-auth-singleton-clean.test.mjs tests/swiri-workspaces-create.test.mjs tests/swiri-3.10.1-qa-release.test.mjs
       - run: node --check tests/swiri-tenant-isolation.mjs
       - run: node --test tests/swiri-3.8-contract.test.mjs tests/swiri-3.8.1-assistant.test.mjs tests/swiri-3.8.3-assistant.test.mjs tests/swiri-3.8.3-db-indexes.test.mjs tests/swiri-tenant-isolation-contract.test.mjs
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - name: Run Python regression and security contract tests
