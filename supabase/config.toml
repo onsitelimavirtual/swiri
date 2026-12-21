@@ -17,3 +17,8 @@ verify_jwt = true
 
 [functions.swiri-analyze]
 verify_jwt = true
+[functions.swiri-api]
+verify_jwt = true
+
+[functions.swiri-ops]
+verify_jwt = true
