@@ -15,7 +15,7 @@ jobs:
       PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_REF_TESTE }}
     steps:
       - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
           version: 2.20.5
       - name: Publicar todas as funcoes de supabase/functions
