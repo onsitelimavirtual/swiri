@@ -1,0 +1,19 @@
+project_id = "nbvachyvxqxzwcpodtia"
+
+[functions.swiri-public]
+verify_jwt = false
+
+[functions.swiri-ingest]
+verify_jwt = false
+
+[functions.swiri-intelligence]
+verify_jwt = true
+
+[functions.swiri-correlate]
+verify_jwt = true
+
+[functions.swiri-assistant]
+verify_jwt = true
+
+[functions.swiri-analyze]
+verify_jwt = true
