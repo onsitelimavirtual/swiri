@@ -1,6 +1,6 @@
 const SUPABASE_URL=Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const ALLOWED_ORIGINS=(Deno.env.get("SWIRI_ALLOWED_ORIGINS")||"https://onsitelimavirtual.github.io").split(",").map(x=>x.trim()).filter(Boolean);
+const ALLOWED_ORIGINS=(Deno.env.get("SWIRI_ALLOWED_ORIGINS")||"https://swiri.limavirtual.com.br,https://onsitelimavirtual.github.io").split(",").map(x=>x.trim()).filter(Boolean);
 const serviceHeaders={apikey:SERVICE_KEY,Authorization:"Bearer "+SERVICE_KEY,"Content-Type":"application/json"};
 function reply(data:unknown,status=200,origin=""){const h=new Headers({"Content-Type":"application/json","Cache-Control":"no-store","Vary":"Origin"});if(origin&&ALLOWED_ORIGINS.includes(origin)){h.set("Access-Control-Allow-Origin",origin);h.set("Access-Control-Allow-Headers","apikey, content-type, x-client-info");h.set("Access-Control-Allow-Methods","POST, OPTIONS");}return new Response(JSON.stringify(data),{status,headers:h});}
 async function hash(v:string){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("");}

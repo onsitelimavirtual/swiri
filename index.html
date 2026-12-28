@@ -913,9 +913,10 @@ async function load(){if(!workspace)return;status("Sincronizando…");const jobs
  sb.from("swiri_audit_events").select("*").eq("workspace_id",workspace.id).order("created_at",{ascending:false}).limit(100)
 ]);
 const take=(i)=>jobs[i].status==="fulfilled"?jobs[i].value:null;
+const jobNames=["Dashboard","Ativos","Integrações","Detecções","Regras","Playbooks","Execuções","QA","Dependências","Perfis UEBA","Observações UEBA","Auditoria"];jobs.forEach((j,i)=>{if(j.status==="rejected")log(jobNames[i]+": "+(j.reason?.message||String(j.reason)),"t-crit");else if(j.value?.error)log(jobNames[i]+": "+(j.value.error.message||String(j.value.error)),"t-crit");});
 const syncFailures=jobs.filter((j,i)=>j.status==="rejected"||(j.status==="fulfilled"&&j.value?.error)).length;
 lastSyncHealth={ok:syncFailures===0,failures:syncFailures,checkedAt:new Date().toISOString()};
-if(take(0))dash=take(0);else log("Dashboard: "+jobs[0].reason.message,"t-crit");
+if(take(0))dash=take(0);
 assets=take(1)||[];integrations=take(2)||[];detections=take(3)||[];rules=take(4)||[];playbooks=take(5)||[];runs=take(6)||[];qa=take(7)||[];
 dependencies=take(8)||[];const bp=take(9);behaviorProfiles=bp&&!bp.error?(bp.data||[]):[];const bo=take(10);behaviorObservations=bo&&!bo.error?(bo.data||[]):[];const ar=take(11);audit=ar&&!ar.error?(ar.data||[]):[];
 render();status(syncFailures===0?"Backend conectado":"Sincronização parcial",syncFailures===0);log("Sincronizados "+dash.incidents.length+" incidentes, "+dash.telemetry.length+" eventos e "+detections.length+" detecções; falhas de consulta: "+syncFailures+".",syncFailures===0?"t-ok":"t-warn");}

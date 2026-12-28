@@ -1,7 +1,7 @@
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const ALLOWED_ORIGINS = (Deno.env.get("SWIRI_ALLOWED_ORIGINS") || "https://onsitelimavirtual.github.io").split(",").map(v => v.trim()).filter(Boolean);
+const ALLOWED_ORIGINS = (Deno.env.get("SWIRI_ALLOWED_ORIGINS") || "https://swiri.limavirtual.com.br,https://onsitelimavirtual.github.io").split(",").map(v => v.trim()).filter(Boolean);
 const headers = (key = SERVICE_KEY) => ({ apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" });
 
 function response(data: unknown, status = 200, origin = "") {

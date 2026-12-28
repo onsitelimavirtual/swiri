@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
 
-const DEFAULT_ORIGINS = ["https://onsitelimavirtual.github.io"];
+const DEFAULT_ORIGINS = ["https://swiri.limavirtual.com.br","https://onsitelimavirtual.github.io"];
 const origins = (Deno.env.get("SWIRI_ALLOWED_ORIGINS") || DEFAULT_ORIGINS.join(",")).split(",").map(x=>x.trim()).filter(Boolean);
 const clean = (v:unknown,max=500) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g," ").slice(0,max);
 const json = (status:number,body:unknown,origin:string|null) => new Response(JSON.stringify(body),{status,headers:{

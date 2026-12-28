@@ -1,7 +1,7 @@
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const ALLOWED_ORIGINS = (Deno.env.get("SWIRI_ALLOWED_ORIGINS") || "https://onsitelimavirtual.github.io").split(",").map(v=>v.trim()).filter(Boolean);
+const ALLOWED_ORIGINS = (Deno.env.get("SWIRI_ALLOWED_ORIGINS") || "https://swiri.limavirtual.com.br,https://onsitelimavirtual.github.io").split(",").map(v=>v.trim()).filter(Boolean);
 const headers = {apikey:SERVICE_KEY,Authorization:"Bearer "+SERVICE_KEY,"Content-Type":"application/json"};
 function reply(data:unknown,status=200,origin=""){const h=new Headers({"Content-Type":"application/json","Cache-Control":"no-store","Vary":"Origin"});if(origin&&ALLOWED_ORIGINS.includes(origin)){h.set("Access-Control-Allow-Origin",origin);h.set("Access-Control-Allow-Headers","authorization, apikey, content-type, x-client-info");h.set("Access-Control-Allow-Methods","GET, POST, OPTIONS");}return new Response(JSON.stringify(data),{status,headers:h});}
 async function authUser(req:Request){const a=req.headers.get("Authorization")||"";if(!a.startsWith("Bearer "))throw new Error("Sessão ausente.");const r=await fetch(SUPABASE_URL+"/auth/v1/user",{headers:{apikey:ANON_KEY,Authorization:a}});if(!r.ok)throw new Error("Sessão inválida.");return await r.json();}
