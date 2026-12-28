@@ -1,0 +1,121 @@
+# SWIRI 3.12 — Estado atual
+
+**Autor:** Nailson Rodrigues de Lima
+**Atualizado em:** 28/12/2026
+**Endereço oficial:** https://swiri.limavirtual.com.br/
+**Endereço anterior (transição):** https://onsitelimavirtual.github.io/swiri
+
+O SWIRI é uma plataforma web de governança de evidência e triagem de
+segurança, pensada para piloto assistido em MSP pequena. Não substitui
+SIEM, XDR ou SOAR, não executa comandos em endpoints, firewalls,
+identidades ou serviços externos, e não declara ambiente seguro a partir
+de ausência de detecções.
+
+## O que está publicado e provado
+
+- **Versão 3.12** no domínio próprio, com login, workspace e dashboard
+  operacionais.
+- **Origens das Edge Functions:** as 8 funções (`swiri-api`, `swiri-ops`,
+  `swiri-analyze`, `swiri-assistant`, `swiri-correlate`, `swiri-ingest`,
+  `swiri-intelligence`, `swiri-public`) aceitam o domínio oficial e o
+  endereço anterior, mantido na transição. O padrão está no código
+  versionado; em produção, o segredo `SWIRI_ALLOWED_ORIGINS` do Supabase
+  pode sobrescrever a lista (valor cadastrado só no painel, nunca no
+  repositório). Origem nova fora da lista faz o navegador bloquear a
+  resposta da função (CORS) — foi a causa do aviso "Sincronização
+  parcial" no domínio novo, corrigida e provada no aparelho do autor
+  (Backend conectado, falhas de consulta: 0, telemetria exibida).
+- **Console de sincronização:** quando uma das consultas falha, o console
+  interno nomeia a consulta (Dashboard, Ativos, Integrações etc.) e o
+  erro, em vez de só contar falhas.
+- **Telemetria real** de fontes GitHub, regras, playbooks, QA, perfis
+  comportamentais em aquecimento e trilha de auditoria carregando no
+  workspace principal.
+- **Schema versionado** (27 tabelas `swiri_*` com RLS) e rebuild
+  comprovado em projeto descartável, com as 8 Edge Functions publicadas
+  nesse ambiente e front de teste separado. Ambiente de pentest/demo
+  permanente e resetável, com QA sem erros no cenário demo.
+- **Membros e convites** implementados: convite por e-mail e papel
+  (admin/analyst/viewer), link de 7 dias de uso único, token gravado só
+  como hash SHA-256, aceite logado com o e-mail convidado.
+- **SMTP próprio** para e-mails de autenticação, com redefinição de senha
+  provada.
+
+## Painel Status da segurança local (3.12)
+
+Painel no Dashboard Operacional, abaixo dos quatro cartões atuais:
+
+- **Risco operacional** (sem incidente aberto / atenção / crítico) e
+  **cobertura de evidência** (observada / em formação / sem evidência),
+  separados e sem nota inventada. Zero incidentes não vira verde
+  "seguro": sem evidência suficiente, a cobertura diz isso.
+- **Gráfico de colunas empilhadas por dia** — eventos por severidade
+  declarada pela fonte, marcadores de novas detecções e de incidentes
+  detectados, seletor de 7/14/30 dias (14 padrão) e filtro por fonte,
+  com detalhe por toque/foco e tabela acessível com os mesmos números.
+- **Painéis de fila atual, fontes** (recebendo / sem evento recente /
+  com erro / nunca vistas, com idade do último evento) **e cobertura**
+  (UEBA maduro × em aquecimento e último QA).
+- **Estados honestos:** período sem eventos mostra "Nenhum evento
+  recebido neste período. Isso indica ausência de evidência, não
+  ausência de ameaça."; falha de consulta mostra "Status indisponível",
+  nunca zeros disfarçados de resultado.
+
+### Backend do painel
+
+Migração `supabase/migrations/20261228170000_swiri_local_security_status.sql`,
+aplicada e conferida em produção em 28/12/2026:
+
+- RPC somente leitura `swiri_local_security_status`, com validação de
+  acesso ao workspace (owner ou membro, fail closed), agregação diária
+  no fuso America/Sao_Paulo e índices de apoio. É a única função do
+  conjunto executável por usuário autenticado.
+- Três funções auxiliares internas (`swiri_lss_daily`,
+  `swiri_lss_queue`, `swiri_lss_coverage`) sem permissão de execução
+  para `public`, `anon` ou `authenticated` — ninguém as chama direto;
+  só a função principal as executa. Conferência executada pelo autor
+  confirmou: principal `true`, auxiliares `false`.
+- A agregação é feita no servidor; o painel não monta o período só com
+  os eventos mais recentes carregados no navegador.
+
+### O que o painel nunca mostra
+
+- Score de segurança de 0 a 100.
+- Confiança técnica não calibrada como probabilidade.
+- Média de `risk_score` como nível de risco do ambiente.
+- Score comportamental enquanto o perfil estiver em aquecimento.
+- Percentual de QA como percentual de segurança.
+- Volume de eventos como sinônimo de ameaça.
+
+## Pendências honestas
+
+- Foto/teste do painel Status da segurança local no aparelho do autor
+  (leitura esperada no estado conhecido: risco sem incidente aberto,
+  cobertura em formação).
+- Conta B sem acesso para testes A/B de isolamento; URL Configuration
+  do Auth no projeto de teste.
+- Matriz de 42 testes do plano de pentest seguro ainda não executada.
+- Revogar o token que apareceu em foto em 21/12/2026 (não reutilizar;
+  revogação não confirmada).
+- Validar membros/convites ponta a ponta e cadastro novo com confirmação
+  por e-mail.
+- Publicar em produção a `swiri-assistant` com quota (código versionado;
+  deploy não confirmado).
+- Projeto Supabase dedicado para o SWIRI (hoje compartilhado), antes de
+  vender para cliente com dados reais.
+- Pilotos pagos com MSPs: hipótese de preço a validar, sem cliente
+  pagante comprovado até aqui.
+- Pentest independente, backup/restauração ensaiados e calibração de
+  detecções com conjunto rotulado seguem como trabalho futuro.
+
+## Documentos relacionados
+
+- [Notas da versão 3.12](../SWIRI_3.12_RELEASE_NOTES.md)
+- [Relatório técnico 3.11](RELATORIO_TECNICO_SWIRI_3.11.md)
+- [Arquitetura e infraestrutura 3.11](ARQUITETURA_SWIRI_3.11.md)
+- [Catálogo de casos de uso 3.11](CASOS_DE_USO_SWIRI_3.11.md)
+- [Política de Segurança](../SECURITY.md)
+
+Os documentos 3.11 descrevem a base anterior e continuam válidos onde
+não foram substituídos por esta página; em divergência, vale o estado
+3.12 acima.

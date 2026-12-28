@@ -24,6 +24,21 @@ RPC somente leitura `swiri_local_security_status`, com validação de acesso
 índices de apoio. Sem a migração aplicada, o painel mostra "Status
 indisponível" e o restante do dashboard funciona normalmente.
 
+A migração foi aplicada e conferida em produção em 28/12/2026, em 6
+partes executáveis separadamente: três funções auxiliares internas
+(`swiri_lss_daily`, `swiri_lss_queue`, `swiri_lss_coverage`) sem
+permissão de execução para `public`, `anon` ou `authenticated`, e a
+função principal como única executável por usuário autenticado —
+conferência confirmou principal `true` e auxiliares `false`.
+
+## Também nesta linha de publicação
+
+- Domínio oficial `swiri.limavirtual.com.br`; as 8 Edge Functions aceitam
+  o domínio novo e o endereço anterior na transição (padrão no código;
+  segredo `SWIRI_ALLOWED_ORIGINS` pode sobrescrever em produção).
+- Console de sincronização nomeando cada consulta que falha.
+- Página de estado atual: `docs/ESTADO_ATUAL_SWIRI_3.12.md`.
+
 ## Limites declarados
 
 Sem score de segurança 0–100, sem confiança não calibrada como probabilidade,

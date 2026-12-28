@@ -1,33 +1,43 @@
-# SWIRI 3.11 — Intelligent Security Operations & Extended Detection
+# SWIRI 3.12 — Governança de evidência e triagem de segurança
 
-**Copyright © 2026 Nailson Lima**  
-**Contato:** onsite.limavirtual@gmail.com
+**Autor:** Nailson Rodrigues de Lima
+**Copyright © 2026 Nailson Rodrigues de Lima**
+**Contato:** contato@limavirtual.com.br
+**Endereço oficial:** https://swiri.limavirtual.com.br/
 
-Plataforma web de operações de segurança cibernética da Lima Virtual. Esta versão consolida a remediação orientada por evidências, com classificação de atividade operacional e plano de ação derivado do QA. O SWIRI combina ingestão autenticada de telemetria, inventário de ativos, correlação determinística baseada em regras, gestão de incidentes, decisões auditáveis e playbooks controlados.
+Plataforma web de governança de evidência e triagem de segurança, pensada
+para piloto assistido em MSP pequena. Combina ingestão autenticada de
+telemetria, inventário de ativos, correlação determinística baseada em
+regras, gestão de incidentes, decisões auditáveis e playbooks controlados.
+Não substitui SIEM, XDR ou SOAR e não executa comandos em endpoints,
+firewalls, identidades ou serviços externos.
 
-> **Estado atual:** núcleo backend e console web integrados. A prontidão para operação com fontes reais depende de testes ponta a ponta, homologação do agente nos sistemas operacionais suportados e definição de obrigações operacionais e contratuais. Não há execução automática de comandos em endpoints, firewalls, identidades ou serviços externos.
+> **Estado atual (28/12/2026):** versão 3.12 no domínio próprio, com o
+> painel **Status da segurança local** (risco operacional e cobertura de
+> evidência separados, gráfico de 14 dias com agregação no servidor).
+> Origens das 8 Edge Functions corrigidas para o domínio oficial
+> (endereço anterior mantido na transição) e console de sincronização
+> nomeando a consulta que falha. Prontidão: piloto assistido; produto de
+> prateleira ainda não — pendências honestas na página de estado atual.
 
-## Estado da versão 3.11 (publicada)
+## Estado atual e documentação 3.12
 
-- Evolução preparada na branch `fix/swiri-3.10.1-auth-clean`; publicação na branch principal depende da revisão e do fechamento dos critérios de release.
-- Cliente Supabase compartilhado entre console, Evidence & Resilience e Assistente, preservando `swiri-auth-v1`, PKCE, persistência e renovação.
-- Criação autenticada de workspaces pela API existente, com seleção condicionada à visibilidade do registro sob o JWT do usuário.
-- QA Evidence-Driven atualizado para 3.10.1, com histórico identificável por execução e critérios mais estritos para integrações e grafo de dependências.
-- O backend utiliza Supabase Auth, PostgreSQL/RLS e Edge Functions autenticadas; as credenciais administrativas permanecem no backend.
-- O teste de isolamento de leitura foi ampliado para três usuários e três workspaces distintos. A execução com sessões reais permanece pendente.
-- **Homologação operacional 3.10.1: pendente.** O status `passed` exige zero falhas e zero bloqueios; QA bloqueado significa evidência insuficiente, não defeito necessariamente.
-- Membros/convites: o dono do workspace convida por email+papel (admin/analyst/viewer) na seção **Membros** do console; o link de convite vale 7 dias, o token é gravado só como hash SHA-256 e o aceite exige login com o email convidado (`supabase/migrations/20261220220000_swiri_workspace_invites.sql`, aplicar antes do frontend). A implementação de `swiri-api` de workspace não está neste repositório.
-- Isolamento real entre três contas/workspaces, OAuth ponta a ponta, pentest independente e restauração de backup continuam exigindo evidência operacional.
+- [Estado atual SWIRI 3.12](docs/ESTADO_ATUAL_SWIRI_3.12.md) — o que está
+  publicado e provado, painel de status, backend, limites e pendências.
+- [Notas da versão 3.12](SWIRI_3.12_RELEASE_NOTES.md)
 
-Consulte [remediação e homologação multi-conta](docs/REMEDIACAO-3.9.2-MULTITENANT.md), [auditoria de código e higienização 3.9.2](docs/AUDITORIA-HIGIENIZACAO-3.9.2.md) e [auditoria complementar do backend Supabase](docs/AUDITORIA-BACKEND-SUPABASE-3.9.2.md).
-
-## Documentação técnica SWIRI 3.11
+## Base 3.11 (documentos anteriores)
 
 - [Relatório técnico 3.11](docs/RELATORIO_TECNICO_SWIRI_3.11.md)
 - [Catálogo de casos de uso 3.11](docs/CASOS_DE_USO_SWIRI_3.11.md)
 - [Arquitetura e infraestrutura 3.11](docs/ARQUITETURA_SWIRI_3.11.md)
+- [Remediação e homologação multi-conta](docs/REMEDIACAO-3.9.2-MULTITENANT.md),
+  [auditoria de código e higienização 3.9.2](docs/AUDITORIA-HIGIENIZACAO-3.9.2.md) e
+  [auditoria complementar do backend Supabase](docs/AUDITORIA-BACKEND-SUPABASE-3.9.2.md)
 
-Os documentos distinguem funcionalidades observadas, evolução candidata e evidências ainda pendentes. Não representam homologação operacional ou comercial.
+Os documentos distinguem funcionalidades observadas, evolução candidata e
+evidências ainda pendentes. Não representam homologação operacional ou
+comercial. Em divergência com a base 3.11, vale a página de estado 3.12.
 
 ## Histórico de versões
 
@@ -288,7 +298,7 @@ Contato: onsite.limavirtual@gmail.com
 
 ## Copyright e contato
 
-Copyright © 2026 Nailson Lima. Todos os direitos reservados sobre os materiais originais do projeto, ressalvadas as licenças de componentes de terceiros. Contato: onsite.limavirtual@gmail.com.
+Copyright © 2026 Nailson Rodrigues de Lima. Todos os direitos reservados sobre os materiais originais do projeto, ressalvadas as licenças de componentes de terceiros. Contato: contato@limavirtual.com.br.
 
 ## Agente próprio SWIRI Collector
 
