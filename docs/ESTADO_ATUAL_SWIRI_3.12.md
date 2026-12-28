@@ -42,6 +42,14 @@ de ausência de detecções.
   contadores diferentes. Isso prova acesso multi-conta com workspaces
   separados em uso real; não substitui o teste negativo A/B de tentar
   acessar o workspace da outra conta (pendência abaixo).
+- **Painel Status da segurança local provado no aparelho do autor em
+  28/12/2026:** leitura "risco sem incidente aberto, cobertura em
+  formação", com gráfico de 14 dias e motivos escritos.
+- **QA local honesto sobre isolamento:** o item "Isolamento multi-conta"
+  do QA no navegador não é um teste que roda ali — ele aparece como
+  EXTERNO ("não verificável neste navegador"), registrando a evidência
+  externa acima e o teste negativo A/B ainda pendente, em vez de um
+  BLOCKED fixo que nunca mudava.
 - **Membros e convites** implementados: convite por e-mail e papel
   (admin/analyst/viewer), link de 7 dias de uso único, token gravado só
   como hash SHA-256, aceite logado com o e-mail convidado.
@@ -96,9 +104,6 @@ aplicada e conferida em produção em 28/12/2026:
 
 ## Pendências honestas
 
-- Foto/teste do painel Status da segurança local no aparelho do autor
-  (leitura esperada no estado conhecido: risco sem incidente aberto,
-  cobertura em formação).
 - Teste negativo A/B de isolamento: com a conta B, tentar acessar o
   workspace/dados da conta A (e vice-versa) e confirmar a recusa — o
   acesso com duas contas em workspaces separados já foi aprovado em

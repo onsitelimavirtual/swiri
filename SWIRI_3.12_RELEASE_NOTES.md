@@ -57,3 +57,12 @@ incidentes. Volume de eventos não é sinônimo de ameaça.
   cada conta no seu workspace (IDs distintos, mesmo nome padrão) e
   telas carregando. O teste negativo A/B de acesso cruzado segue como
   pendência menor.
+
+- QA local corrigido: o item "Isolamento multi-conta" era um BLOCKED
+  fixo no código, que nunca mudava mesmo após a prova com duas contas.
+  Agora ele aparece como EXTERNO — não verificável neste navegador,
+  com a evidência externa registrada (acesso com 2 contas aprovado em
+  28/12/2026) e o teste negativo A/B declarado pendente. Contadores do
+  QA separam aprovados, bloqueados e não verificáveis neste navegador.
+- Painel Status da segurança local provado no aparelho do autor
+  (risco sem incidente aberto, cobertura em formação).
