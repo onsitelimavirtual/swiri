@@ -35,6 +35,13 @@ de ausência de detecções.
   comprovado em projeto descartável, com as 8 Edge Functions publicadas
   nesse ambiente e front de teste separado. Ambiente de pentest/demo
   permanente e resetável, com QA sem erros no cenário demo.
+- **Acesso com duas contas aprovado pelo autor em 28/12/2026:** login e
+  telas (dashboard, QA, inteligência) carregando com duas contas
+  diferentes, cada uma no seu workspace — mesmo nome padrão
+  "SWIRI — Workspace principal", IDs distintos (sufixo do seletor) e
+  contadores diferentes. Isso prova acesso multi-conta com workspaces
+  separados em uso real; não substitui o teste negativo A/B de tentar
+  acessar o workspace da outra conta (pendência abaixo).
 - **Membros e convites** implementados: convite por e-mail e papel
   (admin/analyst/viewer), link de 7 dias de uso único, token gravado só
   como hash SHA-256, aceite logado com o e-mail convidado.
@@ -92,8 +99,11 @@ aplicada e conferida em produção em 28/12/2026:
 - Foto/teste do painel Status da segurança local no aparelho do autor
   (leitura esperada no estado conhecido: risco sem incidente aberto,
   cobertura em formação).
-- Conta B sem acesso para testes A/B de isolamento; URL Configuration
-  do Auth no projeto de teste.
+- Teste negativo A/B de isolamento: com a conta B, tentar acessar o
+  workspace/dados da conta A (e vice-versa) e confirmar a recusa — o
+  acesso com duas contas em workspaces separados já foi aprovado em
+  28/12/2026, falta a tentativa cruzada. URL Configuration do Auth no
+  projeto de teste.
 - Matriz de 42 testes do plano de pentest seguro ainda não executada.
 - Revogar o token que apareceu em foto em 21/12/2026 (não reutilizar;
   revogação não confirmada).

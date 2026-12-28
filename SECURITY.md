@@ -5,7 +5,7 @@
 Se você encontrou uma vulnerabilidade no SWIRI (console web, APIs, integrações
 ou SWIRI Collector), reporte de forma responsável pelo e-mail:
 
-**onsite.limavirtual@gmail.com**
+**contato@limavirtual.com.br**
 
 Inclua, se possível:
 

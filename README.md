@@ -292,7 +292,7 @@ Pendências para homologação profissional:
 
 A URL de ingestão é gerada pelo console. O painel utiliza o projeto Supabase da Lima Virtual; não publique chaves secretas nem compartilhe tokens de integração em issues, commits ou mensagens.
 
-Contato: onsite.limavirtual@gmail.com
+Contato: contato@limavirtual.com.br
 
 
 

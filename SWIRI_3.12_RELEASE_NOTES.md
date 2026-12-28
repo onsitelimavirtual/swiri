@@ -44,3 +44,16 @@ conferência confirmou principal `true` e auxiliares `false`.
 Sem score de segurança 0–100, sem confiança não calibrada como probabilidade,
 sem média de risk_score como nível de risco e sem verde "seguro" por zero
 incidentes. Volume de eventos não é sinônimo de ameaça.
+
+## Alinhamento de superfícies e aprovação (28/12/2026)
+
+- Rótulos que ainda diziam 3.11 (aba Evidence & Resilience, Inteligência
+  Integrada, Intelligence Assistant e front de teste) alinhados à 3.12;
+  documentos históricos da base 3.11 preservados como histórico.
+- Contato de suporte nas superfícies do usuário (rodapé, Termos,
+  Privacidade, SECURITY e Trust Center) passou a
+  `contato@limavirtual.com.br`.
+- Acesso com duas contas diferentes aprovado pelo autor no aparelho:
+  cada conta no seu workspace (IDs distintos, mesmo nome padrão) e
+  telas carregando. O teste negativo A/B de acesso cruzado segue como
+  pendência menor.

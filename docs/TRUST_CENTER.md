@@ -3,7 +3,7 @@
 **Status:** documentação de transparência em evolução  
 **Produto:** SWIRI — Security Web Intelligent Response Interface  
 **Responsável pelo produto:** Lima Virtual  
-**Contato:** onsite.limavirtual@gmail.com  
+**Contato:** contato@limavirtual.com.br  
 **Última revisão:** 10/12/2026
 
 ## Propósito
@@ -60,7 +60,7 @@ Os itens abaixo não são declarados como concluídos até que existam evidênci
 
 ## Divulgação responsável de vulnerabilidades
 
-Relate vulnerabilidades de forma privada para **onsite.limavirtual@gmail.com**, incluindo descrição, impacto, passos de reprodução seguros e evidência não sensível. Não inclua dados pessoais, tokens ou informações de terceiros. A equipe deverá confirmar o recebimento e coordenar a análise e correção.
+Relate vulnerabilidades de forma privada para **contato@limavirtual.com.br**, incluindo descrição, impacto, passos de reprodução seguros e evidência não sensível. Não inclua dados pessoais, tokens ou informações de terceiros. A equipe deverá confirmar o recebimento e coordenar a análise e correção.
 
 ## Histórico de revisão
 
