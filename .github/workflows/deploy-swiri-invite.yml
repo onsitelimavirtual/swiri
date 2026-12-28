@@ -1,0 +1,15 @@
+name: Deploy swiri-invite
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.20.5
+      - name: Deploy swiri-invite
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy swiri-invite --project-ref xacuawtdrdqjoyxmkykg --no-verify-jwt
