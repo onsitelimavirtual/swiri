@@ -55,14 +55,17 @@ incidentes. Volume de eventos não é sinônimo de ameaça.
   `contato@limavirtual.com.br`.
 - Acesso com duas contas diferentes aprovado pelo autor no aparelho:
   cada conta no seu workspace (IDs distintos, mesmo nome padrão) e
-  telas carregando. O teste negativo A/B de acesso cruzado segue como
-  pendência menor.
+  telas carregando.
+- Teste negativo A/B de isolamento aprovado pelo autor em 28/12/2026:
+  conta A não acessa workspace da conta B, e vice-versa — os seletores
+  de cada conta mostram só os próprios workspaces.
 
 - QA local corrigido: o item "Isolamento multi-conta" era um BLOCKED
   fixo no código, que nunca mudava mesmo após a prova com duas contas.
   Agora ele aparece como EXTERNO — não verificável neste navegador,
-  com a evidência externa registrada (acesso com 2 contas aprovado em
-  28/12/2026) e o teste negativo A/B declarado pendente. Contadores do
+  com a evidência externa registrada (acesso com 2 contas e teste
+  negativo A/B aprovados em 28/12/2026; o QA local em si não verifica
+  o isolamento, a evidência é externa). Contadores do
   QA separam aprovados, bloqueados e não verificáveis neste navegador.
 - Painel Status da segurança local provado no aparelho do autor
   (risco sem incidente aberto, cobertura em formação).
