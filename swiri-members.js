@@ -39,7 +39,7 @@ import { supabase as sb } from "./swiri-supabase.js";
     page.className = "page"; page.id = "swiriMembersPage";
     page.innerHTML = `
       <h2 class="page-title">Membros do workspace</h2>
-      <p class="page-desc">Quem tem acesso a este workspace e com qual papel. Somente o dono convida, altera papéis e remove membros. Convites valem por 7 dias e só podem ser aceitos pela conta com o email convidado. <b>Nenhum email é enviado pelo SWIRI</b>: ao gerar o convite, você copia o link e envia para a pessoa (WhatsApp, email seu, etc.).</p>
+      <p class="page-desc">Quem tem acesso a este workspace e com qual papel. Somente o dono convida, altera papéis e remove membros. Convites valem por 7 dias e só podem ser aceitos pela conta com o email convidado. Ao gerar o convite, o email com o link é enviado para a pessoa; se o envio falhar, a tela mostra o link para envio manual.</p>
       <div id="membersStatus" class="engine-desc" role="status" aria-live="polite" style="margin-bottom:12px">Faça login e selecione um workspace.</div>
       <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px">
         <table><thead><tr><th>Membro</th><th>Papel</th><th>Desde</th><th>Ações</th></tr></thead>
@@ -116,7 +116,7 @@ import { supabase as sb } from "./swiri-supabase.js";
     inviteBox.innerHTML = `
       <div class="card" style="margin-bottom:16px">
         <h3>Convidar membro</h3>
-        <p class="page-desc" style="margin-top:6px">Como funciona: <b>1)</b> gere o convite; <b>2)</b> copie o link (ou o texto pronto) e envie para a pessoa — <b>o SWIRI não envia email</b>; <b>3)</b> ela abre o link e entra com a conta do email convidado (Google ou senha); o aceite é automático e ela passa a ver este workspace com o papel escolhido. O link vale por 7 dias, é de uso único e aparece só uma vez.</p>
+        <p class="page-desc" style="margin-top:6px">Como funciona: <b>1)</b> gere o convite — o SWIRI <b>envia o email</b> para a pessoa com o link de aceite; <b>2)</b> ela abre o link e entra com a conta do email convidado (Google ou senha); o aceite é automático e ela passa a ver este workspace com o papel escolhido. O link vale por 7 dias e é de uso único. Se o envio falhar, a tela avisa e mostra o link para você enviar manualmente.</p>
         <form id="inviteForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
           <div class="field" style="flex:1;min-width:220px"><label>Email do convidado</label>
             <input id="inviteEmail" type="email" required placeholder="pessoa@empresa.com.br"></div>
@@ -132,20 +132,38 @@ import { supabase as sb } from "./swiri-supabase.js";
       e.preventDefault();
       const btn = $("#inviteSend"), result = $("#inviteResult");
       btn.disabled = true; btn.textContent = "Gerando…";
-      const { data, error } = await sb.rpc("swiri_create_invite", {
-        p_workspace_id: ws,
-        p_email: $("#inviteEmail").value.trim(),
-        p_role: $("#inviteRole").value
-      });
-      btn.disabled = false; btn.textContent = "Gerar convite";
-      if (error) {
-        result.innerHTML = `<p class="page-desc">Não foi possível gerar o convite: ${esc(error.message)}${/function|schema cache/i.test(error.message) ? " — a migração de convites ainda não foi aplicada no Supabase." : ""}</p>`;
-        return;
+      const inviteEmail = $("#inviteEmail").value.trim();
+      const inviteRole = $("#inviteRole").value;
+      // Caminho principal: Edge Function envia o email (SMTP Zoho).
+      // Fallback honesto: link manual pela RPC, com aviso de que o
+      // email não saiu.
+      let data = null, emailSent = false, emailError = "";
+      try {
+        const inv = await sb.functions.invoke("swiri-invite", {
+          body: { workspace_id: ws, email: inviteEmail, role: inviteRole }
+        });
+        if (inv.error) throw inv.error;
+        if (!inv.data?.ok) throw new Error(inv.data?.error || "Servidor de convite indisponível.");
+        data = inv.data; emailSent = true;
+      } catch (e) {
+        emailError = e?.message || String(e);
+        const rpc = await sb.rpc("swiri_create_invite", {
+          p_workspace_id: ws, p_email: inviteEmail, p_role: inviteRole
+        });
+        if (rpc.error) {
+          btn.disabled = false; btn.textContent = "Gerar convite";
+          result.innerHTML = `<p class="page-desc">Não foi possível gerar o convite: ${esc(rpc.error.message)}${/function|schema cache/i.test(rpc.error.message) ? " — a migração de convites ainda não foi aplicada no Supabase." : ""}</p>`;
+          return;
+        }
+        data = rpc.data;
       }
-      lastInviteLink = location.origin + location.pathname + "?convite=" + encodeURIComponent(data.token);
+      btn.disabled = false; btn.textContent = "Gerar convite";
+      lastInviteLink = data.link || (location.origin + location.pathname + "?convite=" + encodeURIComponent(data.token));
       result.innerHTML = `
         <p class="page-desc"><b>Convite criado para ${esc(data.email)}</b> (${esc(roleLabel(data.role))}), válido até ${esc(dt(data.expires_at))}.
-        <b>Nenhum email foi enviado.</b> Copie o link ou o texto pronto e envie para a pessoa — o link aparece <b>uma única vez</b> e só funciona logado com esse email:</p>
+        ${emailSent
+          ? "<b>Email enviado ✓</b> para esse endereço com o link de aceite. O link abaixo é uma cópia de reserva:"
+          : "<b>O email não foi enviado</b> (" + esc(emailError) + "). Copie o link ou o texto pronto e envie para a pessoa — ele aparece <b>uma única vez</b> e só funciona logado com esse email:"}</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
           <input id="inviteLink" readonly value="${esc(lastInviteLink)}" style="flex:1;min-width:240px;background:#0a0e14;border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--text)">
           <button class="btn btn-ghost" type="button" id="inviteCopy">Copiar link</button>
