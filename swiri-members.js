@@ -1,9 +1,13 @@
 import { supabase as sb } from "./swiri-supabase.js";
 
 // SWIRI — Membros e convites do workspace.
-// Escrita exclusiva do dono (RLS + RPCs). Token de convite é exibido
-// uma única vez; no banco fica só o hash. Aceite via ?convite=TOKEN
-// exige login com o mesmo email convidado.
+// Escrita exclusiva do dono (RLS + RPCs). NENHUM email é enviado:
+// o convite é um link manual (?convite=TOKEN) que o dono copia e
+// envia por onde quiser. Token exibido uma única vez; no banco fica
+// só o hash. Aceite exige login com o mesmo email convidado e só
+// consome o convite nessa hora (abrir/pré-buscar o link não consome).
+// O token é guardado em sessionStorage ao abrir o link, porque o
+// login Google retorna sem o ?convite= na URL.
 (() => {
   const $ = s => document.querySelector(s);
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -35,7 +39,7 @@ import { supabase as sb } from "./swiri-supabase.js";
     page.className = "page"; page.id = "swiriMembersPage";
     page.innerHTML = `
       <h2 class="page-title">Membros do workspace</h2>
-      <p class="page-desc">Quem tem acesso a este workspace e com qual papel. Somente o dono convida, altera papéis e remove membros. Convites valem por 7 dias e só podem ser aceitos pela conta com o email convidado.</p>
+      <p class="page-desc">Quem tem acesso a este workspace e com qual papel. Somente o dono convida, altera papéis e remove membros. Convites valem por 7 dias e só podem ser aceitos pela conta com o email convidado. <b>Nenhum email é enviado pelo SWIRI</b>: ao gerar o convite, você copia o link e envia para a pessoa (WhatsApp, email seu, etc.).</p>
       <div id="membersStatus" class="engine-desc" role="status" aria-live="polite" style="margin-bottom:12px">Faça login e selecione um workspace.</div>
       <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px">
         <table><thead><tr><th>Membro</th><th>Papel</th><th>Desde</th><th>Ações</th></tr></thead>
@@ -112,6 +116,7 @@ import { supabase as sb } from "./swiri-supabase.js";
     inviteBox.innerHTML = `
       <div class="card" style="margin-bottom:16px">
         <h3>Convidar membro</h3>
+        <p class="page-desc" style="margin-top:6px">Como funciona: <b>1)</b> gere o convite; <b>2)</b> copie o link (ou o texto pronto) e envie para a pessoa — <b>o SWIRI não envia email</b>; <b>3)</b> ela abre o link e entra com a conta do email convidado (Google ou senha); o aceite é automático e ela passa a ver este workspace com o papel escolhido. O link vale por 7 dias, é de uso único e aparece só uma vez.</p>
         <form id="inviteForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
           <div class="field" style="flex:1;min-width:220px"><label>Email do convidado</label>
             <input id="inviteEmail" type="email" required placeholder="pessoa@empresa.com.br"></div>
@@ -140,13 +145,21 @@ import { supabase as sb } from "./swiri-supabase.js";
       lastInviteLink = location.origin + location.pathname + "?convite=" + encodeURIComponent(data.token);
       result.innerHTML = `
         <p class="page-desc"><b>Convite criado para ${esc(data.email)}</b> (${esc(roleLabel(data.role))}), válido até ${esc(dt(data.expires_at))}.
-        Envie o link abaixo para a pessoa — ele aparece <b>uma única vez</b> e só funciona logado com esse email:</p>
+        <b>Nenhum email foi enviado.</b> Copie o link ou o texto pronto e envie para a pessoa — o link aparece <b>uma única vez</b> e só funciona logado com esse email:</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
           <input id="inviteLink" readonly value="${esc(lastInviteLink)}" style="flex:1;min-width:240px;background:#0a0e14;border:1px solid var(--border);border-radius:8px;padding:10px;color:var(--text)">
           <button class="btn btn-ghost" type="button" id="inviteCopy">Copiar link</button>
+          <button class="btn btn-ghost" type="button" id="inviteCopyText">Copiar texto pronto</button>
         </div>`;
       $("#inviteCopy").addEventListener("click", async () => {
         try { await navigator.clipboard.writeText(lastInviteLink); $("#inviteCopy").textContent = "Copiado ✓"; }
+        catch { $("#inviteLink").select(); document.execCommand("copy"); }
+      });
+      $("#inviteCopyText").addEventListener("click", async () => {
+        const texto = "Você foi convidado(a) para o workspace no SWIRI como " + roleLabel(data.role) +
+          ". Abra o link e entre com a conta " + data.email + " (Google ou senha); o aceite é automático. " +
+          "O link vale até " + dt(data.expires_at) + ": " + lastInviteLink;
+        try { await navigator.clipboard.writeText(texto); $("#inviteCopyText").textContent = "Texto copiado ✓"; }
         catch { $("#inviteLink").select(); document.execCommand("copy"); }
       });
       void renderPending(ws);
@@ -167,7 +180,8 @@ import { supabase as sb } from "./swiri-supabase.js";
     }
     const rows = (data || []).map(i => `<tr><td>${esc(i.email)}</td><td>${esc(roleLabel(i.role))}</td><td>${esc(dt(i.expires_at))}</td>
       <td><button class="btn btn-danger btn-sm" type="button" data-revoke="${esc(i.id)}">Revogar</button></td></tr>`).join("");
-    box.innerHTML = `<div class="card" style="padding:0;overflow:hidden">
+    box.innerHTML = `<p class="page-desc" style="margin-bottom:8px">Convite pendente = link gerado e ainda não aceito. O link não pode ser exibido de novo (no banco fica só o hash): se você perdeu o link, revogue e gere outro — gerar um novo para o mesmo email revoga o anterior automaticamente.</p>
+      <div class="card" style="padding:0;overflow:hidden">
       <table><thead><tr><th>Convite pendente</th><th>Papel</th><th>Expira</th><th>Ações</th></tr></thead>
       <tbody>${rows || '<tr><td colspan="4">Nenhum convite pendente.</td></tr>'}</tbody></table></div>`;
     box.querySelectorAll("[data-revoke]").forEach(btn => btn.addEventListener("click", async () => {
@@ -178,30 +192,66 @@ import { supabase as sb } from "./swiri-supabase.js";
     }));
   }
 
-  // Aceite de convite: ?convite=TOKEN — após login, aceita e limpa a URL.
-  let accepting = false;
-  async function tryAcceptInvite() {
-    if (accepting) return;
+  // Aceite de convite: ?convite=TOKEN. O token é guardado em
+  // sessionStorage assim que o link abre, porque o login Google
+  // retorna para origin+pathname SEM o ?convite= — sem guardar, o
+  // aceite se perdia em silêncio após o login.
+  const INVITE_KEY = "swiri_pending_invite";
+  function stashInviteToken() {
     const token = new URLSearchParams(location.search).get("convite");
-    if (!token) return;
-    const user = await currentUser();
-    if (!user) return; // aguarda login; onAuthStateChange chama de novo
-    accepting = true;
-    const { data, error } = await sb.rpc("swiri_accept_invite", { p_token: token });
+    if (token) { try { sessionStorage.setItem(INVITE_KEY, token); } catch { /* sem storage: usa a URL */ } }
+    return token || (() => { try { return sessionStorage.getItem(INVITE_KEY); } catch { return null; } })();
+  }
+  function clearInviteToken() {
+    try { sessionStorage.removeItem(INVITE_KEY); } catch { /* ok */ }
     try {
       const u = new URL(location.href);
       u.searchParams.delete("convite");
       history.replaceState(history.state, document.title, u.pathname + u.search);
     } catch { /* mantém URL */ }
+  }
+  function inviteBanner(text) {
+    let el = $("#swiriInviteBanner");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "swiriInviteBanner";
+      el.setAttribute("role", "status");
+      el.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#0a1622;border:1px solid var(--accent,#22d3ee);border-radius:10px;padding:12px 14px;color:var(--text,#e5e7eb);font-size:14px;line-height:1.45";
+      document.body.append(el);
+    }
+    el.textContent = text;
+  }
+  let accepting = false;
+  async function tryAcceptInvite() {
+    if (accepting) return;
+    const token = stashInviteToken();
+    if (!token) return;
+    const user = await currentUser();
+    if (!user) {
+      inviteBanner("Você abriu um link de convite do SWIRI. Para aceitar, entre com a conta do email convidado (Google ou senha) — o aceite acontece automaticamente após o login. Nenhum email de confirmação é enviado.");
+      return; // aguarda login; onAuthStateChange chama de novo (token guardado)
+    }
+    accepting = true;
+    const { data, error } = await sb.rpc("swiri_accept_invite", { p_token: token });
     accepting = false;
     mount();
     document.querySelector('.nav-item[data-page="members"]')?.click();
     const status = $("#membersStatus");
-    if (status) {
-      status.textContent = error
-        ? "Não foi possível aceitar o convite: " + error.message
-        : "Convite aceito ✓ Você entrou no workspace como " + roleLabel(data?.role) + ". Recarregue a página para ele aparecer no seletor de workspaces.";
+    if (!error) {
+      clearInviteToken();
+      inviteBanner("Convite aceito ✓ Você entrou no workspace como " + roleLabel(data?.role) + ". Se ele ainda não aparecer no seletor de workspaces, recarregue a página.");
+      if (status) status.textContent = "Convite aceito ✓ Você entrou no workspace como " + roleLabel(data?.role) + ". Recarregue a página para ele aparecer no seletor de workspaces.";
+      return;
     }
+    // Email diferente: NÃO consome nem apaga o convite — a pessoa pode
+    // sair e entrar com a conta convidada que o aceite tenta de novo.
+    const wrongEmail = /outro email/i.test(error.message || "");
+    if (!wrongEmail) clearInviteToken(); // revogado/expirado/usado/inválido: terminal
+    const msg = wrongEmail
+      ? "Este convite foi emitido para outro email e você está logado como " + (user.email || "outra conta") + ". Saia e entre com a conta convidada — o convite continua válido e o aceite tenta de novo após o login."
+      : "Não foi possível aceitar o convite: " + error.message;
+    inviteBanner(msg);
+    if (status) status.textContent = msg;
   }
 
   mount();
