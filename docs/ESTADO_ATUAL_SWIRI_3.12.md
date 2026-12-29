@@ -54,9 +54,15 @@ de ausência de detecções.
   externa acima — acesso com duas contas e teste negativo A/B aprovados
   em 28/12/2026 — em vez de um BLOCKED fixo que nunca mudava. O QA
   local em si não verifica o isolamento; a evidência é externa.
-- **Membros e convites** implementados: convite por e-mail e papel
-  (admin/analyst/viewer), link de 7 dias de uso único, token gravado só
-  como hash SHA-256, aceite logado com o e-mail convidado.
+- **Membros e convites provados ponta a ponta pelo autor em
+  28/12/2026:** convite por e-mail (Edge Function `swiri-invite`, envio
+  via SMTP Zoho a partir de `contato@limavirtual.com.br`, com link
+  manual de reserva e aviso honesto se o e-mail não sair) e papel
+  (admin/analyst/viewer — admin, analista ou leitor), link de 7 dias
+  de uso único, token gravado só como hash SHA-256 e preservado
+  durante o login com Google, aceite logado com o e-mail convidado.
+  Ao aceitar, o workspace do dono fica compartilhado com o convidado
+  no perfil concedido — confirmado pelo autor no aparelho.
 - **SMTP próprio** para e-mails de autenticação, com redefinição de senha
   provada.
 
@@ -112,8 +118,7 @@ aplicada e conferida em produção em 28/12/2026:
 - Matriz de 42 testes do plano de pentest seguro ainda não executada.
 - Revogar o token que apareceu em foto em 21/12/2026 (não reutilizar;
   revogação não confirmada).
-- Validar membros/convites ponta a ponta e cadastro novo com confirmação
-  por e-mail.
+- Validar cadastro novo com confirmação por e-mail.
 - Publicar em produção a `swiri-assistant` com quota (código versionado;
   deploy não confirmado).
 - Projeto Supabase dedicado para o SWIRI (hoje compartilhado), antes de

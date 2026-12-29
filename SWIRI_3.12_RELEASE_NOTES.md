@@ -69,3 +69,14 @@ incidentes. Volume de eventos não é sinônimo de ameaça.
   QA separam aprovados, bloqueados e não verificáveis neste navegador.
 - Painel Status da segurança local provado no aparelho do autor
   (risco sem incidente aberto, cobertura em formação).
+- Convite de membros por e-mail provado ponta a ponta pelo autor em
+  28/12/2026: a Edge Function `swiri-invite` envia o convite via SMTP
+  Zoho a partir de `contato@limavirtual.com.br` (mesmo mecanismo do
+  Dataservice), com link manual de reserva e aviso honesto se o
+  e-mail não sair; o token do convite sobrevive ao login com Google,
+  conta diferente não perde o convite e as mensagens de
+  Entrar/Criar conta aparecem no topo do modal, em português e com
+  orientação. Ao aceitar, o workspace do dono fica compartilhado com
+  o convidado no perfil concedido (leitor, admin ou analista) —
+  confirmado pelo autor no aparelho. A pendência de validar
+  membros/convites ponta a ponta foi retirada.
