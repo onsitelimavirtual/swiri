@@ -15,6 +15,9 @@ de ausência de detecções.
 
 - **Versão 3.12** no domínio próprio, com login, workspace e dashboard
   operacionais.
+- **Cadastro por e-mail/senha sem confirmação por e-mail:** comportamento
+  aceito pelo autor em 28/12/2026 — a conta é criada e entra direto,
+  sem e-mail de confirmação. A tela não oferece reenvio de confirmação.
 - **Origens das Edge Functions:** as 8 funções (`swiri-api`, `swiri-ops`,
   `swiri-analyze`, `swiri-assistant`, `swiri-correlate`, `swiri-ingest`,
   `swiri-intelligence`, `swiri-public`) aceitam o domínio oficial e o
@@ -118,7 +121,6 @@ aplicada e conferida em produção em 28/12/2026:
 - Matriz de 42 testes do plano de pentest seguro ainda não executada.
 - Revogar o token que apareceu em foto em 21/12/2026 (não reutilizar;
   revogação não confirmada).
-- Validar cadastro novo com confirmação por e-mail.
 - Publicar em produção a `swiri-assistant` com quota (código versionado;
   deploy não confirmado).
 - Projeto Supabase dedicado para o SWIRI (hoje compartilhado), antes de

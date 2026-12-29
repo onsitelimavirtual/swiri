@@ -80,3 +80,11 @@ incidentes. Volume de eventos não é sinônimo de ameaça.
   o convidado no perfil concedido (leitor, admin ou analista) —
   confirmado pelo autor no aparelho. A pendência de validar
   membros/convites ponta a ponta foi retirada.
+
+## Cadastro sem confirmação por e-mail (28/12/2026)
+
+Decisão do autor: cadastro por e-mail/senha cria a conta e entra direto,
+sem confirmação por e-mail — comportamento já observado por ele. Textos da
+tela alinhados: removidos o botão de reenviar confirmação e as mensagens
+que prometiam e-mail de confirmação; pendência correspondente retirada da
+documentação. Configuração do Auth global compartilhado não foi alterada.
