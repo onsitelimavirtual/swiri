@@ -246,7 +246,7 @@ import { supabase as sb } from "./swiri-supabase.js";
     if (!token) return;
     const user = await currentUser();
     if (!user) {
-      inviteBanner("Você abriu um link de convite do SWIRI. Para aceitar, entre com a conta do email convidado (Google ou senha) — o aceite acontece automaticamente após o login. Nenhum email de confirmação é enviado.");
+      inviteBanner("Convite reconhecido ✓ Para aceitar, entre acima com a conta do email convidado (Google ou senha). Se ainda não tem conta, use Criar conta com esse mesmo email e confirme pelo email recebido. O aceite é automático após o login.");
       return; // aguarda login; onAuthStateChange chama de novo (token guardado)
     }
     accepting = true;
