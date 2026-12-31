@@ -115,6 +115,32 @@ aplicada e conferida em produção em 28/12/2026:
 - Percentual de QA como percentual de segurança.
 - Volume de eventos como sinônimo de ameaça.
 
+## Teste real da integração GitHub do portal (31/12/2026)
+
+- A integração do portal é o workflow `swiri-github-telemetry.yml` no
+  repositório `onsitelimavirtual/Lima-virtual-tecnologia` (o código do
+  site tecnologia.limavirtual.com.br), não visitas ao site. Ele envia
+  atividade do repositório (push na branch publicada, issues e pull
+  requests) como evento `github.repository.activity`, severidade baixa,
+  para a função `swiri-ingest`, que só aceita com credencial válida e
+  responde `ok`/`accepted` — o workflow falha se a ingestão recusar.
+- Evidência: as 3 execuções até 23/12/2026 correspondem aos 3 eventos
+  do relatório operacional de 31/12/2026. Em 31/12/2026 às 00:16
+  (America/Sao_Paulo), a pedido do autor, foi criada a issue marcada
+  nº 20 no repositório do portal; a execução nº 4 do workflow terminou
+  com sucesso em 15 s, provando fonte → ingestão aceita no workspace
+  da credencial cadastrada.
+- Limite provado no mesmo teste: nenhuma das 6 regras ativas cobria
+  `github.repository.activity` (todas exigem
+  `risk_indicator: suspicious`, ausente nesse payload), então evento
+  chegando não virava detecção. Correção publicada na tela
+  Detecções: botão "Instalar regras GitHub do portal neste workspace"
+  (dono/admin) cria e ativa duas regras de triagem —
+  publicação na branch publicada (média) e issue aberta (baixa).
+  A prova final é instalar no workspace da integração, gerar um novo
+  evento marcado e ver a detecção nascer; até lá, detecção dessa
+  fonte não está provada.
+
 ## Pendências honestas
 
 - URL Configuration do Auth no projeto de teste.

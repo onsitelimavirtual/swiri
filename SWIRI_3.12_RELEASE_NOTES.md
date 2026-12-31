@@ -88,3 +88,14 @@ sem confirmação por e-mail — comportamento já observado por ele. Textos da
 tela alinhados: removidos o botão de reenviar confirmação e as mensagens
 que prometiam e-mail de confirmação; pendência correspondente retirada da
 documentação. Configuração do Auth global compartilhado não foi alterada.
+
+## Teste real GitHub do portal e regras da fonte (31/12/2026)
+
+Teste marcado a pedido do autor: issue nº 20 criada no repositório do
+portal às 00:16 (America/Sao_Paulo); execução nº 4 do workflow
+`swiri-github-telemetry` com sucesso — evento
+`github.repository.activity` aceito pela ingestão. Como nenhuma regra
+ativa cobria esse tipo, a tela Detecções ganhou o botão de instalar,
+por workspace, as regras GitHub do portal (push na branch publicada,
+média; issue aberta, baixa). Detecção dessa fonte só está provada
+após instalar no workspace da integração e gerar novo evento marcado.
