@@ -99,3 +99,17 @@ ativa cobria esse tipo, a tela Detecções ganhou o botão de instalar,
 por workspace, as regras GitHub do portal (push na branch publicada,
 média; issue aberta, baixa). Detecção dessa fonte só está provada
 após instalar no workspace da integração e gerar novo evento marcado.
+
+## Relatório nomeia cada integração (31/12/2026)
+
+A pedido do autor: o relatório de inteligência operacional não conta
+mais as integrações sem nomeá-las. A seção "Integrações e fontes de
+telemetria" lista cada fonte do workspace com nome, tipo
+(provedor · modo), estado derivado dos dados carregados (recebendo =
+evento nas últimas 48 h; ativa sem evento recente; ativa nunca vista;
+pendente; degradada/com erro; desabilitada) e última recepção
+("nunca" quando nenhum evento foi recebido). Sem fonte cadastrada, o
+relatório explica o estado vazio. A recomendação de revisão nomeia as
+fontes que não estão recebendo. O JSON ganha `type`, `state`,
+`state_label` e último erro por integração; o CSV ganha as colunas
+`type_or_provider`, `state`, `state_label` e `last_reception_at`.

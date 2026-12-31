@@ -137,9 +137,17 @@ aplicada e conferida em produção em 28/12/2026:
   Detecções: botão "Instalar regras GitHub do portal neste workspace"
   (dono/admin) cria e ativa duas regras de triagem —
   publicação na branch publicada (média) e issue aberta (baixa).
-  A prova final é instalar no workspace da integração, gerar um novo
-  evento marcado e ver a detecção nascer; até lá, detecção dessa
-  fonte não está provada.
+  O autor instalou as regras no workspace da integração, novo evento
+  marcado foi gerado (issue nº 21, 00:22) e as fotos dele provaram a
+  cadeia completa fonte → evento → regra → detecção: 7 eventos,
+  1 detecção nova, 0 incidentes, 1 fonte recebendo. Ele cadastrou
+  outra fonte em seguida e ela apareceu corretamente.
+- Relatório operacional (31/12/2026, a pedido do autor): a seção
+  "Integrações e fontes de telemetria" nomeia cada fonte com tipo,
+  estado derivado dos dados carregados (recebendo = evento nas
+  últimas 48 h; sem evento recente; nunca vista; pendente;
+  degradada/com erro; desabilitada) e última recepção. JSON e CSV
+  carregam os mesmos campos; estado vazio é explicado, sem inventar.
 
 ## Pendências honestas
 
